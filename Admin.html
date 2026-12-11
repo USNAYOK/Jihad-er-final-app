@@ -871,6 +871,12 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 </div>
                 <div class="dash-text">Notify</div>
             </div>
+            <div class="dash-item" data-perm="screenshot" onclick="navTo('screenshot')">
+                <div class="dash-icon-box" style="background: rgba(31, 91, 255, 0.15); color: #1F5BFF;">
+                    <i class="fas fa-camera"></i>
+                </div>
+                <div class="dash-text">স্ক্রিনশট</div>
+            </div>
             <!-- SMS Payments Icon -->
             <div class="dash-item" data-perm="sms" onclick="navTo('sms')">
                 <div class="dash-icon-box" style="background: rgba(76, 175, 80, 0.15); color: #4CAF50;">
@@ -1536,6 +1542,35 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             </div>
             <button class="btn btn-primary" style="width:100%" onclick="sendNotification()"><i class="fas fa-paper-plane"></i> SEND NOW</button>
             <div style="font-size:12px;color:var(--text-muted);margin-top:12px;line-height:1.6">📱 ফোনের নোটিফিকেশন বারে পাঠাতে Firebase Console → Messaging থেকে নোটিফিকেশন পাঠান (অ্যাপ বন্ধ থাকলেও যাবে)।</div>
+        </div>
+    </section>
+
+    <!-- SCREENSHOT -->
+    <section id="sec-screenshot" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div class="form-group">
+                <label class="form-label">কে স্ক্রিনশট আপলোড করতে পারবে</label>
+                <select id="shot-perm-mode" class="form-input" onchange="window.setShotPermMode(this.value)">
+                    <option value="vip">শুধু VIP প্লেয়ার</option>
+                    <option value="selected">নির্দিষ্ট কিছু প্লেয়ার</option>
+                    <option value="all">সবার জন্য</option>
+                </select>
+            </div>
+            <div id="shot-selected-box" style="display:none">
+                <div class="form-group">
+                    <label class="form-label">ইউজার আইডি বা ইমেইল যোগ করুন</label>
+                    <div style="display:flex;gap:8px">
+                        <input type="text" id="shot-add-id" class="form-input" placeholder="UID বা ইমেইল">
+                        <button class="btn btn-primary" onclick="window.shotAddUser()">যোগ</button>
+                    </div>
+                </div>
+                <div id="shot-selected-list"></div>
+            </div>
+            <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="window.saveShotPerm()"><i class="fas fa-save"></i> সেভ করুন</button>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">জমা পড়া স্ক্রিনশট</div>
+            <div id="shot-list"></div>
         </div>
     </section>
 
@@ -3877,6 +3912,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'owner') { renderOwnerSwitches(); renderOwnerPerms(); renderOwnerHome(); }
             if (id === 'automation') { renderAutomation(); automationTick().catch(() => {}); }
             if (id === 'security') { renderSecurity(); }
+            if (id === 'screenshot') { window.loadShotPerm(); window.loadShots(); }
             if (id === 'support') { paintSupport(); }
             if (id === 'reports') { renderReports(); }
             if (id === 'shop') { paintShopAdmin(); }
@@ -5178,6 +5214,66 @@ APP KNOWLEDGE:
             await update(ref(db, `matches/${key}`), { pinned: true, pinLabel: String(value).trim().slice(0, 20) || 'Popular' });
             Swal.fire({ icon: 'success', title: 'Pinned', timer: 900, showConfirmButton: false });
         };
+
+        // ================= SCREENSHOT PERMISSION + LIST =================
+        let shotPermData = { mode: 'all', uids: [], emails: [] };
+        window.loadShotPerm = function () {
+            try {
+                get(ref(db, 'app_settings/screenshot_permission')).then(function (s) {
+                    const d = s.val() || { mode: 'all', uids: [], emails: [] };
+                    shotPermData = { mode: d.mode || 'all', uids: d.uids || [], emails: d.emails || [] };
+                    const sel = $a('shot-perm-mode'); if (sel) sel.value = shotPermData.mode;
+                    const box = $a('shot-selected-box'); if (box) box.style.display = shotPermData.mode === 'selected' ? 'block' : 'none';
+                    window.renderShotSelected();
+                }).catch(function () {});
+            } catch (_) {}
+        };
+        window.setShotPermMode = function (m) {
+            shotPermData.mode = m || 'all';
+            const box = $a('shot-selected-box'); if (box) box.style.display = shotPermData.mode === 'selected' ? 'block' : 'none';
+        };
+        window.shotAddUser = function () {
+            const inp = $a('shot-add-id'); const v = String((inp && inp.value) || '').trim(); if (!v) return;
+            if (v.indexOf('@') !== -1) { if (shotPermData.emails.indexOf(v) === -1) shotPermData.emails.push(v); }
+            else { if (shotPermData.uids.indexOf(v) === -1) shotPermData.uids.push(v); }
+            if (inp) inp.value = '';
+            window.renderShotSelected();
+        };
+        window.renderShotSelected = function () {
+            const el = $a('shot-selected-list'); if (!el) return;
+            const items = shotPermData.uids.map(function (x) { return { t: 'uid', v: x }; }).concat(shotPermData.emails.map(function (x) { return { t: 'email', v: x }; }));
+            if (!items.length) { el.innerHTML = '<div style="color:#888;font-size:12px">কেউ যোগ করা হয়নি</div>'; return; }
+            el.innerHTML = items.map(function (it) {
+                return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee"><span>' + esc2(it.v) + ' <small style="color:#888">(' + it.t + ')</small></span><button onclick="window.shotRemove(\'' + it.t + '\',\'' + it.v.replace(/'/g, "") + '\')" style="border:none;background:none;color:#d32f2f;cursor:pointer"><i class="fas fa-times"></i></button></div>';
+            }).join('');
+        };
+        window.shotRemove = function (t, v) {
+            if (t === 'uid') shotPermData.uids = shotPermData.uids.filter(function (x) { return x !== v; });
+            else shotPermData.emails = shotPermData.emails.filter(function (x) { return x !== v; });
+            window.renderShotSelected();
+        };
+        window.saveShotPerm = async function () {
+            try {
+                await set(ref(db, 'app_settings/screenshot_permission'), { mode: shotPermData.mode, uids: shotPermData.uids, emails: shotPermData.emails });
+                Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 1200, showConfirmButton: false });
+            } catch (e) { Swal.fire('Error', 'সেভ করা যায়নি', 'error'); }
+        };
+        window.loadShots = function () {
+            const el = $a('shot-list'); if (!el) return;
+            get(ref(db, 'screenshots')).then(function (s) {
+                const d = s.val() || {};
+                const list = Object.entries(d).map(function (e) { return Object.assign({ id: e[0] }, e[1]); }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+                if (!list.length) { el.innerHTML = '<div style="color:#888;font-size:13px">কোনো স্ক্রিনশট নেই</div>'; return; }
+                el.innerHTML = list.map(function (x) {
+                    return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:10px">' +
+                        '<div style="font-weight:700">' + esc2(x.name || x.uid || '') + ' <small style="color:#888">' + (x.email ? esc2(x.email) : '') + '</small></div>' +
+                        '<div style="font-size:12px;color:#888;margin:4px 0">' + (x.createdAt ? new Date(x.createdAt).toLocaleString() : '') + '</div>' +
+                        '<img src="' + x.image + '" style="max-width:100%;border-radius:8px;cursor:pointer" onclick="window.viewShot(this.src)">' +
+                    '</div>';
+                }).join('');
+            }).catch(function () { el.innerHTML = 'লোড করা যায়নি'; });
+        };
+        window.viewShot = function (src) { Swal.fire({ imageUrl: src, imageAlt: 'screenshot', showConfirmButton: false, width: 'auto' }); };
 
         // ---- hook navigation (keeps original navTo intact) ----
         const _navOrig = window.navTo;
