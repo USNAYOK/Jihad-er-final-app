@@ -507,6 +507,210 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
 #admin-nav-sheet .ns-item:active { background: #E6EFFF; }
 #admin-nav-sheet .ns-item.current { color: #1F5BFF; font-weight: 800; }
 </style>
+<style id="booking-request-style">
+.req-panel {
+    background: #fff;
+    border: 1px solid #E0EAF8;
+    border-radius: 12px;
+    padding: 16px 16px 14px;
+    margin: 14px 14px 16px;
+    box-shadow: var(--shadow, 0 7px 22px rgba(24,67,130,.07));
+}
+.req-title {
+    font: 800 17px 'Rajdhani','Hind Siliguri',sans-serif;
+    color: #0B2E7A;
+    margin-bottom: 4px;
+}
+.req-hint {
+    font-size: 12px;
+    line-height: 1.7;
+    color: #71819A;
+    margin-bottom: 10px;
+}
+.req-list { display: flex; flex-direction: column; gap: 8px; }
+.req-empty { font-size: 13px; color: #94A3B8; padding: 6px 2px; }
+.req-card {
+    border: 1.5px solid #E3EDFC;
+    background: #F8FBFF;
+    border-radius: 9px;
+    padding: 10px 12px;
+}
+.req-card b { display: block; font-size: 14px; color: #0B2E7A; }
+.req-card span { display: block; font-size: 12px; color: #4A5F8F; margin-top: 2px; }
+.req-card button {
+    margin-top: 8px;
+    border: 1.5px solid #1F5BFF;
+    background: #fff;
+    color: #1F5BFF;
+    border-radius: 7px;
+    padding: 6px 12px;
+    font: 700 12px 'Hind Siliguri',sans-serif;
+    cursor: pointer;
+}
+</style>
+<style id="wallet-admin-style">
+.wd-sum-strip {
+    display: flex;
+    gap: 10px;
+    margin: 0 0 14px;
+}
+.wd-sum-strip > div {
+    flex: 1;
+    background: #fff;
+    border: 1px solid #E0EAF8;
+    border-radius: 10px;
+    padding: 10px 12px;
+    box-shadow: 0 4px 14px rgba(31,79,224,.06);
+}
+.wd-sum-strip span {
+    display: block;
+    font-size: 11px;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: #71819A;
+    font-weight: 700;
+}
+.wd-sum-strip b {
+    display: block;
+    margin-top: 2px;
+    font: 800 18px 'Rajdhani',sans-serif;
+    color: #0B2E7A;
+}
+</style>
+
+<style id="team-kit-style">
+.tm-hint { font-size:12px; color:var(--text-muted); line-height:1.7; margin-bottom:12px; }
+.tm-row { display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid #EEF3FB; }
+.tm-row:last-child { border-bottom:0; }
+.tm-av { flex:none; width:34px; height:34px; border-radius:50%; background:#E6EFFF; color:#1F5BFF; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; }
+.tm-info { flex:1; min-width:0; }
+.tm-info b { display:block; font-size:13px; color:#0B2E7A; }
+.tm-info small { font-size:11px; color:#71819A; }
+.tm-sw { position:relative; width:42px; height:23px; border-radius:12px; background:#D8E2F2; border:0; cursor:pointer; flex:none; }
+.tm-sw::after { content:''; position:absolute; top:3px; left:3px; width:17px; height:17px; border-radius:50%; background:#fff; transition:left .15s; }
+.tm-sw.on { background:#1F5BFF; }
+.tm-sw.on::after { left:22px; }
+.tm-badge { font-size:10px; font-weight:800; padding:2px 8px; border-radius:20px; background:#EEF3FB; color:#5A6E8F; flex:none; }
+.tm-badge.ok { background:#E7F4EC; color:#14683A; }
+.tm-badge.off { background:#FDECEC; color:#B3261E; }
+.tm-tag { font-size:10px; font-weight:800; padding:2px 8px; border-radius:20px; background:#E6EFFF; color:#1F5BFF; flex:none; }
+.tm-filters { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
+.tm-filters input, .tm-filters select { width:100%; padding:9px; border:1.5px solid #DCE7F7; border-radius:9px; font-size:12px; color:#0B2E7A; background:#fff; }
+.tm-mine { display:flex; align-items:center; gap:7px; font-size:12px; color:#2B4A7A; font-weight:600; margin-bottom:10px; }
+.tm-log-row { padding:9px 0; border-bottom:1px solid #F0F4FB; font-size:12px; color:#2B4A7A; line-height:1.6; }
+.tm-log-row:last-child { border-bottom:0; }
+.tm-log-row b { color:#0B2E7A; }
+.tm-log-row small { color:#93A3BE; }
+.tm-empty { text-align:center; padding:22px; color:#71819A; font-size:12px; font-weight:700; }
+</style>
+
+<style id="tour-kit-style">
+.tour-form { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.tour-form .full { grid-column:1 / -1; }
+.tour-form label { display:block; font-size:11px; font-weight:700; color:#41598A; margin-bottom:4px; }
+.tour-form input, .tour-form select { width:100%; padding:10px; border:1.5px solid #DCE7F7; border-radius:9px; font-size:13px; color:#0B2E7A; background:#fff; }
+.tour-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.tour-actions .full { grid-column:1 / -1; }
+.tour-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:10px 0; }
+.tour-stat { background:#F7FAFF; border-radius:9px; padding:7px 4px; text-align:center; }
+.tour-stat b { display:block; font-size:13px; color:#0B2E7A; }
+.tour-stat small { font-size:9px; color:#71819A; font-weight:700; }
+.tour-tag { font-size:10px; font-weight:800; padding:2px 8px; border-radius:20px; background:#EEF3FB; color:#5A6E8F; }
+.tour-tag.draft { background:#FFF4DA; color:#8A6500; }
+.tour-tag.live { background:#E7F4EC; color:#14683A; }
+.tour-tag.cancel { background:#FDECEC; color:#B3261E; }
+.tour-empty { text-align:center; padding:26px; color:#71819A; font-size:12px; font-weight:700; }
+.tp-row { display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid #F0F4FB; font-size:12px; color:#2B4A7A; }
+.tp-row:last-child { border-bottom:0; }
+.tp-row b { color:#0B2E7A; }
+</style>
+
+<style id="player-kit-style">
+.pp-head { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.pp-av { width:44px; height:44px; border-radius:50%; background:#E6EFFF; color:#1F5BFF; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; flex:none; }
+.pp-id { flex:1; min-width:0; }
+.pp-id b { display:block; font-size:15px; color:#0B2E7A; }
+.pp-id small { display:block; font-size:11px; color:#71819A; }
+.pp-tag { font-size:10px; font-weight:800; padding:3px 9px; border-radius:20px; background:#E7F4EC; color:#14683A; }
+.pp-tag.banned { background:#FDECEC; color:#B3261E; }
+.pp-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:10px 0; }
+.pp-cell { background:#F7FAFF; border-radius:9px; padding:8px; text-align:center; }
+.pp-cell b { display:block; font-size:14px; color:#0B2E7A; }
+.pp-cell small { font-size:10px; color:#71819A; font-weight:700; }
+.pp-cell.bad { background:#FDECEC; }
+.pp-cell.bad b, .pp-cell.bad small { color:#B3261E; }
+.pp-sec { font-size:12px; font-weight:800; color:#1F5BFF; margin:14px 0 6px; }
+.pp-row { display:flex; justify-content:space-between; gap:8px; font-size:12px; color:#2B4A7A; padding:6px 0; border-bottom:1px solid #F0F4FB; }
+.pp-row:last-child { border-bottom:0; }
+.pp-row b { color:#0B2E7A; }
+.pp-warn { background:#FDECEC; color:#B3261E; border-radius:9px; padding:9px 10px; font-size:11px; font-weight:700; line-height:1.6; margin-top:8px; }
+.pp-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.pp-actions .full { grid-column:1 / -1; }
+.pp-bulk { width:100%; padding:10px; border:1.5px solid #DCE7F7; border-radius:9px; font-size:12px; color:#0B2E7A; font-family:inherit; }
+</style>
+
+<style id="owner-kit-style">
+#sec-dashboard .stat-card { display:none !important; }
+.own-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.own-big { background:linear-gradient(135deg,#0B2E7A,#1F5BFF); color:#fff; border-radius:14px; padding:14px 12px; }
+.own-big b { display:block; font-size:24px; font-weight:900; line-height:1.1; }
+.own-big small { font-size:11px; opacity:.85; font-weight:700; }
+.own-big.gold { background:linear-gradient(135deg,#B8860B,#F2C14E); }
+.own-big.red { background:linear-gradient(135deg,#8E1B1B,#E23B3B); }
+.own-big.wide { grid-column:1 / -1; }
+.own-alert { display:flex; align-items:center; gap:9px; background:#FDECEC; border:1px solid #F3C9C9; border-radius:11px; padding:10px 12px; margin-bottom:8px; cursor:pointer; }
+.own-alert i { color:#B3261E; font-size:14px; }
+.own-alert span { flex:1; font-size:12px; font-weight:700; color:#8E1B1B; line-height:1.5; }
+.own-alert b { font-size:12px; color:#B3261E; }
+.own-ok { background:#E7F4EC; border-color:#B9E2C9; }
+.own-ok i, .own-ok span { color:#14683A; }
+.own-sw { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 0; border-bottom:1px solid #F0F4FB; font-size:12px; font-weight:700; color:#2B4A7A; }
+.own-sw:last-child { border-bottom:0; }
+.own-toggle { position:relative; width:44px; height:24px; border-radius:12px; background:#D8E2F2; border:0; cursor:pointer; flex:none; }
+.own-toggle::after { content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .15s; }
+.own-toggle.on { background:#E23B3B; }
+.own-toggle.on::after { left:23px; }
+.own-row { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid #F0F4FB; font-size:12px; color:#2B4A7A; }
+.own-row:last-child { border-bottom:0; }
+.own-row b { flex:1; color:#0B2E7A; }
+.own-tick { width:26px; height:26px; border-radius:7px; border:1.5px solid #DCE7F7; background:#fff; color:#fff; font-size:11px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex:none; }
+.own-tick.on { background:#1F5BFF; border-color:#1F5BFF; }
+</style>
+
+<style id="aai-style">
+.ai-chip2 { border:1.5px solid #DCE7F7; background:#fff; color:#1F5BFF; border-radius:20px; padding:6px 10px; font-size:11px; font-weight:700; cursor:pointer; }
+</style>
+
+<style id="auto-kit-style">
+.au-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-bottom:1px solid #F0F4FB; font-size:12px; font-weight:700; color:#2B4A7A; }
+.au-row:last-child { border-bottom:0; }
+.au-row small { display:block; font-size:10px; color:#93A3BE; font-weight:600; margin-top:2px; }
+.au-toggle { position:relative; width:44px; height:24px; border-radius:12px; background:#D8E2F2; border:0; cursor:pointer; flex:none; }
+.au-toggle::after { content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .15s; }
+.au-toggle.on { background:#1F5BFF; }
+.au-toggle.on::after { left:23px; }
+.au-note { background:#FFF7E6; border:1px solid #F1DFB5; color:#8A6500; border-radius:10px; padding:9px 11px; font-size:11px; font-weight:700; line-height:1.6; }
+.au-rep { display:flex; justify-content:space-between; font-size:12px; color:#2B4A7A; padding:6px 0; border-bottom:1px solid #F0F4FB; }
+.au-rep:last-child { border-bottom:0; }
+.au-rep b { color:#0B2E7A; }
+</style>
+
+<style id="rp-style">
+.rp-hero { background:linear-gradient(135deg,#0B2E7A,#1F5BFF); color:#fff; border-radius:16px; padding:16px; margin-bottom:14px; }
+.rp-hero small { font-size:11px; font-weight:700; opacity:.85; display:block; }
+.rp-hero b { font-size:32px; font-weight:800; display:block; margin-top:2px; }
+.rp-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(90px,1fr)); gap:6px; margin-top:8px; }
+.rp-cell { background:#F7FAFF; border-radius:10px; padding:9px 6px; text-align:center; }
+.rp-cell b { display:block; font-size:15px; }
+.rp-cell small { font-size:9px; color:#71819A; font-weight:700; }
+.rp-bar-col { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:2px; cursor:pointer; }
+.rp-bar { width:70%; border-radius:3px; }
+.rp-bar.m { background:#1F5BFF; }
+.rp-bar.t { background:#E8B02A; }
+#rp-chart { display:flex; align-items:flex-end; gap:4px; height:110px; padding-top:4px; }
+.rp-line { display:flex; justify-content:space-between; gap:8px; font-size:12px; font-weight:700; color:#2B4A7A; padding:7px 0; border-bottom:1px solid #F0F4FB; }
+.rp-line b { color:#0B2E7A; }
+</style>
 </head>
 <body>
 
@@ -594,6 +798,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
 
     <!-- DASHBOARD SECTION -->
     <section id="sec-dashboard" class="section active">
+        <div class="own-grid" id="own-grid"></div>
+        <div id="own-alerts" style="margin-bottom:14px"></div>
         <div class="stat-card">
             <div class="stat-val" id="stat-users">0</div>
             <div class="stat-lbl">Total Registered Users</div>
@@ -601,6 +807,18 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
 
         <div class="grid-section-title">Core Modules</div>
         <div class="dash-grid">
+            <div class="dash-item" data-perm="shop" onclick="navTo('shop')">
+                <div class="dash-icon-box" style="background: rgba(124, 77, 255, 0.14); color: #5E35B1;">
+                    <i class="fas fa-bag-shopping"></i>
+                </div>
+                <div class="dash-text">Shop</div>
+            </div>
+            <div class="dash-item" data-perm="reports" onclick="navTo('reports')">
+                <div class="dash-icon-box" style="background: rgba(0, 150, 136, 0.15); color: #00695C;">
+                    <i class="fas fa-chart-simple"></i>
+                </div>
+                <div class="dash-text">Reports</div>
+            </div>
             <div class="dash-item" data-perm="matches" onclick="navTo('matches')">
                 <div class="dash-icon-box" style="background: rgba(124, 77, 255, 0.15); color: var(--primary);">
                     <i class="fas fa-gamepad"></i>
@@ -640,6 +858,12 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                     <i class="fas fa-images"></i>
                 </div>
                 <div class="dash-text">Sliders</div>
+            </div>
+            <div class="dash-item" data-perm="support" onclick="navTo('support')">
+                <div class="dash-icon-box" style="background: rgba(232, 176, 42, 0.16); color: #8A6500;">
+                    <i class="fas fa-life-ring"></i>
+                </div>
+                <div class="dash-text">Support</div>
             </div>
             <div class="dash-item" data-perm="notify" onclick="navTo('notify')">
                 <div class="dash-icon-box" style="background: rgba(224, 64, 251, 0.15); color: #E040FB;">
@@ -684,6 +908,42 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 </div>
                 <div class="dash-text">Admin Access</div>
             </div>
+            <div class="dash-item" data-perm="users" onclick="navTo('player')">
+                <div class="dash-icon-box" style="background: rgba(255, 187, 51, 0.18); color: #F2A900;">
+                    <i class="fas fa-id-card"></i>
+                </div>
+                <div class="dash-text">Players &amp; Money</div>
+            </div>
+            <div class="dash-item" data-perm="matches" onclick="navTo('tourney')">
+                <div class="dash-icon-box" style="background: rgba(0, 200, 81, 0.15); color: var(--success);">
+                    <i class="fas fa-list-check"></i>
+                </div>
+                <div class="dash-text">Tournament</div>
+            </div>
+            <div class="dash-item" onclick="navTo('team')">
+                <div class="dash-icon-box" style="background: rgba(31, 91, 255, 0.15); color: #1F5BFF;">
+                    <i class="fas fa-user-gear"></i>
+                </div>
+                <div class="dash-text">Admin Team</div>
+            </div>
+            <div class="dash-item" data-owner-only style="display:none" onclick="navTo('security')">
+                <div class="dash-icon-box" style="background: rgba(179, 38, 30, 0.12); color: #B3261E;">
+                    <i class="fas fa-shield-halved"></i>
+                </div>
+                <div class="dash-text">Security</div>
+            </div>
+            <div class="dash-item" data-owner-only style="display:none" onclick="navTo('automation')">
+                <div class="dash-icon-box" style="background: rgba(0, 200, 81, 0.15); color: #14683A;">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="dash-text">Automation</div>
+            </div>
+            <div class="dash-item" data-owner-only style="display:none" onclick="navTo('owner')">
+                <div class="dash-icon-box" style="background: rgba(11, 46, 122, 0.15); color: #0B2E7A;">
+                    <i class="fas fa-crown"></i>
+                </div>
+                <div class="dash-text">Owner Tools</div>
+            </div>
             <div class="dash-item" data-owner-only style="display:none" onclick="navTo('owners')">
                 <div class="dash-icon-box" style="background: var(--mist); color: var(--blue);">
                     <i class="fas fa-crown"></i>
@@ -720,6 +980,325 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         <div class="aa-hint"><i class="fas fa-circle-info"></i> Owner অ্যাকাউন্ট দিয়ে অ্যাপের সবকিছু দেখা ও বদলানো যায়। বিশ্বাসী কাউকেই Owner বানান। <b id="owner-count"></b></div>
         <div class="list-container" id="owner-list"></div>
         <div class="fab" id="owner-fab" onclick="addOwner()"><i class="fas fa-plus"></i></div>
+    </section>
+
+    <!-- PLAYER PAGE + MONEY TOOLS -->
+    <section id="sec-player" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <label class="form-label">খেলোয়াড়ের UID</label>
+            <input type="text" id="pp-uid-input" class="form-input" placeholder="UID লিখে খুলুন">
+            <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="openPlayerPage(String((document.getElementById('pp-uid-input')||{}).value||'').trim())"><i class="fas fa-id-card"></i> পাতা খুলুন</button>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">টাকার সারসংক্ষেপ</b>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">
+                <div class="pp-cell"><b id="ms-in">৳0</b><small>ঢুকেছে</small></div>
+                <div class="pp-cell"><b id="ms-out">৳0</b><small>বেরিয়েছে</small></div>
+                <div class="pp-cell"><b id="ms-manual">৳0</b><small>হাতে দেওয়া</small></div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:8px">
+                <button class="btn btn-primary" style="flex:1;padding:8px" onclick="moneySummary('today')">আজ</button>
+                <button class="btn btn-primary" style="flex:1;padding:8px" onclick="moneySummary('week')">এই সপ্তাহ</button>
+                <button class="btn btn-primary" style="flex:1;padding:8px" onclick="moneySummary('month')">এই মাস</button>
+            </div>
+            <div id="ms-note" style="font-size:11px;color:var(--text-muted);margin-top:8px">আজকের হিসাব দেখানো হচ্ছে।</div>
+        </div>
+
+        <div id="pp-body"></div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">একসাথে অনেককে</b>
+            <div style="font-size:11px;color:var(--text-muted);margin:6px 0 8px;line-height:1.6">প্রতি লাইনে একটা UID লিখুন।</div>
+            <textarea id="bulk-uids" class="pp-bulk" rows="3" placeholder="UID1&#10;UID2"></textarea>
+            <div class="pp-actions">
+                <input type="number" id="bulk-points" class="form-input" placeholder="পয়েন্ট" min="1" style="margin-top:8px">
+                <input type="text" id="bulk-msg" class="form-input" placeholder="বার্তা (ঐচ্ছিক)" style="margin-top:8px">
+            </div>
+            <div class="pp-actions">
+                <button class="btn btn-primary" onclick="bulkPoints()"><i class="fas fa-gift"></i> পয়েন্ট দিন</button>
+                <button class="btn btn-primary" onclick="bulkMessage()"><i class="fas fa-paper-plane"></i> বার্তা দিন</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- TOURNAMENT (simple form + draft + copies + manage) -->
+    <section id="sec-tourney" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">নতুন ম্যাচ</b>
+            <div class="tour-form" style="margin-top:10px">
+                <div class="full"><label>নাম</label><input type="text" id="tr-title" placeholder="যেমন: BR SOLO #12"></div>
+                <div><label>তারিখ</label><input type="date" id="tr-date"></div>
+                <div><label>সময়</label><input type="time" id="tr-time"></div>
+                <div><label>ধরন</label><select id="tr-type"><option>Solo</option><option>Duo</option><option>Squad</option></select></div>
+                <div><label>ম্যাপ</label><input type="text" id="tr-map" placeholder="Bermuda"></div>
+                <div><label>স্লট</label><input type="number" id="tr-slots" value="48" min="1"></div>
+                <div><label>এন্ট্রি ফি</label><input type="number" id="tr-entry" value="30" min="0"></div>
+                <div><label>প্রাইজ</label><input type="number" id="tr-prize" value="600" min="0"></div>
+                <div><label>প্রতি কিল</label><input type="number" id="tr-kill" value="5" min="0"></div>
+                <div class="full"><label>ক্যাটাগরি</label><select id="tr-cat"></select></div>
+            </div>
+            <div class="tour-actions">
+                <button class="btn btn-primary" style="background:#8A6500" onclick="tourSave(false)"><i class="fas fa-floppy-disk"></i> খসড়া সেভ</button>
+                <button class="btn btn-primary" onclick="tourSave(true)"><i class="fas fa-rocket"></i> সেভ ও প্রকাশ</button>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:8px;line-height:1.6">খসড়া খেলোয়াড় দেখবে না। প্রকাশ করার পরই তালিকায় আসবে।</div>
+        </div>
+
+        <div class="list-container" id="tour-list"></div>
+    </section>
+
+    <!-- SHOP -->
+    <section id="sec-shop" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">দোকান</b>
+            <div style="font-size:11px;color:#71819A;margin:4px 0 10px;line-height:1.6">এখান থেকে কিছু যোগ বা বদলালে টাকা কাটে না। খেলোয়াড় নিজের ব্যালেন্স দিয়ে কেনে।</div>
+            <div id="shop-stats" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"></div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">নতুন জিনিস</b>
+            <input type="text" id="sh-name" class="form-input" placeholder="নাম (যেমন: লাল নাম)" style="margin-top:8px">
+            <input type="text" id="sh-gives" class="form-input" placeholder="কী দেয় (যেমন: প্রোফাইলে লাল নাম)" style="margin-top:6px">
+            <div style="display:flex;gap:6px;margin-top:6px">
+                <input type="number" id="sh-price" class="form-input" placeholder="দাম ৳">
+                <input type="number" id="sh-stock" class="form-input" placeholder="স্টক">
+            </div>
+            <div style="display:flex;gap:6px;margin-top:6px">
+                <select id="sh-type" class="form-input" onchange="shTypeHint()">
+                    <option value="color">নামের রঙ</option>
+                    <option value="border">বর্ডার</option>
+                    <option value="ticket">ম্যাচ টিকিট</option>
+                    <option value="vip">VIP কার্ড</option>
+                </select>
+                <input type="text" id="sh-value" class="form-input" placeholder="#1F5BFF" value="#1F5BFF">
+            </div>
+            <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="shAddItem()"><i class="fas fa-plus"></i> যোগ করুন</button>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">দোকানের জিনিস</b>
+            <div id="shop-items" style="margin-top:8px"></div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">কে কী কিনেছে</b>
+            <div id="shop-orders" style="margin-top:8px"></div>
+        </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="sec-reports" class="section">
+        <div class="rp-hero">
+            <small>এ মাসের লাভ (আয় − খরচ)</small>
+            <b id="rp-profit">৳0</b>
+            <div style="display:flex;gap:14px;margin-top:8px;font-size:11px;font-weight:700;opacity:.9">
+                <span>আয় <b id="rp-income">৳0</b></span>
+                <span>খরচ <b id="rp-expense">৳0</b></span>
+            </div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">আজকের হিসাব</b>
+            <div id="rp-today" class="rp-grid"></div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">গত ৭ দিন</b>
+            <div style="font-size:10px;color:#93A3BE;margin:2px 0 6px">উপরের দাগ: ম্যাচ · নিচের দাগ: টাকা। ট্যাপ করলে সেই দিনের সংখ্যা।</div>
+            <div id="rp-chart"></div>
+            <div id="rp-chart-note" style="font-size:11px;color:#0B2E7A;font-weight:700;margin-top:6px;min-height:16px"></div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">এই মাসের হিসাব</b>
+            <div id="rp-month" class="rp-grid"></div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">খেলোয়াড়ের হিসাব</b>
+            <div id="rp-players" class="rp-grid"></div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">টাকা কোথায় গেল</b>
+            <div id="rp-split" style="margin-top:6px"></div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">CSV নামান</b>
+            <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="btn btn-primary" style="flex:1" onclick="downloadCsv('matches')"><i class="fas fa-download"></i> ম্যাচের তালিকা</button>
+                <button class="btn btn-primary" style="flex:1" onclick="downloadCsv('money')"><i class="fas fa-download"></i> টাকার তালিকা</button>
+            </div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">সাম্প্রতিক ম্যাচ</b>
+            <div id="rp-mlist" style="margin-top:8px"></div>
+            <button class="btn" id="rp-mmore" style="width:100%;margin-top:8px;background:#F2F6FD;color:#1F5BFF;display:none" onclick="rpMore('m')">আরও দেখান</button>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">সাম্প্রতিক লেনদেন</b>
+            <div id="rp-tlist" style="margin-top:8px"></div>
+            <button class="btn" id="rp-tmore" style="width:100%;margin-top:8px;background:#F2F6FD;color:#1F5BFF;display:none" onclick="rpMore('t')">আরও দেখান</button>
+        </div>
+    </section>
+
+    <!-- SUPPORT -->
+    <section id="sec-support" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">সাপোর্ট</b>
+            <div style="font-size:11px;color:#71819A;margin:4px 0 10px;line-height:1.6">খেলোয়াড়ের টিকিট ও অভিযোগ। এখান থেকে টাকা বদলায় না।</div>
+            <div id="sup-stats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="display:flex;gap:6px;margin-bottom:10px">
+                <button class="btn btn-primary" style="flex:1" onclick="supFilter('open')" id="sup-f-open">খোলা</button>
+                <button class="btn" style="flex:1;background:#F2F6FD;color:#1F5BFF" onclick="supFilter('closed')" id="sup-f-closed">শেষ</button>
+                <button class="btn" style="flex:1;background:#F2F6FD;color:#1F5BFF" onclick="supFilter('all')" id="sup-f-all">সব</button>
+            </div>
+            <div id="sup-list"></div>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">অভিযোগ</b>
+            <div id="sup-reports" style="margin-top:8px"></div>
+        </div>
+    </section>
+
+    <!-- SECURITY -->
+    <section id="sec-security" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">নিরাপত্তার অবস্থা</b>
+            <div style="font-size:11px;color:#71819A;margin:4px 0 10px;line-height:1.6">ফায়ারবেসের নিয়ম এখন সবার জন্য খোলা। সেটা Firebase Console থেকে বন্ধ করতে হবে; কোড দিয়ে ঠিক হয় না।</div>
+            <div id="sec-stats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">সন্দেহজনক অ্যাকাউন্ট</b>
+            <div id="sec-susp" style="margin-top:8px"></div>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">বড় টাকার যাচাই</b>
+            <div style="font-size:11px;color:#71819A;margin-top:6px;line-height:1.6">১০০০ টাকা বা তার বেশি কাটা/দেওয়া বা উইথড্র মঞ্জুর করার আগে অ্যাডমিনকে নিজের পিন আবার দিতে হবে। ভুল পিন হলে কাজ হবে না।</div>
+        </div>
+    </section>
+
+    <!-- AUTOMATION (runs only while the admin page is open) -->
+    <section id="sec-automation" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">অটোমেশন</b>
+            <div class="au-note" style="margin-top:8px">এই কাজগুলো শুধু তখন চলবে যখন অ্যাডমিন পর্দা খোলা থাকে। ব্যাকগ্রাউন্ড সার্ভার নেই, তাই পর্দা বন্ধ করলে কিছু চলবে না।</div>
+            <div id="au-switches" style="margin-top:8px"></div>
+            <div id="au-last" style="font-size:11px;color:#71819A;margin-top:8px"></div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">আজ কী নিজে চলেছে</b>
+            <div id="au-report" style="margin-top:8px"></div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">খেলা চলছে</b>
+            <div id="au-live" style="margin-top:8px"></div>
+        </div>
+    </section>
+
+    <!-- OWNER TOOLS (owner only) -->
+    <section id="sec-owner" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">সাইটের কিছু অংশ বন্ধ</b>
+            <div style="font-size:11px;color:var(--text-muted);margin:4px 0 6px;line-height:1.6">বন্ধ করলে শুধু নতুন কাজ আটকাবে। চলতি বুকিং বা টাকায় হাত পড়বে না।</div>
+            <div id="own-switches"></div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">ঘোষণা</b>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+                <input type="text" id="an-text" class="form-input full" placeholder="আজ রাত ১০টায় সার্ভার বন্ধ" style="grid-column:1/-1">
+                <select id="an-color" class="form-input"><option value="red">লাল</option><option value="blue">নীল</option></select>
+                <input type="number" id="an-hours" class="form-input" value="5" min="1" placeholder="কত ঘণ্টা">
+            </div>
+            <div class="own-row" style="border:0;padding-top:10px;gap:8px">
+                <button class="btn btn-primary" style="flex:1" onclick="saveAnnouncement()"><i class="fas fa-bullhorn"></i> ঘোষণা দিন</button>
+                <button class="btn btn-danger" style="flex:1" onclick="clearAnnouncement()">তুলে নিন</button>
+            </div>
+            <div id="an-now" style="font-size:11px;color:var(--text-muted);margin-top:6px"></div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">নিজের পিন বদলান</b>
+            <div style="display:grid;gap:8px;margin-top:8px">
+                <input type="password" id="own-old" class="form-input" placeholder="পুরনো পিন / পাসওয়ার্ড">
+                <input type="password" id="own-new" class="form-input" placeholder="নতুন পিন (কমপক্ষে ৪ সংখ্যা)">
+                <button class="btn btn-primary" onclick="changeOwnSecret()"><i class="fas fa-key"></i> বদলান</button>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:8px">পিন কোথাও প্লেইনে রাখা হয় না। শুধু আগের মতো হ্যাশ করা থাকে।</div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">ডেটা নামান (CSV)</b>
+            <div class="own-row" style="border:0;padding-top:10px;gap:8px">
+                <button class="btn btn-primary" style="flex:1" onclick="downloadCsv('users')"><i class="fas fa-download"></i> খেলোয়াড়</button>
+                <button class="btn btn-primary" style="flex:1" onclick="downloadCsv('matches')"><i class="fas fa-download"></i> ম্যাচ</button>
+            </div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">অনুমতির পাতা</b>
+            <div style="font-size:11px;color:var(--text-muted);margin:4px 0 8px;line-height:1.6">টিকে চাপ দিলে ওই কাজ চালু বা বন্ধ হবে। শুধু মূল মালিক বদলাতে পারে।</div>
+            <div id="own-perms"></div>
+        </div>
+    </section>
+
+    <!-- ADMIN TEAM + WORK LOG (app_settings) -->
+    <section id="sec-team" class="section">
+        <div class="aa-hint"><i class="fas fa-circle-info"></i> এখানে অ্যাডমিনের তালিকা, কার কী কাজ, আর কাজের লগ থাকে। শুধু মূল মালিক অ্যাডমিন যোগ বা বন্ধ করতে পারে।</div>
+
+        <div class="flat-card" id="tm-add-card" style="margin-bottom:14px; display:none">
+            <div class="form-group">
+                <label class="form-label">নতুন অ্যাডমিনের UID</label>
+                <input type="text" id="tm-uid" class="form-input" placeholder="Player UID">
+            </div>
+            <div class="form-group">
+                <label class="form-label">নাম</label>
+                <input type="text" id="tm-name" class="form-input" placeholder="যেমন: Rafi" maxlength="40">
+            </div>
+            <div class="form-group">
+                <label class="form-label">এটা কী কাজ করবে</label>
+                <select id="tm-scope" class="form-input">
+                    <option value="matches">শুধু ম্যাচ</option>
+                    <option value="money">শুধু টাকা</option>
+                    <option value="all">সব কাজ</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" style="width:100%" onclick="tmAdd()"><i class="fas fa-user-plus"></i> অ্যাডমিন যোগ করুন</button>
+            <div class="tm-hint" style="margin:10px 0 0">অ্যাডমিন নিজে নিজের অনুমতি বাড়াতে পারবে না। শুধু মূল মালিক পারবে।</div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">অ্যাডমিনের তালিকা</b>
+            <div id="tm-list"></div>
+        </div>
+
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">কাজের লগ</b>
+            <div class="tm-filters">
+                <input type="text" id="tm-q" placeholder="অ্যাডমিনের নাম" oninput="tmFilter()">
+                <select id="tm-type" onchange="tmFilter()">
+                    <option value="">সব কাজ</option>
+                    <option value="match">ম্যাচ বানিয়েছে</option>
+                    <option value="deposit">ডিপোজিট মঞ্জুর</option>
+                    <option value="withdraw">উইথড্র</option>
+                    <option value="reward">রিওয়ার্ড</option>
+                    <option value="ban">ব্যান</option>
+                    <option value="team">অ্যাডমিন বদল</option>
+                </select>
+                <input type="date" id="tm-date" onchange="tmFilter()">
+            </div>
+            <label class="tm-mine"><input type="checkbox" id="tm-mine" onchange="tmFilter()"> শুধু আমার কাজ</label>
+            <div id="tm-log"></div>
+        </div>
     </section>
 
     <!-- RULES & PRIZE PRESETS -->
@@ -769,6 +1348,15 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
 
     <!-- MATCHES SECTION -->
     <section id="sec-matches" class="section">
+        <div class="req-panel">
+            <div class="req-title">বুকিং বাতিলের আবেদন</div>
+            <div class="req-hint">প্লেয়ার রুম আইডি পাওয়ার আগে বাতিলের আবেদন করলে এখানে জমা হয়। "সমাধান" চাপলে বুকিং ম্যাচ থেকে যায়, শুধু আবেদনটি সরিয়ে নেওয়া হয়।</div>
+            <div id="cancel-request-list" class="req-list"><div class="req-empty">কোনো আবেদন নেই।</div></div>
+
+            <div class="req-title" style="margin-top:20px">অপেক্ষার তালিকা</div>
+            <div class="req-hint">ম্যাচ পূর্ণ হলে প্লেয়াররা এই তালিকায় যোগ দেয় (প্রথমে যে যোগ দেয়, তার নাম আগে)।</div>
+            <div id="wait-queue-list" class="req-list"><div class="req-empty">তালিকা খালি।</div></div>
+        </div>
         <div class="list-container" id="match-list">
             <div style="text-align:center; padding:40px; color:var(--text-muted);">Loading matches...</div>
         </div>
@@ -777,6 +1365,33 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
 
     <!-- USERS SECTION -->
     <section id="sec-users" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div class="form-group">
+                <label class="form-label">রিওয়ার্ড দিন (Player UID)</label>
+                <input type="text" id="rw-uid" class="form-input" placeholder="Player UID">
+            </div>
+            <div class="form-group">
+                <label class="form-label">রিওয়ার্ডের নাম</label>
+                <input type="text" id="rw-title" class="form-input" placeholder="যেমন: সাপ্তাহিক উপহার" maxlength="50">
+            </div>
+            <div class="form-group">
+                <label class="form-label">পয়েন্ট</label>
+                <input type="number" id="rw-points" class="form-input" min="1" value="10" inputmode="numeric">
+            </div>
+            <div class="form-group">
+                <label class="form-label">কারণ</label>
+                <input type="text" id="rw-reason" class="form-input" placeholder="কেন দেওয়া হচ্ছে" maxlength="80">
+            </div>
+            <button class="btn btn-primary" style="width:100%" onclick="giveReward()"><i class="fas fa-gift"></i> রিওয়ার্ড দিন</button>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:10px;line-height:1.6">রিওয়ার্ড শুধু পয়েন্ট আর ইতিহাস। এতে কারো ওয়ালেটে টাকা যোগ হয় না।</div>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                <b style="font-size:14px">রেফারেল</b>
+                <button class="btn btn-primary" style="padding:8px 14px" onclick="showReferrals()"><i class="fas fa-users"></i> রেফারেল দেখুন</button>
+            </div>
+            <div id="ref-summary" style="font-size:12px;color:var(--text-muted);margin-top:10px;line-height:1.6">কে কতজন এনেছে দেখতে বোতামে চাপুন।</div>
+        </div>
         <div class="search-box">
             <i class="fas fa-search"></i>
             <input type="text" id="user-search" class="form-input search-input" placeholder="Search name, email, phone, Support PIN, UID..." onkeyup="filterUsers()">
@@ -786,11 +1401,32 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
 
     <!-- WITHDRAW SECTION -->
     <section id="sec-withdraw" class="section">
+        <div class="wd-sum-strip">
+            <div><span>Pending requests</span><b id="wd-sum-count">0</b></div>
+            <div><span>Total amount</span><b id="wd-sum-total">৳0</b></div>
+        </div>
         <div class="list-container" id="withdraw-list"></div>
     </section>
 
     <!-- SETTINGS SECTION -->
     <section id="sec-settings" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">খেলোয়াড়ের ডিফল্ট সেটিংস</b>
+            <div style="font-size:11px;color:#71819A;margin:4px 0 10px;line-height:1.6">নতুন খেলোয়াড় এই সেটিং দিয়ে শুরু করবে। নিজের পছন্দ বদলালে সেটাই তার জন্য থাকবে।</div>
+            <label class="form-label">সাইটের ডিফল্ট ভাষা</label>
+            <select id="pfd-lang" class="form-input" onchange="savePrefDefaults()">
+                <option value="bn">বাংলা</option>
+                <option value="en">English</option>
+            </select>
+            <label class="form-label" style="margin-top:8px">লেখার আকার</label>
+            <select id="pfd-font" class="form-input" onchange="savePrefDefaults()">
+                <option value="sm">ছোট</option>
+                <option value="md">মাঝারি</option>
+                <option value="lg">বড়</option>
+            </select>
+            <div style="margin-top:10px" id="pfd-notify"></div>
+            <div style="font-size:11px;color:#71819A;margin-top:8px">বন্ধ করা খবর খেলোয়াড়ের তালিকায় দেখাবে না।</div>
+        </div>
         
         <div class="flat-card">
             <h4 style="margin-bottom:20px; color:var(--primary); font-weight:800;">General Info</h4>
@@ -866,6 +1502,29 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
 
     <!-- NOTIFICATION SECTION -->
     <section id="sec-notify" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div class="form-group">
+                <label class="form-label">ইন-অ্যাপ মেসেজ (খেলোয়াড়ের ঘণ্টায় যাবে)</label>
+                <select id="inbox-target" class="form-input">
+                    <option value="all">সব খেলোয়াড়</option>
+                    <option value="one">একজন (UID দিন)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Player UID</label>
+                <input type="text" id="inbox-uid" class="form-input" placeholder="শুধু একজনকে পাঠাতে UID লিখুন">
+            </div>
+            <div class="form-group">
+                <label class="form-label">শিরোনাম</label>
+                <input type="text" id="inbox-title" class="form-input" maxlength="60">
+            </div>
+            <div class="form-group">
+                <label class="form-label">বার্তা</label>
+                <textarea id="inbox-body" class="form-input" rows="3" maxlength="200"></textarea>
+            </div>
+            <button class="btn btn-primary" style="width:100%" onclick="sendInboxMessage()"><i class="fas fa-inbox"></i> ইনবক্সে পাঠান</button>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:10px;line-height:1.6">এটা শুধু অ্যাপের ভেতরে দেখাবে — ফোনের নোটিফিকেশন বারে কিছু যাবে না।</div>
+        </div>
         <div class="flat-card">
             <div class="form-group">
                 <label class="form-label">Notification Title</label>
@@ -882,6 +1541,18 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
 
     <!-- AI MODE -->
     <section id="sec-ai" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">অ্যাডমিন AI (ডেটা পড়ে উত্তর দেয়)</b>
+            <div style="font-size:11px;color:var(--text-muted);margin:4px 0 8px;line-height:1.6">এটা কোনো কিছু বদলায় না — শুধু ডেটা পড়ে বলে।</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+                <button class="ai-chip2" onclick="adminAiQuick('আজ কত ডিপোজিট?')">আজ কত ডিপোজিট?</button>
+                <button class="ai-chip2" onclick="adminAiQuick('কে অপেক্ষায়?')">কে অপেক্ষায়?</button>
+                <button class="ai-chip2" onclick="adminAiQuick('কোন ম্যাচে স্লট বেশি খালি?')">খালি স্লট?</button>
+            </div>
+            <input type="text" id="aai-q" class="form-input" placeholder="প্রশ্ন লিখুন" onkeydown="if(event.key==='Enter') adminAiQuick(this.value)">
+            <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="adminAiQuick((document.getElementById('aai-q')||{}).value)"><i class="fas fa-wand-magic-sparkles"></i> জিজ্ঞেস করুন</button>
+            <div id="aai-a" style="font-size:12px;color:#0B2E7A;font-weight:700;line-height:1.7;margin-top:10px"></div>
+        </div>
         <div class="ai-wrap">
             <div class="ai-head">
                 <div class="ai-av">✨</div>
@@ -919,6 +1590,12 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         <div class="flat-card" style="margin-top:16px">
             <h4 style="margin-bottom:12px;color:var(--primary);font-weight:800">Gemini API Keys</h4>
             <div id="ais-keys"></div>
+            <div style="margin-top:14px;border-top:1px solid #E6EEFA;padding-top:12px">
+                <label class="form-label">শুরুর নির্দেশনা (AI যা মেনে চলবে)</label>
+                <textarea id="ais-prompt" class="form-input" rows="3" placeholder="যেমন: ছোট উত্তর দাও, বাংলায় বলো"></textarea>
+                <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="aiSavePrompt()"><i class="fas fa-floppy-disk"></i> নির্দেশনা সেভ</button>
+                <div id="ais-asks" style="font-size:12px;color:var(--text-muted);margin-top:10px"></div>
+            </div>
             
             <input type="text" id="ais-key" class="form-input" placeholder="Gemini API key পেস্ট করুন" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:8px">
             <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="aiAddKey()"><i class="fas fa-plus"></i> ADD KEY</button>
@@ -1014,6 +1691,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
 
         const canAccess = id => {
             if (!session) return false;
+            if (id === 'team') return true;
             if (session.role === 'owner') return true;
             if (OWNER_ONLY.includes(id)) return false;
             return !!(session.perms && session.perms[id]);
@@ -1285,6 +1963,13 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             }, 10000);
             applyRole();
             initAdmin();
+            try { ownerListen(); } catch (_) {}
+            try { initAdminAi(); } catch (_) {}
+            try { startAutomation(); } catch (_) {}
+            try { initSecurity(); } catch (_) {}
+            try { initSupport(); } catch (_) {}
+            try { initPrefDefaults(); } catch (_) {}
+            try { initShopAdmin(); } catch (_) {}
             navTo('dashboard');
         }
         function forceLock(msg) {
@@ -1459,6 +2144,534 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             $a('perm-meta').innerHTML = `<span class="aa-chip ${st.k}">${st.t}</span> &nbsp; ${a.expires ? fmtLeft(a.expires - nowMs()) + ' বাকি' : 'Permanent'} • ${Object.keys(perms).length} টি বাটন`;
             g.innerHTML = modulesFromDash().map(m => `<div class="dash-item perm-item ${perms[m.id] ? 'on' : ''}" onclick="togglePerm('${m.id}')">${m.icon}<div class="dash-text">${esc2(m.name)}</div><div class="tick"><i class="fas fa-check"></i></div></div>`).join('');
         }
+
+        // ================= ADMIN AI (data answers only, never writes) =================
+        window.aiSavePrompt = async () => {
+            const v = String((document.getElementById('ais-prompt') || {}).value || '').trim();
+            await set(ref(db, 'ai_config/player_prompt'), v);
+            await set(ref(db, 'ai_config/free_tier'), true);
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 1100, showConfirmButton: false });
+        };
+
+        function renderAiAsks() {
+            const el = document.getElementById('ais-asks');
+            if (!el) return;
+            const d = new Date();
+            const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+            const n = Number((aiAsks || {})[key]) || 0;
+            el.textContent = 'এই মাসে খেলোয়াড়েরা AI-কে ' + n + ' বার জিজ্ঞেস করেছে।';
+        }
+
+        function adminAiAnswer(q) {
+            const text = String(q || '').toLowerCase();
+            const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+            const tx = [];
+            Object.keys(allTrans || {}).forEach(uid => Object.values(allTrans[uid] || {}).forEach(t => tx.push(t)));
+            const money = n => '৳' + Number(n || 0).toLocaleString('en-US');
+            if (/(ডিপোজিট|deposit)/.test(text)) {
+                const amt = tx.filter(t => /^Deposit/i.test(String(t.type || '')) && (Number(t.at) || 0) >= t0.getTime() && (!t.status || t.status === 'Success')).reduce((a, t) => a + (Number(t.amount) || 0), 0);
+                const pend = tx.filter(t => /^Deposit/i.test(String(t.type || '')) && /pend|wait/i.test(String(t.status || ''))).length;
+                return 'আজকের অনুমোদিত ডিপোজিট ' + money(amt) + '। অপেক্ষমাণ ডিপোজিট ' + pend + 'টি।';
+            }
+            if (/(উইথড্র|withdraw|অপেক্ষা|pending)/.test(text)) {
+                const pend = tx.filter(t => String(t.type) === 'Withdraw' && /pend|wait/i.test(String(t.status || '')));
+                if (!pend.length) return 'এখন কোনো উইথড্র অপেক্ষা করছে না।';
+                const amt = pend.reduce((a, t) => a + (Number(t.amount) || 0), 0);
+                return pend.length + 'টি উইথড্র অপেক্ষা করছে, মোট ' + money(amt) + '। Withdrawals পেজে দেখুন।';
+            }
+            if (/(ম্যাচ|match|স্লট|slot|খালি)/.test(text)) {
+                const rows = Object.keys(ownMatches || {}).map(k => {
+                    const m = ownMatches[k] || {};
+                    const filled = Object.values((reqParts.rows || {})[k] || {}).filter(Boolean).length;
+                    return { title: m.title || k, empty: Math.max(0, (Number(m.total) || 0) - filled), total: Number(m.total) || 0, status: m.status };
+                }).filter(m => m.status !== 'Finished' && m.status !== 'Cancelled').sort((a, b) => b.empty - a.empty);
+                if (!rows.length) return 'এখন কোনো চালু ম্যাচ নেই।';
+                const top = rows.slice(0, 3).map(m => m.title + ' (' + m.empty + '/' + m.total + ' খালি)').join(', ');
+                return 'সবচেয়ে খালি স্লট: ' + top + '।';
+            }
+            if (/(খেলোয়াড়|player|ইউজার|user)/.test(text)) return 'এখন মোট ' + allUsers.length + ' জন খেলোয়াড় আছেন।';
+            return 'আমি ডিপোজিট, উইথড্র, ম্যাচের খালি স্লট আর খেলোয়াড় সংখ্যা বলতে পারি। যেমন: "আজ কত ডিপোজিট?"';
+        }
+
+        function initAdminAi() {
+            try {
+                onValue(ref(db, 'ai_config/asks'), sn => { aiAsks = sn.val() || {}; renderAiAsks(); });
+                onValue(ref(db, 'ai_config/player_prompt'), sn => {
+                    const el = document.getElementById('ais-prompt');
+                    if (el && document.activeElement !== el) el.value = String(sn.val() || '');
+                });
+            } catch (_) {}
+        }
+        window.adminAiQuick = (q) => {
+            const text = String(q || '').trim();
+            if (!text) return;
+            const inp = document.getElementById('aai-q'); if (inp) inp.value = text;
+            const out = document.getElementById('aai-a');
+            if (out) out.textContent = adminAiAnswer(text);
+        };
+        window.initAdminAi = initAdminAi;
+        window.adminAiAnswer = adminAiAnswer;
+
+
+        // ================= SECURITY (admin) =================
+        const SEC_BIG = 1000;
+
+        async function secReauth(label) {
+            if (!session) return false;
+            const snap = await get(ref(db, 'admin_auth'));
+            const d = snap.val() || {};
+            const rec = (d.owners || {})[session.id] || (d.admins || {})[session.id];
+            if (!rec) { Swal.fire('হয়নি', 'আপনার রেকর্ড পাওয়া যায়নি। আবার লগইন করুন।', 'error'); return false; }
+            const r = await Swal.fire({
+                title: 'নিজের পিন দিন',
+                text: label + ' — নিরাপত্তার জন্য আবার পিন লাগবে।',
+                input: 'password', inputPlaceholder: 'পিন / পাসওয়ার্ড', showCancelButton: true,
+                confirmButtonText: 'যাচাই', cancelButtonText: 'না'
+            });
+            if (!r.isConfirmed) return false;
+            let ok = false;
+            try { ok = await checkCred(String(r.value || ''), rec); } catch (_) {}
+            if (!ok) {
+                const day = new Date(); const key = day.getFullYear() + '-' + String(day.getMonth() + 1).padStart(2, '0') + '-' + String(day.getDate()).padStart(2, '0');
+                try { await runTransaction(ref(db, 'app_settings/security/fails/' + key), v => (Number(v) || 0) + 1); } catch (_) {}
+                try { await runTransaction(ref(db, 'app_settings/security/badPin/' + key), v => (Number(v) || 0) + 1); } catch (_) {}
+                adminLog('settings', 'ভুল পিনে বড় কাজ আটকে গেছে', label);
+                Swal.fire('পিন ঠিক নেই', 'কাজ করা হয়নি।', 'error');
+                return false;
+            }
+            adminLog('settings', 'পিন দিয়ে বড় কাজ যাচাই করেছেন', label);
+            return true;
+        }
+        window.secReauth = secReauth;
+
+        function renderSecurity() {
+            const box = document.getElementById('sec-stats');
+            const suspBox = document.getElementById('sec-susp');
+            if (!box) return;
+            const banned = allUsers.filter(u => u.banned === true).length;
+            const closed = allUsers.filter(u => u.closed === true).length;
+            const today = new Date();
+            const key = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+            const fails = Number((secToday || {})[key]) || 0;
+            const cell = (n, label, color) => `<div style="background:#F7FAFF;border-radius:10px;padding:10px;text-align:center"><b style="display:block;font-size:20px;color:${color || '#0B2E7A'}">${n}</b><small style="font-size:10px;color:#71819A;font-weight:700">${label}</small></div>`;
+            box.innerHTML = cell(banned, 'ব্যান হওয়া খেলোয়াড়', '#B3261E') + cell(fails, 'আজকের ভুল চেষ্টা', '#8A6500') + cell(closed, 'নিজে বন্ধ করা অ্যাকাউন্ট') + cell(allUsers.filter(u => (u.security || {}).newDeviceAt).length, 'নতুন ডিভাইসে লগইন');
+            const susp = allUsers.filter(u => u.banned === true || (u.security || {}).newDeviceAt || u.closed === true);
+            suspBox.innerHTML = susp.length
+                ? susp.slice(0, 20).map(u => {
+                    const ss = u.security || {};
+                    const why = [];
+                    if (u.banned) why.push('ব্যান');
+                    if (ss.newDeviceAt) why.push('নতুন ডিভাইস');
+                    if (u.closed) why.push('অ্যাকাউন্ট বন্ধ');
+                    return `<div class="own-alert" style="margin-bottom:6px" onclick="openPlayerPage('${u.uid}')"><i class="fas fa-triangle-exclamation"></i><span>${eh(u.username || u.email || u.uid)} — ${why.join(', ')}</span><b>খুলুন ›</b></div>`;
+                }).join('')
+                : '<div style="font-size:12px;color:#71819A">এখন কোনো সন্দেহজনক অ্যাকাউন্ট নেই।</div>';
+        }
+        window.renderSecurity = renderSecurity;
+
+        function initSecurity() {
+            try {
+                onValue(ref(db, 'app_settings/security/fails'), sn => { secToday = sn.val() || {}; renderSecurity(); });
+            } catch (_) {}
+        }
+        window.initSecurity = initSecurity;
+
+
+        // ================= SUPPORT (tickets + reports; no money) =================
+        let supTickets = [], supReportsList = [], supState = 'open', supTeam = {};
+
+        function supTime(ms) { return ms ? new Date(Number(ms)).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; }
+
+        function paintSupport() {
+            const st = document.getElementById('sup-stats');
+            if (st) {
+                const fresh = supTickets.filter(t => t.status !== 'closed' && !t.assignedTo).length;
+                const open = supTickets.filter(t => t.status !== 'closed').length;
+                const closed = supTickets.filter(t => t.status === 'closed').length;
+                const cell = (n, l, c) => `<div style="background:#F7FAFF;border-radius:9px;padding:8px 4px;text-align:center"><b style="display:block;font-size:18px;color:${c || '#0B2E7A'}">${n}</b><small style="font-size:9px;color:#71819A;font-weight:700">${l}</small></div>`;
+                st.innerHTML = cell(fresh, 'নতুন', '#8A6500') + cell(open, 'খোলা') + cell(closed, 'শেষ', '#14683A') + cell(supReportsList.filter(r => r.status !== 'done').length, 'অভিযোগ', '#B3261E');
+            }
+            const list = document.getElementById('sup-list');
+            if (list) {
+                const rows = supTickets.filter(t => supState === 'all' || (supState === 'open' ? t.status !== 'closed' : t.status === 'closed'));
+                list.innerHTML = rows.length ? rows.map(t => {
+                    const msgs = Object.values(t.messages || {}).sort((a, b) => (a.at || 0) - (b.at || 0));
+                    return `<div class="flat-card" style="margin-bottom:8px;padding:10px">
+                        <div style="display:flex;justify-content:space-between;gap:6px;align-items:center">
+                            <b style="font-size:12px;color:#0B2E7A">${eh(t.subject || 'টিকিট')}</b>
+                            <span class="aa-chip ${t.status === 'closed' ? 'ok' : ''}" style="font-size:9px">${t.status === 'closed' ? 'শেষ' : (t.assignedName ? 'চলছে' : 'নতুন')}</span>
+                        </div>
+                        <div style="font-size:11px;color:#71819A;margin-top:3px">${eh(t.name || '')} · ${eh(t.type || '')} · ${supTime(t.createdAt)}${t.assignedName ? ' · ' + eh(t.assignedName) : ''}</div>
+                        <div style="font-size:12px;color:#2B4A7A;margin-top:6px;line-height:1.7">${eh(t.body || '')}</div>
+                        ${msgs.map(m => `<div style="font-size:12px;color:${m.by === 'admin' ? '#1F5BFF' : '#2B4A7A'};margin-top:5px;line-height:1.6"><b>${m.by === 'admin' ? 'অ্যাডমিন' : 'খেলোয়াড়'}:</b> ${eh(m.text || '')}</div>`).join('')}
+                        ${t.rating ? `<div style="font-size:11px;margin-top:6px;font-weight:700;color:${t.rating === 'good' ? '#14683A' : '#B3261E'}">খেলোয়াড়: ${t.rating === 'good' ? '😊 খুশি' : '🙁 অখুশি'}</div>` : ''}
+                        <div style="display:flex;gap:6px;margin-top:8px">
+                            ${t.status === 'closed' ? '' : `<button class="btn" style="flex:1;background:#F2F6FD;color:#1F5BFF" onclick="supTake('${t.id}')">আমি নিলাম</button>`}
+                            <button class="btn btn-primary" style="flex:1" onclick="supReply('${t.id}')">উত্তর</button>
+                            ${t.status === 'closed' ? '' : `<button class="btn btn-danger" style="flex:1" onclick="supClose('${t.id}')">বন্ধ</button>`}
+                        </div>
+                    </div>`;
+                }).join('') : '<div style="font-size:12px;color:#71819A">এই তালিকায় কিছু নেই।</div>';
+            }
+            const rp = document.getElementById('sup-reports');
+            if (rp) {
+                const rows = supReportsList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                rp.innerHTML = rows.length ? rows.map(r => `<div class="flat-card" style="margin-bottom:8px;padding:10px">
+                    <div style="display:flex;justify-content:space-between;gap:6px"><b style="font-size:12px;color:#0B2E7A">${eh(r.byName || '')} → ${eh(r.against || '')}</b><span class="aa-chip" style="font-size:9px">${r.status === 'done' ? 'দেখা হয়েছে' : 'নতুন'}</span></div>
+                    <div style="font-size:11px;color:#71819A;margin-top:3px">${r.againstType === 'admin' ? 'অ্যাডমিনের বিরুদ্ধে' : 'খেলোয়াড়ের বিরুদ্ধে'} · ${supTime(r.createdAt)}</div>
+                    <div style="font-size:12px;color:#B3261E;margin-top:6px;line-height:1.7">${eh(r.reason || '')}</div>
+                    ${r.adminNote ? `<div style="font-size:11px;color:#2B4A7A;margin-top:5px">নোট: ${eh(r.adminNote)}</div>` : ''}
+                    ${r.status === 'done' ? '' : `<button class="btn" style="margin-top:8px;background:#F2F6FD;color:#1F5BFF;width:100%" onclick="supReportDone('${r.id}')">দেখা হয়েছে</button>`}
+                </div>`).join('') : '<div style="font-size:12px;color:#71819A">কোনো অভিযোগ নেই।</div>';
+            }
+        }
+        window.paintSupport = paintSupport;
+
+        window.supFilter = (f) => { supState = f; paintSupport(); };
+
+        window.supTake = async (id) => {
+            const who = (session && (session.username || session.label)) || 'অ্যাডমিন';
+            await update(ref(db, 'support_tickets/' + id), { assignedTo: session.id, assignedName: who, updatedAt: Date.now() });
+            adminLog('settings', 'টিকিট নিজের হাতে নিয়েছেন', id);
+            Swal.fire({ icon: 'success', title: 'নেওয়া হয়েছে', text: 'এই টিকিট এখন আপনার নামে।', timer: 1200, showConfirmButton: false });
+        };
+
+        window.supReply = async (id) => {
+            const r = await Swal.fire({
+                title: 'উত্তর লিখুন', input: 'textarea', inputPlaceholder: 'খেলোয়াড় কী জানবে',
+                showCancelButton: true, confirmButtonText: 'পাঠান', cancelButtonText: 'না',
+                preConfirm: v => { if (String(v || '').trim().length < 3) return Swal.showValidationMessage('উত্তর লিখুন'); return String(v).trim(); }
+            });
+            if (!r.isConfirmed) return;
+            const t = supTickets.find(x => x.id === id);
+            if (!t) return;
+            const now = Date.now();
+            try {
+                await push(ref(db, 'support_tickets/' + id + '/messages'), { by: 'admin', text: r.value.slice(0, 1000), at: now });
+                await update(ref(db, 'support_tickets/' + id), { updatedAt: now, assignedName: (session && (session.username || session.label)) || 'অ্যাডমিন', assignedTo: session.id });
+                try {
+                    await push(ref(db, 'users/' + t.uid + '/notifications'), {
+                        type: 'support', title: 'তোমার টিকিটের উত্তর এসেছে', body: (t.subject || 'টিকিট') + ' — সাহায্য কেন্দ্রে দেখুন।', at: now, read: false
+                    });
+                } catch (_) {}
+                adminLog('settings', 'টিকিটের উত্তর দিয়েছেন', (t.subject || id));
+                Swal.fire({ icon: 'success', title: 'উত্তর পাঠানো হয়েছে', timer: 1200, showConfirmButton: false });
+            } catch (e) { Swal.fire('সমস্যা', e.message || 'আবার চেষ্টা করুন', 'error'); }
+        };
+
+        window.supClose = async (id) => {
+            const r = await Swal.fire({ title: 'টিকিট বন্ধ করবেন?', text: 'খেলোয়াড় আর লিখতে পারবে না, তবে সব উত্তর দেখতে পাবে।', icon: 'warning', showCancelButton: true, confirmButtonText: 'বন্ধ', cancelButtonText: 'না' });
+            if (!r.isConfirmed) return;
+            const t = supTickets.find(x => x.id === id);
+            try {
+                await update(ref(db, 'support_tickets/' + id), { status: 'closed', closedAt: Date.now(), closedBy: (session && session.id) || '' });
+                if (t) await push(ref(db, 'users/' + t.uid + '/notifications'), {
+                    type: 'support', title: 'টিকিট বন্ধ হয়েছে', body: (t.subject || 'টিকিট') + ' — মতামত জানাতে পারেন।', at: Date.now(), read: false
+                }).catch(() => {});
+                adminLog('settings', 'টিকিট বন্ধ করেছেন', (t && t.subject) || id);
+            } catch (e) { Swal.fire('সমস্যা', e.message || 'আবার চেষ্টা করুন', 'error'); }
+        };
+
+        window.supReportDone = async (id) => {
+            const r = await Swal.fire({ title: 'নোট লিখুন', input: 'text', inputPlaceholder: 'কী দেখলেন / কী করলেন', showCancelButton: true, confirmButtonText: 'সেভ', cancelButtonText: 'না' });
+            if (!r.isConfirmed) return;
+            try {
+                await update(ref(db, 'reports/' + id), { status: 'done', adminNote: String(r.value || '').slice(0, 300), doneAt: Date.now(), doneBy: (session && session.id) || '' });
+                adminLog('settings', 'অভিযোগ দেখেছেন', id);
+            } catch (e) { Swal.fire('সমস্যা', e.message || 'আবার চেষ্টা করুন', 'error'); }
+        };
+
+        function initSupport() {
+            try {
+                onValue(ref(db, 'support_tickets'), sn => {
+                    const d = sn.val() || {};
+                    supTickets = Object.keys(d).map(k => Object.assign({ id: k }, d[k])).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    paintSupport();
+                });
+                onValue(ref(db, 'reports'), sn => {
+                    const d = sn.val() || {};
+                    supReportsList = Object.keys(d).map(k => Object.assign({ id: k }, d[k]));
+                    paintSupport();
+                });
+            } catch (_) {}
+        }
+        window.initSupport = initSupport;
+
+
+        // ================= PLAYER DEFAULT SETTINGS (app_settings/defaults) =================
+        let pfdNotify = { match: true, money: true, ticket: true, offer: true };
+        const PFD_LABELS = [['match', 'ম্যাচের খবর'], ['money', 'টাকার খবর'], ['ticket', 'টিকিটের খবর'], ['offer', 'অফার']];
+
+        function paintPfdNotify() {
+            const box = document.getElementById('pfd-notify');
+            if (!box) return;
+            box.innerHTML = PFD_LABELS.map(([k, label]) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F0F4FB;font-size:12px;font-weight:700;color:#2B4A7A">
+                <span>${label}</span>
+                <button type="button" class="au-toggle ${pfdNotify[k] !== false ? 'on' : ''}" onclick="togglePfd('${k}')"></button>
+            </div>`).join('');
+        }
+        window.togglePfd = (k) => {
+            pfdNotify[k] = pfdNotify[k] === false;
+            set(ref(db, 'app_settings/defaults/notify/' + k), pfdNotify[k] !== false).catch(() => {});
+            paintPfdNotify();
+            adminLog('settings', 'ডিফল্ট নোটিফিকেশন বদলেছেন', k + ': ' + (pfdNotify[k] !== false ? 'চালু' : 'বন্ধ'));
+        };
+        window.savePrefDefaults = async () => {
+            const lang = (document.getElementById('pfd-lang') || {}).value || 'bn';
+            const font = (document.getElementById('pfd-font') || {}).value || 'md';
+            await set(ref(db, 'app_settings/defaults/lang'), lang);
+            await set(ref(db, 'app_settings/defaults/font'), font);
+            adminLog('settings', 'ডিফল্ট সেটিংস বদলেছেন', lang + ' · ' + font);
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 1000, showConfirmButton: false });
+        };
+        function initPrefDefaults() {
+            try {
+                onValue(ref(db, 'app_settings/defaults'), sn => {
+                    const d = sn.val() || {};
+                    pfdNotify = Object.assign({ match: true, money: true, ticket: true, offer: true }, d.notify || {});
+                    const l = document.getElementById('pfd-lang'); if (l && document.activeElement !== l) l.value = d.lang || 'bn';
+                    const f = document.getElementById('pfd-font'); if (f && document.activeElement !== f) f.value = d.font || 'md';
+                    paintPfdNotify();
+                });
+            } catch (_) {}
+        }
+        window.initPrefDefaults = initPrefDefaults;
+
+
+        // ================= REPORTS (read only; no money change) =================
+        let rpShowM = 100, rpShowT = 100;
+
+        function rpMoney(n) { return '৳' + Number(n || 0).toLocaleString('en-US'); }
+        function rpDayStart(ms) { const d = new Date(ms || Date.now()); d.setHours(0, 0, 0, 0); return d.getTime(); }
+        function rpTxList() {
+            const out = [];
+            Object.keys(allTrans || {}).forEach(uid => {
+                Object.keys(allTrans[uid] || {}).forEach(tid => {
+                    const t = allTrans[uid][tid] || {};
+                    const st = String(t.status || 'success').toLowerCase();
+                    if (/fail|reject|cancel|decline/.test(st)) return;
+                    if (/pend|wait|process/.test(st)) return;
+                    out.push(Object.assign({ uid: uid, __id: tid, at: Number(t.at) || 0, amount: Number(t.amount) || 0 }, t));
+                });
+            });
+            return out.sort((a, b) => b.at - a.at);
+        }
+        function rpKind(t) {
+            const k = String(t.type || '').toLowerCase();
+            if (/deposit|top ?up|add money/.test(k)) return 'deposit';
+            if (/withdraw|payout/.test(k)) return 'withdraw';
+            if (/refund|cancel/.test(k)) return 'refund';
+            if (/referral/.test(k)) return 'referral';
+            if (/bonus|admin adjust|gift/.test(k)) return 'bonus';
+            if (/win|prize|reward/.test(k)) return 'prize';
+            if (/match|join|booking|slot/.test(k)) return 'entry';
+            return 'other';
+        }
+        function rpSumm(from, to) {
+            const tx = rpTxList().filter(t => t.at >= from && t.at < to);
+            const sum = k => tx.filter(t => rpKind(t) === k).reduce((a, t) => a + t.amount, 0);
+            const deposit = sum('deposit'), withdraw = sum('withdraw'), refund = sum('refund'), referral = sum('referral'), bonus = sum('bonus'), prize = sum('prize'), entry = sum('entry');
+            const income = deposit + entry;
+            const expense = withdraw + refund + referral + bonus + prize;
+            const matches = Object.keys(ownMatches || {}).filter(k => { const t = Number(ownMatches[k].timestamp) || 0; return t >= from && t < to; }).length;
+            return { deposit, withdraw, refund, referral, bonus, prize, entry, income, expense, profit: income - expense, matches, count: tx.length };
+        }
+        function rpParse(v) { const t = Date.parse(v || ''); return isNaN(t) ? 0 : t; }
+
+        function renderReports() {
+            const now = Date.now();
+            const today = rpDayStart(now);
+            const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
+            const t = rpSumm(today, now + 1);
+            const mo = rpSumm(monthStart.getTime(), now + 1);
+            const users = allUsers || [];
+            const newAcc = users.filter(u => rpParse(u.createdAt) >= today).length;
+
+            const cell = (v, l, c) => `<div class="rp-cell"><b style="color:${c || '#0B2E7A'}">${v}</b><small>${l}</small></div>`;
+            const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+
+            set('rp-today',
+                cell(t.matches, 'আজকের ম্যাচ') +
+                cell(new Set(Object.keys(reqParts.rows || {})).size || 0, 'আজকের ম্যাচে খেলোয়াড়') +
+                cell(rpMoney(t.income), 'টাকা ঢুকল', '#14683A') +
+                cell(rpMoney(t.expense), 'টাকা বের হলো', '#B3261E') +
+                cell(newAcc, 'নতুন অ্যাকাউন্ট'));
+
+            const hp = document.getElementById('rp-profit'); if (hp) hp.textContent = rpMoney(mo.profit);
+            const hi = document.getElementById('rp-income'); if (hi) hi.textContent = rpMoney(mo.income);
+            const he = document.getElementById('rp-expense'); if (he) he.textContent = rpMoney(mo.expense);
+
+            set('rp-month',
+                cell(rpMoney(mo.deposit), 'ডিপোজিট', '#14683A') +
+                cell(rpMoney(mo.withdraw), 'উইথড্র', '#B3261E') +
+                cell(rpMoney(mo.entry), 'ম্যাচ ফি', '#14683A') +
+                cell(rpMoney(mo.prize), 'প্রাইজ দেওয়া', '#B3261E') +
+                cell(mo.matches, 'ম্যাচ') +
+                cell(mo.count, 'লেনদেন'));
+
+            const new7 = users.filter(u => rpParse(u.createdAt) >= now - 7 * 86400000).length;
+            const active7 = users.filter(u => rpParse(u.lastSeen) >= now - 7 * 86400000).length;
+            const idle7 = users.filter(u => { const l = rpParse(u.lastSeen); return !l || l < now - 7 * 86400000; }).length;
+            const regular = users.filter(u => {
+                const tx = Object.keys(allTrans[u.uid] || {}).length;
+                return tx >= 2 && rpParse(u.lastSeen) >= now - 7 * 86400000;
+            }).length;
+            set('rp-players',
+                cell(users.length, 'মোট') + cell(new7, 'নতুন (৭ দিন)') + cell(regular, 'নিয়মিত') +
+                cell(active7, '৭ দিনে এসেছে', '#14683A') + cell(idle7, '৭ দিনে আসেনি', '#B3261E'));
+
+            const split = [
+                ['ডিপোজিট (ঢুকল)', mo.deposit, '#14683A'],
+                ['ম্যাচ ফি (ঢুকল)', mo.entry, '#14683A'],
+                ['উইথড্র (বের হলো)', mo.withdraw, '#B3261E'],
+                ['প্রাইজ (বের হলো)', mo.prize, '#B3261E'],
+                ['বোনাস / ম্যানুয়াল', mo.bonus, '#8A6500'],
+                ['রেফারেল রিওয়ার্ড', mo.referral, '#8A6500'],
+                ['রিফান্ড', mo.refund, '#8A6500']
+            ];
+            const max = Math.max(1, ...split.map(x => x[1]));
+            const sp = document.getElementById('rp-split');
+            if (sp) sp.innerHTML = split.map(([l, v, c]) => `<div style="margin-bottom:8px">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#2B4A7A"><span>${l}</span><b style="color:${c}">${rpMoney(v)}</b></div>
+                <div style="height:6px;background:#EDF3FB;border-radius:4px;margin-top:3px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(v / max * 100)}%;background:${c};border-radius:4px"></i></div>
+            </div>`).join('') + '<div style="font-size:11px;color:#71819A;margin-top:6px">এ মাসের অনুমোদিত হিসাব। অপেক্ষমাণ বা বাতিল লেনদেন ধরা হয়নি।</div>';
+
+            // 7 day chart
+            const chart = document.getElementById('rp-chart');
+            const days = [];
+            for (let i = 6; i >= 0; i--) {
+                const d0 = rpDayStart(now - i * 86400000);
+                const d1 = d0 + 86400000;
+                const sum = rpSumm(d0, d1);
+                days.push({ d0: d0, matches: sum.matches, money: sum.income + sum.expense });
+            }
+            const maxM = Math.max(1, ...days.map(d => d.matches));
+            const maxT = Math.max(1, ...days.map(d => d.money));
+            if (chart) chart.innerHTML = days.map((d, i) => `<div class="rp-bar-col" onclick="rpPickDay(${i})" data-i="${i}">
+                    <div class="rp-bar m" style="height:${Math.max(3, Math.round(d.matches / maxM * 46))}px"></div>
+                    <div class="rp-bar t" style="height:${Math.max(3, Math.round(d.money / maxT * 46))}px"></div>
+                    <small>${new Date(d.d0).getDate()}</small>
+                </div>`).join('');
+            window.__rpDays = days;
+
+            // lists
+            const matches = Object.keys(ownMatches || {}).map(k => Object.assign({ __id: k }, ownMatches[k])).sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+            const ml = document.getElementById('rp-mlist');
+            if (ml) ml.innerHTML = matches.slice(0, rpShowM).map(m => `<div class="rp-line"><span>${eh(m.title || m.__id)} · ${new Date(Number(m.timestamp) || 0).toLocaleDateString()}</span><b>${eh(m.status || '')}</b></div>`).join('') || '<div style="font-size:12px;color:#71819A">কোনো ম্যাচ নেই।</div>';
+            const mm = document.getElementById('rp-mmore'); if (mm) mm.style.display = matches.length > rpShowM ? '' : 'none';
+            const txs = rpTxList();
+            const tl = document.getElementById('rp-tlist');
+            if (tl) tl.innerHTML = txs.slice(0, rpShowT).map(x => {
+                const u = allUsers.find(y => y.uid === x.uid) || {};
+                return `<div class="rp-line"><span>${eh(u.username || x.uid)} · ${eh(x.type || '')}</span><b>${rpMoney(x.amount)}</b></div>`;
+            }).join('') || '<div style="font-size:12px;color:#71819A">কোনো লেনদেন নেই।</div>';
+            const tm = document.getElementById('rp-tmore'); if (tm) tm.style.display = txs.length > rpShowT ? '' : 'none';
+        }
+        window.renderReports = renderReports;
+        window.rpMore = (k) => { if (k === 'm') rpShowM += 100; else rpShowT += 100; renderReports(); };
+        window.rpPickDay = (i) => {
+            const d = (window.__rpDays || [])[i];
+            const el = document.getElementById('rp-chart-note');
+            if (!d || !el) return;
+            el.textContent = new Date(d.d0).toLocaleDateString() + ': ' + d.matches + 'টি ম্যাচ · ' + rpMoney(d.money) + ' টাকার লেনদেন';
+        };
+
+
+        // ================= SHOP ADMIN (items, stock, orders) =================
+        let shItems = [], shOrders = [], shShow = 100;
+
+        function shIcoA(t) {
+            const m = { ticket: 'fa-ticket', vip: 'fa-crown', color: 'fa-palette', border: 'fa-circle-half-stroke' };
+            return m[t] || 'fa-box';
+        }
+        function paintShopAdmin() {
+            const st = document.getElementById('shop-stats');
+            if (st) {
+                const sold = shOrders.length;
+                const money = shOrders.reduce((a, o) => a + (Number(o.price) || 0), 0);
+                const low = shItems.filter(i => Number(i.stock) === 0).length;
+                st.innerHTML = `<div style="background:#F7FAFF;border-radius:9px;padding:8px;text-align:center"><b style="display:block;font-size:17px;color:#0B2E7A">${sold}</b><small style="font-size:9px;color:#71819A;font-weight:700">মোট বিক্রি</small></div>
+                <div style="background:#F7FAFF;border-radius:9px;padding:8px;text-align:center"><b style="display:block;font-size:17px;color:#14683A">৳${money.toLocaleString('en-US')}</b><small style="font-size:9px;color:#71819A;font-weight:700">মোট টাকা</small></div>
+                <div style="background:#F7FAFF;border-radius:9px;padding:8px;text-align:center"><b style="display:block;font-size:17px;color:#B3261E">${low}</b><small style="font-size:9px;color:#71819A;font-weight:700">স্টক শেষ</small></div>`;
+            }
+            const box = document.getElementById('shop-items');
+            if (box) {
+                box.innerHTML = shItems.length ? shItems.map(i => `<div class="flat-card" style="margin-bottom:8px;padding:10px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                        <b style="font-size:12px;color:#0B2E7A"><i class="fas ${shIcoA(i.type)}" style="color:#1F5BFF"></i> ${eh(i.name || '')}</b>
+                        <button class="btn" style="padding:4px 10px;background:${i.active !== false ? '#E8F6EE' : '#FDECEC'};color:${i.active !== false ? '#14683A' : '#B3261E'}" onclick="shToggle('${i.id}')">${i.active !== false ? 'চালু' : 'বন্ধ'}</button>
+                    </div>
+                    <div style="font-size:11px;color:#71819A;margin-top:3px">${eh(i.gives || '')}</div>
+                    <div style="display:flex;gap:6px;margin-top:6px">
+                        <input type="number" class="form-input" id="shp-${i.id}" value="${Number(i.price) || 0}" placeholder="দাম">
+                        <input type="number" class="form-input" id="shs-${i.id}" value="${Number(i.stock) || 0}" placeholder="স্টক">
+                        <button class="btn btn-primary" onclick="shSaveItem('${i.id}')">সেভ</button>
+                    </div>
+                </div>`).join('') : '<div style="font-size:12px;color:#71819A">এখনো কোনো জিনিস নেই।</div>';
+            }
+            const ob = document.getElementById('shop-orders');
+            if (ob) {
+                const rows = shOrders.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+                ob.innerHTML = rows.length ? rows.slice(0, shShow).map(o => `<div class="rp-line"><span>${eh(o.name || o.uid || '')} · ${eh(o.itemName || '')}</span><b>৳${Number(o.price || 0).toLocaleString('en-US')}</b></div>`).join('')
+                    + (rows.length > shShow ? `<button class="btn" style="width:100%;margin-top:8px;background:#F2F6FD;color:#1F5BFF" onclick="shMore()">আরও দেখান</button>` : '')
+                    : '<div style="font-size:12px;color:#71819A">কেউ এখনো কিছু কেনেনি।</div>';
+            }
+        }
+        window.paintShopAdmin = paintShopAdmin;
+        window.shMore = () => { shShow += 100; paintShopAdmin(); };
+        window.shTypeHint = () => {
+            const t = (document.getElementById('sh-type') || {}).value;
+            const v = document.getElementById('sh-value');
+            if (!v) return;
+            v.style.display = (t === 'color' || t === 'border') ? '' : 'none';
+        };
+        window.shAddItem = async () => {
+            const name = String((document.getElementById('sh-name') || {}).value || '').trim();
+            const gives = String((document.getElementById('sh-gives') || {}).value || '').trim();
+            const price = Number((document.getElementById('sh-price') || {}).value);
+            const stock = Number((document.getElementById('sh-stock') || {}).value);
+            const type = (document.getElementById('sh-type') || {}).value || 'color';
+            const value = String((document.getElementById('sh-value') || {}).value || '').trim();
+            if (name.length < 2) return Swal.fire('দরকার', 'নাম লিখুন।', 'error');
+            if (!(price > 0)) return Swal.fire('দরকার', 'দাম ০ এর বেশি দিন।', 'error');
+            if (!(stock >= 0)) return Swal.fire('দরকার', 'স্টক দিন।', 'error');
+            await push(ref(db, 'shop_items'), { name: name.slice(0, 40), gives: gives.slice(0, 80), price: price, stock: stock, type: type, value: value, active: true, order: Date.now() });
+            adminLog('settings', 'দোকানে জিনিস যোগ করেছেন', name + ' · ৳' + price);
+            document.getElementById('sh-name').value = '';
+            document.getElementById('sh-gives').value = '';
+            document.getElementById('sh-price').value = '';
+            document.getElementById('sh-stock').value = '';
+            Swal.fire({ icon: 'success', title: 'যোগ হয়েছে', timer: 1000, showConfirmButton: false });
+        };
+        window.shSaveItem = async (id) => {
+            const price = Number((document.getElementById('shp-' + id) || {}).value);
+            const stock = Number((document.getElementById('shs-' + id) || {}).value);
+            if (!(price > 0)) return Swal.fire('দরকার', 'দাম ০ এর বেশি দিন।', 'error');
+            await update(ref(db, 'shop_items/' + id), { price: price, stock: stock });
+            adminLog('settings', 'দোকানের দাম/স্টক বদলেছেন', id + ' · ৳' + price + ' · স্টক ' + stock);
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        window.shToggle = async (id) => {
+            const it = shItems.find(x => x.id === id) || {};
+            await update(ref(db, 'shop_items/' + id), { active: it.active === false });
+            adminLog('settings', it.active === false ? 'দোকানের জিনিস চালু করেছেন' : 'দোকানের জিনিস বন্ধ করেছেন', it.name || id);
+        };
+        function initShopAdmin() {
+            try {
+                onValue(ref(db, 'shop_items'), sn => {
+                    const d = sn.val() || {};
+                    shItems = Object.keys(d).map(k => Object.assign({ id: k }, d[k])).sort((a, b) => (a.order || 0) - (b.order || 0));
+                    paintShopAdmin();
+                });
+                onValue(ref(db, 'shop_orders'), sn => {
+                    const d = sn.val() || {};
+                    shOrders = Object.keys(d).map(k => Object.assign({ id: k }, d[k]));
+                    paintShopAdmin();
+                });
+            } catch (_) {}
+        }
+        window.initShopAdmin = initShopAdmin;
+
         window.togglePerm = (mod) => {
             const a = (authData.admins || {})[permAdminId]; if (!a) return;
             set(ref(db, `admin_auth/admins/${permAdminId}/perms/${mod}`), (a.perms || {})[mod] ? null : true);
@@ -1612,6 +2825,1046 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         if (CapA.App && CapA.App.addListener) CapA.App.addListener('backButton', hardwareBack);
         else { history.pushState({a:1}, ''); window.addEventListener('popstate', () => { history.pushState({a:1}, ''); hardwareBack(); }); }
 
+        // ================= BOOKING REQUESTS (cancel + waiting list) =================
+        const reqParts = { rows: {}, matches: {} };
+        const reqFmt = (ts) => {
+            const n = Number(ts) || 0;
+            if (!n) return '';
+            try { return new Date(n).toLocaleString(); } catch (_) { return ''; }
+        };
+        function drawBookingRequests() {
+            const cancelBox = document.getElementById('cancel-request-list');
+            const waitBox = document.getElementById('wait-queue-list');
+            if (!cancelBox || !waitBox) return;
+
+            const titleOf = (key) => {
+                const m = reqParts.matches[key] || {};
+                return m.title || key;
+            };
+
+            const asks = [];
+            Object.entries(reqParts.rows || {}).forEach(([key, players]) => {
+                Object.entries(players || {}).forEach(([pid, p]) => {
+                    if (p && p.cancelRequest) asks.push({ key, pid, p });
+                });
+            });
+            asks.sort((a, b) => (Number(a.p.cancelRequestAt) || 0) - (Number(b.p.cancelRequestAt) || 0));
+            cancelBox.innerHTML = asks.length
+                ? asks.map(a => `<div class="req-card"><b>${esc2(titleOf(a.key))}</b><span>নাম: ${esc2(a.p.ign || '—')} · UID: ${esc2(a.p.gameUid || '—')} · স্লট: ${esc2(a.p.slotNo || '—')}</span><span>আবেদন: ${reqFmt(a.p.cancelRequestAt)}</span><button type="button" onclick="resolveCancelAsk('${a.key}','${a.pid}')">সমাধান হয়েছে</button></div>`).join('')
+                : '<div class="req-empty">কোনো আবেদন নেই।</div>';
+
+            const waits = [];
+            Object.entries(reqParts.matches || {}).forEach(([key, m]) => {
+                Object.entries((m && m.waitlist) || {}).forEach(([uid, w]) => {
+                    waits.push({ key, uid, w });
+                });
+            });
+            waits.sort((a, b) => (Number(a.w.at) || 0) - (Number(b.w.at) || 0));
+            waitBox.innerHTML = waits.length
+                ? waits.map((w, i) => `<div class="req-card"><b>${i + 1}. ${esc2(w.w.name || w.uid)}</b><span>${esc2(titleOf(w.key))}</span><span>যোগ: ${reqFmt(w.w.at)}</span></div>`).join('')
+                : '<div class="req-empty">তালিকা খালি।</div>';
+        }
+        window.resolveCancelAsk = async (key, pid) => {
+            try {
+                await update(ref(db, `match_participants/${key}/${pid}`), { cancelRequest: false, cancelResolvedAt: Date.now() });
+                if (window.Swal) Swal.fire({ toast: true, position: 'bottom', icon: 'success', title: 'আবেদন সরানো হয়েছে', showConfirmButton: false, timer: 1500 });
+            } catch (e) {
+                if (window.Swal) Swal.fire('হয়নি', e.message || 'আবার চেষ্টা করুন।', 'error');
+            }
+        };
+        onValue(ref(db, 'match_participants'), (snap) => { reqParts.rows = snap.val() || {}; drawBookingRequests(); });
+        onValue(ref(db, 'matches'), (snap) => { reqParts.matches = snap.val() || {}; drawBookingRequests(); });
+
+
+        // ================= ADMIN TEAM + WORK LOG (app_settings only) =================
+        const TEAM_PATH = 'app_settings/admin_team';
+        const LOG_PATH = 'app_settings/admin_log';
+        let teamRows = {}, logRows = {}, teamLoaded = false;
+        const tmWho = () => session ? (session.role === 'owner' ? (session.username || 'owner') : (session.label || 'admin')) : 'admin';
+        const tmWhoId = () => session ? String(session.id || '') : '';
+        const tmScopeLabel = s => s === 'matches' ? 'শুধু ম্যাচ' : s === 'money' ? 'শুধু টাকা' : 'সব কাজ';
+
+        function adminLog(type, action, detail) {
+            if (!session) return;
+            try {
+                push(ref(db, LOG_PATH), {
+                    at: Date.now(), type: type, action: String(action || ''),
+                    detail: String(detail || ''), by: tmWho(), byId: tmWhoId(),
+                    byRole: session.role || ''
+                }).catch(() => {});
+            } catch (_) {}
+        }
+        window.adminLog = adminLog;
+
+        function tmCanEdit() { return !!(session && session.role === 'owner'); }
+
+        function renderTeam() {
+            const box = document.getElementById('tm-list');
+            const card = document.getElementById('tm-add-card');
+            if (card) card.style.display = tmCanEdit() ? '' : 'none';
+            if (!box) return;
+            const keys = Object.keys(teamRows || {});
+            if (!keys.length) {
+                box.innerHTML = "<div class='tm-empty'>এখনো কোনো অ্যাডমিন যোগ করা হয়নি</div>";
+                return;
+            }
+            box.innerHTML = keys.map(k => {
+                const t = teamRows[k] || {};
+                const name = t.name || 'Admin';
+                const active = t.active !== false;
+                const isRoot = t.role === 'owner';
+                const self = !!(session && session.uid && t.uid === session.uid);
+                let ctrl;
+                if (isRoot || self) ctrl = "<span class='tm-badge ok'>" + (self ? 'আপনি' : 'মূল মালিক') + "</span>";
+                else if (tmCanEdit()) ctrl = `<button type="button" class="tm-sw ${active ? 'on' : ''}" onclick="tmToggle('${k}')" aria-label="সক্রিয় থাকুক"></button>`;
+                else ctrl = `<span class="tm-badge ${active ? 'ok' : 'off'}">${active ? 'সক্রিয়' : 'বন্ধ'}</span>`;
+                return `<div class="tm-row">
+                    <div class="tm-av">${(name.trim()[0] || 'A').toUpperCase()}</div>
+                    <div class="tm-info"><b>${name}</b><small>${tmScopeLabel(t.scope)}${t.uid ? ' · ' + t.uid : ''}</small></div>
+                    <span class="tm-tag">${active ? 'সক্রিয়' : 'বন্ধ'}</span>
+                    ${ctrl}
+                </div>`;
+            }).join('');
+        }
+
+        function renderLog() {
+            const box = document.getElementById('tm-log');
+            if (!box) return;
+            const q = String((document.getElementById('tm-q') || {}).value || '').trim().toLowerCase();
+            const type = String((document.getElementById('tm-type') || {}).value || '');
+            const date = String((document.getElementById('tm-date') || {}).value || '');
+            const mine = !!(document.getElementById('tm-mine') || {}).checked;
+            const me = tmWho().toLowerCase();
+            let rows = Object.keys(logRows || {}).map(k => logRows[k] || {});
+            rows = rows.filter(r => {
+                if (q && String(r.by || '').toLowerCase().indexOf(q) < 0) return false;
+                if (type && r.type !== type) return false;
+                if (mine && String(r.by || '').toLowerCase() !== me) return false;
+                if (date) {
+                    const d = new Date(Number(r.at) || 0);
+                    const ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+                    if (ds !== date) return false;
+                }
+                return true;
+            }).sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
+            if (!rows.length) { box.innerHTML = "<div class='tm-empty'>এই ছাঁকায় কোনো লগ নেই</div>"; return; }
+            box.innerHTML = rows.slice(0, 100).map(r => `<div class="tm-log-row">
+                <b>${r.by || 'admin'}</b> — ${r.action || ''}${r.detail ? ' <small>(' + r.detail + ')</small>' : ''}<br>
+                <small>${new Date(Number(r.at) || 0).toLocaleString()}</small>
+            </div>`).join('');
+        }
+
+        window.tmFilter = () => { renderLog(); };
+
+        function loadTeam() {
+            if (teamLoaded) return;
+            teamLoaded = true;
+            onValue(ref(db, TEAM_PATH), s => { teamRows = s.val() || {}; renderTeam(); });
+            onValue(ref(db, LOG_PATH), s => { logRows = s.val() || {}; renderLog(); });
+        }
+        window.loadTeam = loadTeam;
+
+        window.tmAdd = async () => {
+            if (!tmCanEdit()) return Swal.fire('শুধু মালিক', 'শুধু মূল মালিক অ্যাডমিন যোগ করতে পারে।', 'error');
+            const uid = String((document.getElementById('tm-uid') || {}).value || '').trim();
+            const name = String((document.getElementById('tm-name') || {}).value || '').trim();
+            const scope = String((document.getElementById('tm-scope') || {}).value || 'all');
+            if (!uid || !name) return Swal.fire('দরকার', 'UID আর নাম দুটোই দিন।', 'error');
+            if (teamRows[uid]) return Swal.fire('আছে', 'এই UID আগেই অ্যাডমিন তালিকায় আছে।', 'info');
+            try {
+                await set(ref(db, TEAM_PATH + '/' + uid), { uid: uid, name: name, scope: scope, active: true, role: 'admin', addedAt: Date.now(), addedBy: tmWho() });
+                await adminLog('team', 'নতুন অ্যাডমিন যোগ করেছেন: ' + name, tmScopeLabel(scope) + ' · ' + uid);
+                document.getElementById('tm-uid').value = '';
+                document.getElementById('tm-name').value = '';
+                Swal.fire({ icon: 'success', title: 'যোগ হয়েছে', timer: 1300, showConfirmButton: false });
+            } catch (e) { Swal.fire('হয়নি', e.message || 'আবার চেষ্টা করুন।', 'error'); }
+        };
+
+        window.tmToggle = async (uid) => {
+            if (!tmCanEdit()) return Swal.fire('শুধু মালিক', 'শুধু মূল মালিক অ্যাডমিন বন্ধ বা চালু করতে পারে।', 'error');
+            const t = teamRows[uid];
+            if (!t) return;
+            if (t.role === 'owner') return Swal.fire('না', 'মূল মালিককে বন্ধ করা যায় না।', 'info');
+            const next = t.active === false;
+            try {
+                await update(ref(db, TEAM_PATH + '/' + uid), { active: next });
+                // if a login record points at this uid, stop its access too
+                let linked = false;
+                const admins = (authData && authData.admins) || {};
+                for (const id of Object.keys(admins)) {
+                    if (String(admins[id].uid || '') === uid) {
+                        await update(ref(db, 'admin_auth/admins/' + id), { disabled: !next });
+                        linked = true;
+                    }
+                }
+                await adminLog('team', (next ? 'অ্যাডমিন চালু করেছেন: ' : 'অ্যাডমিন বন্ধ করেছেন: ') + (t.name || uid), tmScopeLabel(t.scope) + (linked ? ' · লগইনও ' + (next ? 'চালু' : 'বন্ধ') : ''));
+            } catch (e) { Swal.fire('হয়নি', e.message || 'আবার চেষ্টা করুন।', 'error'); }
+        };
+
+        // call the log beside the work, so no action stays silent
+        const _origGiveReward = window.giveReward;
+        window.giveReward = async function () {
+            const before = String((document.getElementById('rw-uid') || {}).value || '').trim();
+            const amount = (document.getElementById('rw-points') || {}).value;
+            const title = String((document.getElementById('rw-title') || {}).value || '').trim();
+            const res = await _origGiveReward.apply(this, arguments);
+            const after = String((document.getElementById('rw-uid') || {}).value || '').trim();
+            if (!after && before) adminLog('reward', 'রিওয়ার্ড দিয়েছেন: ' + title, '+' + amount + ' পয়েন্ট · ' + before);
+            return res;
+        };
+
+
+        // ================= TOURNAMENT TOOLS (matches + match_participants only) =================
+        let tourMatches = {}, tourParts = {};
+
+        const tourCatOptions = () => '<option value="">— ক্যাটাগরি নেই —</option>' +
+            (allCategories || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+        function tourFillForm() {
+            const sel = document.getElementById('tr-cat');
+            if (sel && !sel.options.length) sel.innerHTML = tourCatOptions();
+        }
+
+        function tourSummaryOf(key) {
+            const m = tourMatches[key] || {};
+            const parts = Object.values(tourParts[key] || {}).filter(Boolean);
+            const filled = parts.length;
+            const total = Number(m.total) || 0;
+            const collected = filled * (Number(m.entry) || 0);
+            const prize = Number(m.total_prize) || 0;
+            return { filled, empty: Math.max(0, total - filled), total, collected, prize };
+        }
+
+        function tourStatusTag(m) {
+            const st = m.status || '';
+            if (st === 'Draft') return '<span class="tour-tag draft">খসড়া</span>';
+            if (st === 'Cancelled') return '<span class="tour-tag cancel">বাতিল</span>';
+            if (st === 'Finished') return '<span class="tour-tag">শেষ</span>';
+            return '<span class="tour-tag live">চালু</span>';
+        }
+
+        function renderTour() {
+            const list = document.getElementById('tour-list');
+            if (!list) return;
+            tourFillForm();
+            const keys = Object.keys(tourMatches || {});
+            if (!keys.length) { list.innerHTML = "<div class='tour-empty'>এখনো কোনো ম্যাচ নেই</div>"; return; }
+            keys.sort((a, b) => (Number(tourMatches[b].timestamp) || 0) - (Number(tourMatches[a].timestamp) || 0));
+            list.innerHTML = keys.map(k => {
+                const m = tourMatches[k] || {};
+                const s = tourSummaryOf(k);
+                return `<div class="flat-card">
+                    <div class="fc-header">
+                        <div class="fc-title">${escA(m.title || 'Match')}</div>
+                        ${tourStatusTag(m)}
+                    </div>
+                    <div class="fc-detail"><span>সময়:</span> <span class="fc-value">${escA(m.time || '—')} · ${escA(m.type || '')} · ${escA(m.map || '')}</span></div>
+                    <div class="fc-detail"><span>স্লট:</span> <span class="fc-value">${s.total} · এন্ট্রি ৳${m.entry || 0} · প্রাইজ ৳${s.prize}</span></div>
+                    <div class="tour-stats">
+                        <div class="tour-stat"><b>${s.filled}</b><small>ভরা</small></div>
+                        <div class="tour-stat"><b>${s.empty}</b><small>খালি</small></div>
+                        <div class="tour-stat"><b>৳${s.collected}</b><small>উঠেছে</small></div>
+                        <div class="tour-stat"><b>৳${s.prize}</b><small>প্রাইজ</small></div>
+                    </div>
+                    <div class="fc-actions">
+                        ${m.status === 'Draft' ? `<button class="btn btn-primary" onclick="tourPublish('${k}')"><i class="fas fa-rocket"></i> প্রকাশ</button>` : ''}
+                        <button class="btn btn-primary" onclick="tourEdit('${k}')"><i class="fas fa-pen"></i> বদলান</button>
+                        <button class="btn btn-primary" onclick="tourCopy3('${k}')"><i class="fas fa-copy"></i> ৩ দিন</button>
+                        <button class="btn btn-primary" onclick="tourPlayers('${k}')"><i class="fas fa-users"></i> খেলোয়াড়</button>
+                        ${m.status !== 'Cancelled' ? `<button class="btn btn-danger" onclick="tourCancel('${k}')"><i class="fas fa-ban"></i> বাতিল</button>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function loadTourney() {
+            onValue(ref(db, 'matches'), sn => { tourMatches = sn.val() || {}; renderTour(); });
+            onValue(ref(db, 'match_participants'), sn => { tourParts = sn.val() || {}; renderTour(); });
+        }
+
+        const tourFormValues = () => {
+            const title = String((document.getElementById('tr-title') || {}).value || '').trim();
+            const date = String((document.getElementById('tr-date') || {}).value || '');
+            const time = String((document.getElementById('tr-time') || {}).value || '');
+            const type = String((document.getElementById('tr-type') || {}).value || 'Solo');
+            const map = String((document.getElementById('tr-map') || {}).value || '').trim();
+            const total = parseInt((document.getElementById('tr-slots') || {}).value);
+            const entry = parseInt((document.getElementById('tr-entry') || {}).value) || 0;
+            const prize = parseInt((document.getElementById('tr-prize') || {}).value) || 0;
+            const kill = parseInt((document.getElementById('tr-kill') || {}).value) || 0;
+            const cat = String((document.getElementById('tr-cat') || {}).value || '');
+            if (!title) return { err: 'নাম দিন।' };
+            if (!date || !time) return { err: 'তারিখ আর সময় দিন।' };
+            const ce = capacityError(type, total);
+            if (ce) return { err: ce };
+            const dObj = new Date(date + 'T' + time);
+            const dateStr = dObj.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+            const timeStr = dObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            return {
+                title: title, time: dateStr + ' - ' + timeStr, type: type, map: map,
+                entry: entry, total_prize: prize, per_kill: kill, total: total,
+                categoryId: cat, prize_list: [], rules: '', prize_desc: '',
+                timestamp: dObj.getTime(), joined: 0
+            };
+        };
+
+        window.tourSave = async (publish) => {
+            const v = tourFormValues();
+            if (v.err) return Swal.fire('দরকার', v.err, 'error');
+            v.status = publish ? 'Upcoming' : 'Draft';
+            const r = await push(ref(db, 'matches'), v);
+            await adminLog('match', (publish ? 'ম্যাচ প্রকাশ করেছেন: ' : 'ম্যাচ খসড়া সেভ করেছেন: ') + v.title, v.time);
+            Swal.fire({ icon: 'success', title: publish ? 'প্রকাশ হয়েছে' : 'খসড়া সেভ হয়েছে', timer: 1300, showConfirmButton: false });
+            return r;
+        };
+
+        window.tourPublish = async (key) => {
+            const m = tourMatches[key] || {};
+            await update(ref(db, 'matches/' + key), { status: 'Upcoming' });
+            await adminLog('match', 'খসড়া প্রকাশ করেছেন: ' + (m.title || key), m.time || '');
+        };
+
+        window.tourCopy3 = async (key) => {
+            const m = tourMatches[key] || {};
+            if (!m.title) return;
+            const base = Number(m.timestamp) || Date.now();
+            let n = 0;
+            for (let d = 1; d <= 3; d++) {
+                const at = base + d * 86400000;
+                const dt = new Date(at);
+                const dateStr = dt.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+                const timeStr = dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                const copy = {
+                    title: m.title, time: dateStr + ' - ' + timeStr, type: m.type, map: m.map,
+                    entry: m.entry, total_prize: m.total_prize, per_kill: m.per_kill, total: m.total,
+                    categoryId: m.categoryId || '', prize_list: m.prize_list || [], rules: m.rules || '',
+                    prize_desc: m.prize_desc || '', status: 'Draft', timestamp: at, joined: 0,
+                    copiedFrom: key
+                };
+                await push(ref(db, 'matches'), copy);
+                n++;
+            }
+            await adminLog('match', '৩ দিনের কপি বানিয়েছেন: ' + m.title, n + 'টি খসড়া ম্যাচ');
+            Swal.fire({ icon: 'success', title: n + 'টি ম্যাচ তৈরি', timer: 1300, showConfirmButton: false });
+        };
+
+        window.tourEdit = async (key) => {
+            const m = tourMatches[key] || {};
+            const d = new Date(Number(m.timestamp) || Date.now());
+            const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+            const { value } = await Swal.fire({
+                title: 'ম্যাচ বদলান',
+                width: 460,
+                html: `<div style="text-align:left">
+                    <label class="form-label">তারিখ</label><input id="te-date" type="date" class="swal2-input" value="${iso}">
+                    <label class="form-label">সময়</label><input id="te-time" type="time" class="swal2-input" value="${hm}">
+                    <label class="form-label">স্লট</label><input id="te-slots" type="number" class="swal2-input" value="${m.total || 48}">
+                    <label class="form-label">প্রাইজ</label><input id="te-prize" type="number" class="swal2-input" value="${m.total_prize || 0}">
+                </div>`,
+                focusConfirm: false,
+                showCancelButton: true,
+                confirmButtonText: 'সেভ',
+                preConfirm: () => {
+                    const date = document.getElementById('te-date').value;
+                    const time = document.getElementById('te-time').value;
+                    if (!date || !time) return Swal.showValidationMessage('তারিখ আর সময় দিন');
+                    const total = parseInt(document.getElementById('te-slots').value);
+                    const ce = capacityError(m.type || 'Solo', total);
+                    if (ce) return Swal.showValidationMessage(ce);
+                    const filled = tourSummaryOf(key).filled;
+                    if (total < filled) return Swal.showValidationMessage('ভরা স্লটের চেয়ে কম করা যাবে না (' + filled + ')');
+                    const dObj = new Date(date + 'T' + time);
+                    return {
+                        total: total,
+                        total_prize: parseInt(document.getElementById('te-prize').value) || 0,
+                        timestamp: dObj.getTime(),
+                        time: dObj.toLocaleDateString('en-US', { day: 'numeric', month: 'short' }) + ' - ' + dObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+                    };
+                }
+            });
+            if (!value) return;
+            const changes = [];
+            if (value.total !== (m.total || 0)) changes.push('স্লট ' + (m.total || 0) + '→' + value.total);
+            if (value.total_prize !== (m.total_prize || 0)) changes.push('প্রাইজ ৳' + (m.total_prize || 0) + '→৳' + value.total_prize);
+            if (value.time !== m.time) changes.push('সময় ' + (m.time || '') + '→' + value.time);
+            await update(ref(db, 'matches/' + key), value);
+            await adminLog('match', 'ম্যাচ বদলেছেন: ' + (m.title || key), changes.join(' · ') || 'আগের মতো');
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 1100, showConfirmButton: false });
+        };
+
+        window.tourCancel = async (key) => {
+            const m = tourMatches[key] || {};
+            const { value: reason } = await Swal.fire({
+                title: 'ম্যাচ বাতিল',
+                input: 'text',
+                inputLabel: 'কারণ লিখুন',
+                inputPlaceholder: 'যেমন: সার্ভার সমস্যা',
+                showCancelButton: true,
+                confirmButtonText: 'বাতিল করুন',
+                confirmButtonColor: '#FF5252',
+                inputValidator: v => (!v || !v.trim()) ? 'কারণ লিখতে হবে' : null
+            });
+            if (!reason) return;
+            await update(ref(db, 'matches/' + key), { status: 'Cancelled', cancel_reason: reason.trim(), cancelledAt: Date.now() });
+            const parts = Object.values(tourParts[key] || {}).filter(Boolean);
+            const uids = [...new Set(parts.map(p => p.joinedBy).filter(Boolean))];
+            for (const uid of uids) {
+                try {
+                    await push(ref(db, 'users/' + uid + '/notifications'), {
+                        type: 'match', title: 'ম্যাচ বাতিল হয়েছে',
+                        body: (m.title || 'ম্যাচ') + ' বাতিল হয়েছে। কারণ: ' + reason.trim() + '। টাকা ফেরতের জন্য অ্যাডমিনের সাথে যোগাযোগ করুন।',
+                        at: Date.now(), read: false
+                    });
+                } catch (_) {}
+            }
+            await adminLog('match', 'ম্যাচ বাতিল করেছেন: ' + (m.title || key), 'কারণ: ' + reason.trim() + ' · ' + uids.length + ' জনকে নোটিফিকেশন');
+            Swal.fire({ icon: 'success', title: 'বাতিল হয়েছে', text: uids.length + ' জনকে নোটিফিকেশন গেছে। টাকা নিজে থেকে ফেরত হয়নি।', timer: 2000, showConfirmButton: false });
+        };
+
+        window.tourPlayers = async (key) => {
+            const m = tourMatches[key] || {};
+            const parts = Object.keys(tourParts[key] || {}).map(pid => Object.assign({ __id: pid }, tourParts[key][pid]));
+            const rows = parts.length ? parts.map(p => `<div class="tp-row">
+                    <b>#${p.slotNo || '—'}</b> ${escA(p.ign || 'Player')}
+                    <button type="button" class="btn btn-danger" style="margin-left:auto;padding:5px 9px" onclick="tourRemovePlayer('${key}','${p.__id}')">বাদ দিন</button>
+                </div>`).join('') : '<div class="tp-row">এখনো কেউ বুক করেনি</div>';
+            const { value } = await Swal.fire({
+                title: (m.title || 'Match') + ' — খেলোয়াড়',
+                width: 460,
+                html: `<div style="text-align:left;max-height:36vh;overflow:auto">${rows}</div>
+                    <div style="text-align:left;margin-top:14px">
+                        <label class="form-label">স্লট নম্বর</label>
+                        <input id="tp-slot" type="number" class="swal2-input" placeholder="1">
+                        <label class="form-label">নতুন খেলোয়াড়ের UID</label>
+                        <input id="tp-uid" class="swal2-input" placeholder="Player UID">
+                        <label class="form-label">ইন-গেম নাম</label>
+                        <input id="tp-ign" class="swal2-input" placeholder="PlayerIGN">
+                    </div>`,
+                focusConfirm: false,
+                showCancelButton: true,
+                confirmButtonText: 'স্লটে বসান',
+                preConfirm: () => {
+                    const slot = parseInt(document.getElementById('tp-slot').value);
+                    const uid = String(document.getElementById('tp-uid').value || '').trim();
+                    const ign = String(document.getElementById('tp-ign').value || '').trim();
+                    if (!slot || !uid) return Swal.showValidationMessage('স্লট আর UID দিন');
+                    if (slot > (Number(m.total) || 0)) return Swal.showValidationMessage('স্লট সংখ্যার বাইরে');
+                    const taken = parts.find(p => Number(p.slotNo) === slot);
+                    if (taken) return Swal.showValidationMessage('এই স্লট ভরা। আগে ওই খেলোয়াড়কে বাদ দিন');
+                    return { slot, uid, ign };
+                }
+            });
+            if (!value) return;
+            await push(ref(db, 'match_participants/' + key), {
+                joinedBy: value.uid, ign: value.ign || 'Player', gameUid: '', slotNo: value.slot,
+                kills: 0, win: 0, addedByAdmin: true, at: Date.now()
+            });
+            try {
+                await push(ref(db, 'users/' + value.uid + '/notifications'), {
+                    type: 'match', title: 'ম্যাচে যোগ করা হয়েছে',
+                    body: (m.title || 'ম্যাচ') + ' — স্লট ' + value.slot + ' তে যোগ করা হয়েছে।', at: Date.now(), read: false
+                });
+            } catch (_) {}
+            await adminLog('match', 'খেলোয়াড় যোগ করেছেন: ' + (value.ign || value.uid), (m.title || key) + ' · স্লট ' + value.slot);
+        };
+
+        window.tourRemovePlayer = async (key, pid) => {
+            const p = (tourParts[key] || {})[pid] || {};
+            const m = tourMatches[key] || {};
+            await remove(ref(db, 'match_participants/' + key + '/' + pid));
+            if (p.joinedBy) {
+                try {
+                    await push(ref(db, 'users/' + p.joinedBy + '/notifications'), {
+                        type: 'match', title: 'ম্যাচ থেকে বাদ',
+                        body: (m.title || 'ম্যাচ') + ' থেকে আপনাকে বাদ দেওয়া হয়েছে। টাকা ফেরতের জন্য অ্যাডমিনের সাথে যোগাযোগ করুন।',
+                        at: Date.now(), read: false
+                    });
+                } catch (_) {}
+            }
+            await adminLog('match', 'খেলোয়াড় বাদ দিয়েছেন: ' + (p.ign || pid), (m.title || key) + ' · স্লট ' + (p.slotNo || '—'));
+        };
+
+
+        // ================= PLAYER PAGE + MONEY TOOLS (users / transactions / app_settings) =================
+        let ppUid = '';
+        const ppMoney = n => '৳' + Number(n || 0).toLocaleString('en-US');
+
+        function vipOf(score) {
+            const v = Number(score) || 0;
+            if (v >= 400) return { label: 'প্লাটিনাম', color: '#6B52E8' };
+            if (v >= 150) return { label: 'সোনা', color: '#E8B02A' };
+            if (v >= 50) return { label: 'রুপা', color: '#8FA3BC' };
+            return { label: 'সাধারণ', color: '#B7C4D8' };
+        }
+
+        function ppPlayStats(uid) {
+            const rows = reqParts.rows || {};
+            let matches = 0, kills = 0, slots = 0;
+            Object.keys(rows).forEach(mk => {
+                const mine = Object.values(rows[mk] || {}).filter(p => p && p.joinedBy === uid);
+                if (!mine.length) return;
+                matches++;
+                slots += mine.length;
+                mine.forEach(p => { kills += Number(p.kills) || 0; });
+            });
+            return { matches: matches, kills: kills, slots: slots };
+        }
+
+        function ppTxOf(uid) {
+            return Object.keys(allTrans[uid] || {}).map(k => Object.assign({ __id: k }, allTrans[uid][k])).sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
+        }
+
+        function ppTotals(uid) {
+            const tx = ppTxOf(uid);
+            let dep = 0, wd = 0, manualIn = 0, manualOut = 0, pendWd = 0, wdCount24 = 0, bigWd = 0;
+            const dayAgo = Date.now() - 86400000;
+            tx.forEach(t => {
+                const amt = Number(t.amount) || 0;
+                const ty = String(t.type || '');
+                const ok = !t.status || t.status === 'Success';
+                if (/^Deposit/i.test(ty) && ok) dep += amt;
+                else if (ty === 'Withdraw') {
+                    if (ok) wd += amt;
+                    else if (/pending|wait|request/i.test(String(t.status || ''))) pendWd += amt;
+                    if (Number(t.at) >= dayAgo) wdCount24++;
+                    if (amt >= 5000) bigWd++;
+                }
+                else if (ty === 'Admin Adjust') {
+                    if (Number(t.dir >= 0)) manualIn += amt; else manualOut += amt;
+                }
+            });
+            return { tx, dep, wd, manualIn, manualOut, pendWd, wdCount24, bigWd };
+        }
+
+        async function openPlayerPage(uid) {
+            if (!uid) return Swal.fire('দরকার', 'UID দিন।', 'error');
+            ppUid = uid;
+            let u = allUsers.find(x => x.uid === uid);
+            try { const snap = await get(ref(db, 'users/' + uid)); if (snap.exists()) u = Object.assign({ uid }, snap.val()); } catch (_) {}
+            if (!u) { const body = document.getElementById('pp-body'); if (body) body.innerHTML = "<div class='flat-card'>এই UID-এর খেলোয়াড় পাওয়া যায়নি</div>"; return; }
+            renderPlayerPage(u);
+        }
+        window.openPlayerPage = openPlayerPage;
+
+        function renderPlayerPage(u) {
+            const body = document.getElementById('pp-body');
+            if (!body) return;
+            const uid = u.uid;
+            const name = u.username || u.name || 'No Name';
+            const st = ppPlayStats(uid);
+            const t = ppTotals(uid);
+            const dep = Number(u.deposit) || 0;
+            const win = Number(u.winning) || 0;
+            const now = dep + win;
+            const diff = (t.dep + t.manualIn) - (t.wd + t.manualOut) - now;
+            const vip = vipOf(st.matches * 10 + st.kills);
+            const banned = u.banned === true;
+            const flags = [];
+            if (t.wdCount24 >= 3) flags.push('গত ২৪ ঘণ্টায় ' + t.wdCount24 + 'টি উইথড্র আবেদন');
+            if (t.bigWd > 0) flags.push('বড় অঙ্কের উইথড্র (' + t.bigWd + 'টি, ৫০০০+)');
+            if (t.pendWd > 0) flags.push('অপেক্ষমাণ উইথড্র ' + ppMoney(t.pendWd));
+            body.innerHTML = `<div class="flat-card" style="margin-bottom:14px">
+                <div class="pp-head">
+                    <div class="pp-av">${eh((name.trim()[0] || 'U').toUpperCase())}</div>
+                    <div class="pp-id"><b>${eh(name)}</b><small>${eh(u.phone || 'ফোন নেই')} · ${eh(uid)}</small></div>
+                    <span class="pp-tag ${banned ? 'banned' : ''}">${banned ? 'ব্যান' : 'সক্রিয়'}</span>
+                </div>
+                <div class="pp-grid">
+                    <div class="pp-cell"><b>${ppMoney(dep)}</b><small>ডিপোজিট</small></div>
+                    <div class="pp-cell"><b>${ppMoney(win)}</b><small>উইনিং</small></div>
+                    <div class="pp-cell"><b>${ppMoney(now)}</b><small>মোট ব্যালেন্স</small></div>
+                </div>
+                <div class="pp-grid">
+                    <div class="pp-cell"><b>${st.matches}</b><small>ম্যাচ</small></div>
+                    <div class="pp-cell"><b>${st.slots}</b><small>বুকিং</small></div>
+                    <div class="pp-cell"><b>${Number(u.rewardPoints) || 0}</b><small>পয়েন্ট</small></div>
+                </div>
+                <div class="pp-row"><span>VIP স্তর</span><b style="color:${vip.color}">${vip.label}</b></div>
+                <div class="pp-row"><span>মোট ডিপোজিট (অনুমোদিত)</span><b>${ppMoney(t.dep)}</b></div>
+                <div class="pp-row"><span>মোট উইথড্র (অনুমোদিত)</span><b>${ppMoney(t.wd)}</b></div>
+                <div class="pp-row"><span>হাতে দেওয়া / কাটা</span><b>${ppMoney(t.manualIn)} / ${ppMoney(t.manualOut)}</b></div>
+
+                <div class="pp-sec">ব্যালেন্স মিলানো</div>
+                <div class="pp-grid">
+                    <div class="pp-cell"><b>${ppMoney(t.dep + t.manualIn)}</b><small>মোট ঢুকেছে</small></div>
+                    <div class="pp-cell"><b>${ppMoney(t.wd + t.manualOut)}</b><small>মোট বেরিয়েছে</small></div>
+                    <div class="pp-cell ${Math.abs(diff) > 0 ? 'bad' : ''}"><b>${ppMoney(diff)}</b><small>পার্থক্য</small></div>
+                </div>
+                ${Math.abs(diff) > 0 ? '<div class="pp-warn">খাতা মিলছে না — পার্থক্য ' + ppMoney(diff) + '। এই সংখ্যা শুধু দেখানোর জন্য; অ্যাডমিন নিজে থেকে টাকা বদলায় না।</div>' : ''}
+
+                ${flags.length ? '<div class="pp-sec">সন্দেহজনক আবেদন</div><div class="pp-warn">' + flags.map(f => '⚠ ' + eh(f)).join('<br>') + '</div>' : ''}
+
+                ${banned ? '<div class="pp-sec">ব্যানের কারণ</div><div class="pp-row"><span>' + eh(u.ban_reason || 'কারণ লেখা হয়নি') + '</span><b>' + eh(u.ban_by || '') + '</b></div>' : ''}
+
+                <div class="pp-actions">
+                    <button class="btn btn-primary" onclick="adjustMoney('${uid}','in')"><i class="fas fa-plus"></i> টাকা দিন</button>
+                    <button class="btn btn-danger" onclick="adjustMoney('${uid}','out')"><i class="fas fa-minus"></i> টাকা কাটুন</button>
+                    ${banned
+                        ? `<button class="btn btn-primary full" onclick="unbanPlayer('${uid}')"><i class="fas fa-lock-open"></i> আনব্যান করুন</button>`
+                        : `<button class="btn btn-danger full" onclick="banPlayer('${uid}')"><i class="fas fa-ban"></i> ব্যান করুন</button>`}
+                </div>
+            </div>`;
+        }
+
+        window.banPlayer = async (uid) => {
+            const { value: reason } = await Swal.fire({
+                title: 'ব্যান করুন', input: 'text', inputLabel: 'কারণ লিখুন',
+                showCancelButton: true, confirmButtonText: 'ব্যান', confirmButtonColor: '#FF5252',
+                inputValidator: v => (!v || !v.trim()) ? 'কারণ লিখতে হবে' : null
+            });
+            if (!reason) return;
+            const u = allUsers.find(x => x.uid === uid) || {};
+            await update(ref(db, 'users/' + uid), { banned: true, ban_reason: reason.trim(), ban_at: Date.now(), ban_by: tmWho() });
+            await adminLog('ban', 'ব্যান করেছেন: ' + (u.username || uid), 'কারণ: ' + reason.trim());
+            await openPlayerPage(uid);
+            Swal.fire({ icon: 'success', title: 'ব্যান হয়েছে', timer: 1200, showConfirmButton: false });
+        };
+
+        window.unbanPlayer = async (uid) => {
+            const u = allUsers.find(x => x.uid === uid) || {};
+            await update(ref(db, 'users/' + uid), { banned: null, ban_reason: null, ban_by: null });
+            await adminLog('ban', 'আনব্যান করেছেন: ' + (u.username || uid), '');
+            await openPlayerPage(uid);
+            Swal.fire({ icon: 'success', title: 'আনব্যান হয়েছে', timer: 1200, showConfirmButton: false });
+        };
+
+        window.adjustMoney = async (uid, dir) => {
+            const u = allUsers.find(x => x.uid === uid) || {};
+            const wallet = 'deposit';
+            const { value } = await Swal.fire({
+                title: dir === 'in' ? 'টাকা দিন' : 'টাকা কাটুন',
+                html: `<div style="text-align:left">
+                    <label class="form-label">অঙ্ক (৳)</label>
+                    <input id="am-amt" type="number" min="1" class="swal2-input">
+                    <label class="form-label">কারণ</label>
+                    <input id="am-why" class="swal2-input" placeholder="যেমন: বোনাস / ভুল সমন্বয়">
+                    <div style="font-size:11px;color:#71819A;margin-top:8px">ওয়ালেট: ডিপোজিট (এখন ${'৳' + (Number(u.deposit) || 0)})</div>
+                </div>`,
+                showCancelButton: true, confirmButtonText: 'সেভ', focusConfirm: false,
+                preConfirm: () => {
+                    const amt = Number(document.getElementById('am-amt').value);
+                    const why = String(document.getElementById('am-why').value || '').trim();
+                    if (!amt || amt <= 0) return Swal.showValidationMessage('অঙ্ক দিন');
+                    if (!why) return Swal.showValidationMessage('কারণ লিখতে হবে');
+                    return { amt: amt, why: why };
+                }
+            });
+            if (!value) return;
+            if (value.amt >= SEC_BIG && !(await secReauth((dir === 'in' ? 'টাকা দেওয়া ' : 'টাকা কাটা ') + '৳' + value.amt))) return;
+            const delta = dir === 'in' ? value.amt : -value.amt;
+            try {
+                await runTransaction(ref(db, 'users/' + uid + '/' + wallet), c => Math.max(0, (Number(c) || 0) + delta));
+                await push(ref(db, 'transactions/' + uid), {
+                    type: 'Admin Adjust', amount: value.amt, dir: delta, method: 'Admin',
+                    reason: value.why, status: 'Success', at: Date.now(), date: new Date().toLocaleString(),
+                    by: tmWho()
+                });
+                await adminLog('money', (dir === 'in' ? 'হাতে টাকা দিয়েছেন: ' : 'হাতে টাকা কাটেছেন: ') + (u.username || uid),
+                    '৳' + value.amt + ' · কারণ: ' + value.why);
+                await openPlayerPage(uid);
+                Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 1100, showConfirmButton: false });
+            } catch (e) { Swal.fire('হয়নি', e.message || 'আবার চেষ্টা করুন।', 'error'); }
+        };
+
+        window.moneySummary = (range) => {
+            const now = new Date();
+            const start = range === 'today' ? new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+                : range === 'week' ? now.getTime() - 7 * 86400000 : now.getTime() - 30 * 86400000;
+            let inAmt = 0, outAmt = 0, manual = 0;
+            Object.keys(allTrans || {}).forEach(uid => {
+                Object.values(allTrans[uid] || {}).forEach(t => {
+                    const at = Number(t.at) || 0;
+                    if (at < start) return;
+                    const amt = Number(t.amount) || 0;
+                    const ty = String(t.type || '');
+                    const ok = !t.status || t.status === 'Success';
+                    if (/^Deposit/i.test(ty) && ok) inAmt += amt;
+                    else if (ty === 'Withdraw' && ok) outAmt += amt;
+                    else if (ty === 'Admin Adjust') manual += amt * (Number(t.dir) < 0 ? -1 : 1);
+                });
+            });
+            const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+            set('ms-in', ppMoney(inAmt));
+            set('ms-out', ppMoney(outAmt));
+            set('ms-manual', ppMoney(manual));
+            const note = document.getElementById('ms-note');
+            if (note) note.textContent = (range === 'today' ? 'আজকের' : range === 'week' ? 'এই সপ্তাহের' : 'এই মাসের') + ' হিসাব দেখানো হচ্ছে।';
+        };
+        window.moneySummary = window.moneySummary;
+
+        const bulkUidList = () => String((document.getElementById('bulk-uids') || {}).value || '').split(/[\s,]+/).map(x => x.trim()).filter(Boolean);
+
+        window.bulkPoints = async () => {
+            const list = bulkUidList();
+            const pts = Math.max(1, Number((document.getElementById('bulk-points') || {}).value) || 0);
+            if (!list.length) return Swal.fire('দরকার', 'অন্তত একটা UID দিন।', 'error');
+            if (!pts) return Swal.fire('দরকার', 'পয়েন্ট দিন।', 'error');
+            let done = 0;
+            for (const uid of list) {
+                try {
+                    await runTransaction(ref(db, 'users/' + uid + '/rewardPoints'), v => (Number(v) || 0) + pts);
+                    await push(ref(db, 'users/' + uid + '/rewardLog'), { title: 'অ্যাডমিন উপহার', amount: pts, reason: 'একসাথে অনেককে', at: Date.now(), by: 'admin' });
+                    await push(ref(db, 'users/' + uid + '/notifications'), { type: 'reward', title: 'রিওয়ার্ড পেয়েছেন', body: '+' + pts + ' পয়েন্ট', at: Date.now(), read: false });
+                    done++;
+                } catch (_) {}
+            }
+            await adminLog('reward', 'একসাথে ' + done + ' জনকে পয়েন্ট দিয়েছেন', '+' + pts + ' পয়েন্ট');
+            Swal.fire({ icon: 'success', title: done + ' জনকে দেওয়া হয়েছে', timer: 1300, showConfirmButton: false });
+        };
+
+        window.bulkMessage = async () => {
+            const list = bulkUidList();
+            const msg = String((document.getElementById('bulk-msg') || {}).value || '').trim();
+            if (!list.length) return Swal.fire('দরকার', 'অন্তত একটা UID দিন।', 'error');
+            if (!msg) return Swal.fire('দরকার', 'বার্তা লিখুন।', 'error');
+            let done = 0;
+            for (const uid of list) {
+                try {
+                    await push(ref(db, 'users/' + uid + '/notifications'), { type: 'admin', title: 'অ্যাডমিনের বার্তা', body: msg, at: Date.now(), read: false });
+                    done++;
+                } catch (_) {}
+            }
+            await adminLog('admin', 'একসাথে ' + done + ' জনকে বার্তা দিয়েছেন', msg.slice(0, 60));
+            Swal.fire({ icon: 'success', title: done + ' জনকে পাঠানো হয়েছে', timer: 1300, showConfirmButton: false });
+        };
+
+
+        // ================= OWNER HOME + SITE TOOLS (app_settings only) =================
+        let ownMatches = {}, ownSwitches = {}, ownAnn = {};
+
+        const ownMoney = n => '৳' + Number(n || 0).toLocaleString('en-US');
+        const startOfToday = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+
+        function ownAllTx() {
+            const out = [];
+            Object.keys(allTrans || {}).forEach(uid => Object.values(allTrans[uid] || {}).forEach(t => out.push(t)));
+            return out;
+        }
+
+        function ownStats() {
+            const t0 = startOfToday();
+            const tx = ownAllTx();
+            let depToday = 0, pendWdCount = 0, pendWdAmt = 0, depPending = 0;
+            tx.forEach(t => {
+                const at = Number(t.at) || 0;
+                const amt = Number(t.amount) || 0;
+                const ty = String(t.type || '');
+                const st = String(t.status || '');
+                if (/^Deposit/i.test(ty) && at >= t0 && (!st || st === 'Success')) depToday += amt;
+                if (ty === 'Withdraw' && /pend|wait|process/i.test(st)) { pendWdCount++; pendWdAmt += amt; }
+                if (/^Deposit/i.test(ty) && /pend|wait|process/i.test(st)) depPending++;
+            });
+            let todayMatches = 0, prizeToday = 0, noRoom = [];
+            Object.keys(ownMatches || {}).forEach(k => {
+                const m = ownMatches[k] || {};
+                const at = Number(m.timestamp) || 0;
+                if (at >= t0 && at < t0 + 86400000) {
+                    todayMatches++;
+                    Object.values((reqParts.rows || {})[k] || {}).forEach(p => { prizeToday += Number(p && p.win) || 0; });
+                    if (!m.room_id && at - Date.now() < 1 * 3600000) noRoom.push(m.title || k);
+                }
+            });
+            return { players: allUsers.length, todayMatches, depToday, pendWdCount, pendWdAmt, depPending, prizeToday, noRoom };
+        }
+
+        function renderOwnerHome() {
+            const grid = document.getElementById('own-grid');
+            if (grid) {
+                const s = ownStats();
+                grid.innerHTML = `
+                    <div class="own-big"><b>${s.players}</b><small>মোট খেলোয়াড়</small></div>
+                    <div class="own-big"><b>${s.todayMatches}</b><small>আজকের ম্যাচ</small></div>
+                    <div class="own-big gold"><b>${ownMoney(s.depToday)}</b><small>আজকের ডিপোজিট</small></div>
+                    <div class="own-big red"><b>${s.pendWdCount}</b><small>অপেক্ষমাণ উইথড্র (${ownMoney(s.pendWdAmt)})</small></div>
+                    <div class="own-big wide"><b>${ownMoney(s.prizeToday)}</b><small>আজকের প্রাইজ</small></div>`;
+            }
+            const box = document.getElementById('own-alerts');
+            if (!box) return;
+            const s = ownStats();
+            const rows = [];
+            if (s.pendWdCount) rows.push(`<div class="own-alert" onclick="navTo('withdraw')"><i class="fas fa-wallet"></i><span>${s.pendWdCount}টি উইথড্র অপেক্ষা করছে (${ownMoney(s.pendWdAmt)})</span><b>খুলুন ›</b></div>`);
+            if (s.noRoom.length) rows.push(`<div class="own-alert" onclick="navTo('tourney')"><i class="fas fa-key"></i><span>${s.noRoom.length}টি ম্যাচ শুরু হবে কিন্তু রুম আইডি নেই: ${s.noRoom.slice(0, 2).join(', ')}</span><b>খুলুন ›</b></div>`);
+            if (s.depPending) rows.push(`<div class="own-alert" onclick="navTo('users')"><i class="fas fa-money-bill"></i><span>${s.depPending}টি ডিপোজিট অপেক্ষা করছে</span><b>খুলুন ›</b></div>`);
+            box.innerHTML = rows.length ? rows.join('') : `<div class="own-alert own-ok"><i class="fas fa-circle-check"></i><span>এখন কিছু অপেক্ষা করছে না</span></div>`;
+        }
+
+        function renderOwnerSwitches() {
+            const box = document.getElementById('own-switches');
+            if (!box) return;
+            const items = [
+                ['booking', 'নতুন বুকিং'], ['deposit', 'নতুন ডিপোজিট'],
+                ['withdraw', 'নতুন উইথড্র'], ['signup', 'নতুন সাইন-আপ']
+            ];
+            box.innerHTML = items.map(([k, label]) => {
+                const open = ownSwitches[k] !== false;
+                return `<div class="own-sw"><span>${label}</span><button type="button" class="own-toggle ${open ? '' : 'on'}" onclick="toggleSiteSwitch('${k}')" aria-label="${label}"></button></div>`;
+            }).join('');
+        }
+        window.renderOwnerSwitches = renderOwnerSwitches;
+
+        window.toggleSiteSwitch = async (k) => {
+            if (!(session && session.role === 'owner')) return Swal.fire('শুধু মালিক', 'শুধু মূল মালিক এই সুইচ বদলাতে পারে।', 'error');
+            const open = ownSwitches[k] !== false;
+            await set(ref(db, 'app_settings/switches/' + k), !open);
+            await adminLog('settings', (open ? 'বন্ধ করেছেন: ' : 'চালু করেছেন: ') + k, 'নতুন কাজের সুইচ');
+        };
+
+        window.saveAnnouncement = async () => {
+            if (!(session && session.role === 'owner')) return Swal.fire('শুধু মালিক', 'শুধু মূল মালিক ঘোষণা দিতে পারে।', 'error');
+            const text = String((document.getElementById('an-text') || {}).value || '').trim();
+            const color = (document.getElementById('an-color') || {}).value || 'red';
+            const hours = Math.max(1, Number((document.getElementById('an-hours') || {}).value) || 1);
+            if (!text) return Swal.fire('দরকার', 'ঘোষণার লেখা দিন।', 'error');
+            const until = Date.now() + hours * 3600000;
+            await set(ref(db, 'app_settings/announcement'), { text: text, color: color, until: until, at: Date.now() });
+            await adminLog('settings', 'ঘোষণা দিয়েছেন', text.slice(0, 60) + ' · ' + hours + ' ঘণ্টা');
+            Swal.fire({ icon: 'success', title: 'ঘোষণা চালু', timer: 1200, showConfirmButton: false });
+        };
+
+        window.clearAnnouncement = async () => {
+            if (!(session && session.role === 'owner')) return Swal.fire('শুধু মালিক', 'শুধু মূল মালিক ঘোষণা বদলাতে পারে।', 'error');
+            await remove(ref(db, 'app_settings/announcement'));
+            await adminLog('settings', 'ঘোষণা তুলে নিয়েছেন', '');
+        };
+
+        window.changeOwnSecret = async () => {
+            const oldV = String((document.getElementById('own-old') || {}).value || '');
+            const newV = String((document.getElementById('own-new') || {}).value || '');
+            if (!oldV || !newV) return Swal.fire('দরকার', 'পুরনো আর নতুন পিন দিন।', 'error');
+            if (newV.length < 4) return Swal.fire('দরকার', 'নতুন পিন কমপক্ষে ৪ অক্ষরের হতে হবে।', 'error');
+            if (!session) return;
+            const path = session.role === 'owner' ? 'admin_auth/owners/' + session.id : 'admin_auth/admins/' + session.id;
+            try {
+                const snap = await get(ref(db, path));
+                const rec = snap.val();
+                if (!rec || !rec.hash) return Swal.fire('পাওয়া যায়নি', 'আপনার রেকর্ড পাওয়া যায়নি।', 'error');
+                const ok = await checkCred(oldV, rec);
+                if (!ok) return Swal.fire('ভুল পিন', 'পুরনো পিন মেলেনি।', 'error');
+                const cred = await makeCred(newV);
+                await update(ref(db, path), cred);
+                await adminLog('settings', 'নিজের পিন বদলেছেন', session.role);
+                document.getElementById('own-old').value = '';
+                document.getElementById('own-new').value = '';
+                Swal.fire({ icon: 'success', title: 'পিন বদলানো হয়েছে', timer: 1400, showConfirmButton: false });
+            } catch (e) { Swal.fire('হয়নি', e.message || 'আবার চেষ্টা করুন।', 'error'); }
+        };
+
+        window.downloadCsv = (kind) => {
+            let head = [], rows = [];
+            if (kind === 'users') {
+                head = ['uid', 'name', 'email', 'phone', 'deposit', 'winning', 'banned'];
+                rows = (allUsers || []).map(u => [u.uid, u.username || u.name || '', u.email || '', u.phone || '', Number(u.deposit) || 0, Number(u.winning) || 0, u.banned === true ? 'yes' : 'no']);
+            } else if (kind === 'money') {
+                head = ['uid', 'name', 'type', 'amount', 'status', 'date'];
+                rows = [];
+                Object.keys(allTrans || {}).forEach(uid => {
+                    const u = allUsers.find(x => x.uid === uid) || {};
+                    Object.keys(allTrans[uid] || {}).forEach(tid => {
+                        const t = allTrans[uid][tid] || {};
+                        rows.push([uid, u.username || '', t.type || '', Number(t.amount) || 0, t.status || '', new Date(Number(t.at) || Date.now()).toISOString()]);
+                    });
+                });
+            } else {
+                head = ['key', 'title', 'time', 'type', 'map', 'entry', 'prize', 'slots', 'status'];
+                rows = Object.keys(ownMatches || {}).map(k => {
+                    const m = ownMatches[k] || {};
+                    return [k, m.title || '', m.time || '', m.type || '', m.map || '', Number(m.entry) || 0, Number(m.total_prize) || 0, Number(m.total) || 0, m.status || ''];
+                });
+            }
+            const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+            const csv = [head.map(esc).join(',')].concat(rows.map(r => r.map(esc).join(','))).join('\r\n');
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            const fname = kind === 'users' ? 'players' : (kind === 'money' ? 'money' : 'matches');
+            a.download = fname + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+            adminLog('settings', 'ডেটা নামিয়েছেন: ' + (kind === 'users' ? 'খেলোয়াড় তালিকা' : 'ম্যাচ তালিকা'), rows.length + ' লাইন');
+        };
+
+        function renderOwnerPerms() {
+            const box = document.getElementById('own-perms');
+            if (!box) return;
+            if (!(session && session.role === 'owner')) { box.innerHTML = '<div style="font-size:12px;color:#71819A">শুধু মূল মালিক দেখতে পারে</div>'; return; }
+            const admins = Object.entries((authData && authData.admins) || {});
+            if (!admins.length) { box.innerHTML = '<div style="font-size:12px;color:#71819A">এখনো কোনো অ্যাডমিন পিন বানানো হয়নি (Admin Access থেকে বানান)</div>'; return; }
+            const mods = modulesFromDash();
+            box.innerHTML = admins.map(([id, a]) => {
+                const perms = a.perms || {};
+                return `<div style="margin-bottom:10px">
+                    <div style="font-size:12px;font-weight:800;color:#0B2E7A;margin-bottom:4px">${esc2(a.label || id)}</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px">
+                        ${mods.map(m => `<button type="button" class="own-tick ${perms[m.id] ? 'on' : ''}" title="${esc2(m.name)}" onclick="ownerTogglePerm('${id}','${m.id}')"><i class="fas fa-check"></i></button>`).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        window.renderOwnerPerms = renderOwnerPerms;
+
+        window.ownerTogglePerm = async (adminId, mod) => {
+            if (!(session && session.role === 'owner')) return Swal.fire('শুধু মালিক', 'শুধু মূল মালিক অনুমতি বদলাতে পারে।', 'error');
+            const a = (authData.admins || {})[adminId] || {};
+            const on = (a.perms || {})[mod];
+            await set(ref(db, 'admin_auth/admins/' + adminId + '/perms/' + mod), on ? null : true);
+            await adminLog('settings', (on ? 'অনুমতি কেটেছেন: ' : 'অনুমতি দিয়েছেন: ') + (a.label || adminId), mod);
+        };
+
+        function ownerListen() {
+            onValue(ref(db, 'app_settings/switches'), sn => { ownSwitches = sn.val() || {}; renderOwnerSwitches(); });
+            onValue(ref(db, 'app_settings/announcement'), sn => {
+                ownAnn = sn.val() || {};
+                const el = document.getElementById('an-now');
+                if (!el) return;
+                if (ownAnn.text && Number(ownAnn.until) > Date.now()) el.textContent = 'এখন দেখানো হচ্ছে: ' + ownAnn.text;
+                else el.textContent = 'এখন কোনো ঘোষণা নেই।';
+            });
+            onValue(ref(db, 'matches'), sn => { ownMatches = sn.val() || {}; renderOwnerHome(); });
+        }
+        window.ownerListen = ownerListen;
+
+
+        // ================= AUTOMATION (matches / participants / app_settings only; no money) =================
+        const AU_LABELS = [
+            ['start', 'সময় হলে ম্যাচ চলছে হবে', 'শুরুর সময় পার হলে Status চলবে'],
+            ['finish', 'অনেক সময় পার হলে ম্যাচ শেষ', 'শুরুর ২ ঘণ্টা পর Status শেষ হবে'],
+            ['hide', 'পুরনো ম্যাচ লুকানো', '৭ দিন পর তালিকা থেকে লুকাবে, ডেটা মোছা হয় না'],
+            ['fill', 'খালি স্লটের নোটিফিকেশন', 'শুরুর ২ ঘণ্টা আগে খালি থাকলে খেলোয়াড়দের জানাবে'],
+            ['absent', 'অনুপস্থিত লেখা', 'চেক-ইন না করলে শুরুর ৫ মিনিট পর আসেনি লেখা হবে'],
+            ['room', 'রুম আইডির মনে করানো', 'শুরুর ১ ঘণ্টা আগে রুম আইডি না থাকলে লাল তালিকায়']
+        ];
+        let auCfg = {}, auReport = {};
+        const auDateKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+        function auOn(k) { return auCfg[k] !== false; }
+
+        function renderAutomation() {
+            const box = document.getElementById('au-switches');
+            if (box) {
+                box.innerHTML = AU_LABELS.map(([k, label, hint]) => `<div class="au-row"><span>${label}<small>${hint}</small></span><button type="button" class="au-toggle ${auOn(k) ? 'on' : ''}" onclick="auToggle('${k}')"></button></div>`).join('');
+            }
+            const last = document.getElementById('au-last');
+            if (last) last.textContent = auCfg.lastRun ? 'শেষ কখন চলেছে: ' + new Date(Number(auCfg.lastRun)).toLocaleString() : 'এখনো চালানো হয়নি।';
+            const rep = document.getElementById('au-report');
+            if (rep) {
+                const today = auReport[auDateKey()] || {};
+                const names = { start: 'ম্যাচ চলছে হয়েছে', finish: 'ম্যাচ শেষ হয়েছে', hide: 'পুরনো ম্যাচ লুকানো', fill: 'খালি স্লটের নোটিফিকেশন', absent: 'অনুপস্থিত লেখা', room: 'রুম আইডির সতর্কতা' };
+                const rows = Object.keys(names).map(k => `<div class="au-rep"><span>${names[k]}</span><b>${Number(today[k]) || 0} বার</b></div>`).join('');
+                rep.innerHTML = rows;
+            }
+            const live = document.getElementById('au-live');
+            if (live) {
+                const on = Object.keys(ownMatches || {}).filter(k => ownMatches[k] && ownMatches[k].status === 'Ongoing');
+                live.innerHTML = on.length
+                    ? on.map(k => '<div class="au-rep"><span>' + esc2(ownMatches[k].title || k) + '</span><b>চলছে</b></div>').join('')
+                    : '<div style="font-size:12px;color:#71819A">এখন কোনো ম্যাচ চলছে না।</div>';
+            }
+        }
+        window.renderAutomation = renderAutomation;
+
+        window.auToggle = async (k) => {
+            if (!(session && session.role === 'owner')) return Swal.fire('শুধু মালিক', 'শুধু মূল মালিক এই সুইচ বদলাতে পারে।', 'error');
+            await set(ref(db, 'app_settings/automation/' + k), auCfg[k] === false);
+        };
+
+        function auCount(action) {
+            const day = auDateKey();
+            runTransaction(ref(db, 'app_settings/automation/runs/' + day + '/' + action), v => (Number(v) || 0) + 1).catch(() => {});
+        }
+
+        function auSetLast() { set(ref(db, 'app_settings/automation/lastRun'), Date.now()).catch(() => {}); }
+
+        async function automationTick() {
+            if (!session || document.hidden) return;
+            const now = Date.now();
+            const matches = ownMatches || {};
+            const keys = Object.keys(matches);
+            let did = 0;
+            // 1) start + 2) finish
+            for (const k of keys) {
+                const m = matches[k] || {};
+                const at = Number(m.timestamp) || 0;
+                if (!at) continue;
+                if (m.status === 'Upcoming' && auOn('start') && at <= now) {
+                    try { await update(ref(db, 'matches/' + k), { status: 'Ongoing', startedAt: now }); await adminLog('match', 'নিজে থেকে ম্যাচ শুরু হয়েছে: ' + (m.title || k), ''); auCount('start'); did++; } catch (_) {}
+                } else if (m.status === 'Ongoing' && auOn('finish') && now > at + 2 * 3600000) {
+                    try { await update(ref(db, 'matches/' + k), { status: 'Finished', endedAt: now }); await adminLog('match', 'নিজে থেকে ম্যাচ শেষ হয়েছে: ' + (m.title || k), ''); auCount('finish'); did++; } catch (_) {}
+                }
+                // 3) hide old finished matches (no delete)
+                if (m.status === 'Finished' && !m.archived && auOn('hide') && now - at > 7 * 86400000) {
+                    try { await update(ref(db, 'matches/' + k), { archived: true }); await adminLog('match', 'পুরনো ম্যাচ লুকানো হয়েছে: ' + (m.title || k), 'ডেটা মোছা হয়নি'); auCount('hide'); did++; } catch (_) {}
+                }
+            }
+            // 4) empty slot notice 2h before start (once per match)
+            if (auOn('fill')) {
+                for (const k of keys) {
+                    const m = matches[k] || {};
+                    const at = Number(m.timestamp) || 0;
+                    if (m.status !== 'Upcoming' || !at || m.fillNoticeAt) continue;
+                    const left = at - now;
+                    if (left <= 0 || left > 2 * 3600000) continue;
+                    const filled = Object.values((reqParts.rows || {})[k] || {}).filter(Boolean).length;
+                    if (filled >= (Number(m.total) || 0)) continue;
+                    try {
+                        await update(ref(db, 'matches/' + k), { fillNoticeAt: now });
+                        const users = allUsers.slice(0, 200);
+                        for (const u of users) {
+                            await push(ref(db, 'users/' + u.uid + '/notifications'), {
+                                type: 'match', title: 'এই ম্যাচে জায়গা আছে',
+                                body: (m.title || 'ম্যাচ') + ' — ' + (Number(m.total) - filled) + 'টি স্লট খালি। এখনই বুক করুন।',
+                                at: now, read: false
+                            }).catch(() => {});
+                        }
+                        await adminLog('match', 'খালি স্লটের নোটিফিকেশন পাঠানো হয়েছে: ' + (m.title || k), (Number(m.total) - filled) + 'টি স্লট খালি');
+                        auCount('fill'); did++;
+                    } catch (_) {}
+                }
+            }
+            // 6) room id reminder: 1 hour before start, shows in the red list
+            if (auOn('room')) {
+                for (const k of keys) {
+                    const m = matches[k] || {};
+                    const at = Number(m.timestamp) || 0;
+                    if (m.status !== 'Upcoming' || !at || m.room_id) continue;
+                    const left = at - now;
+                    if (left <= 0 || left > 3600000) continue;
+                    const done = (auCfg.roomDone || {})[k];
+                    if (done) continue;
+                    try { await set(ref(db, 'app_settings/automation/roomDone/' + k), now); auCount('room'); did++; } catch (_) {}
+                }
+            }
+            // 5) absent marking 5 minutes after start
+            if (auOn('absent')) {
+                for (const k of keys) {
+                    const m = matches[k] || {};
+                    const at = Number(m.timestamp) || 0;
+                    if (!at || now < at + 5 * 60000) continue;
+                    if (m.status === 'Cancelled' || now > at + 86400000) continue;
+                    const rows = (reqParts.rows || {})[k] || {};
+                    for (const pid of Object.keys(rows)) {
+                        const p = rows[pid] || {};
+                        if (!p || p.checkIn || p.absent) continue;
+                        try { await update(ref(db, 'match_participants/' + k + '/' + pid), { absent: true }); auCount('absent'); did++; } catch (_) {}
+                    }
+                }
+            }
+            if (did) auSetLast();
+            renderAutomation();
+            try { renderOwnerHome(); } catch (_) {}
+        }
+        window.automationTick = automationTick;
+
+        function startAutomation() {
+            try {
+                onValue(ref(db, 'app_settings/automation'), sn => { auCfg = sn.val() || {}; renderAutomation(); });
+                onValue(ref(db, 'app_settings/automation/runs'), sn => { auReport = sn.val() || {}; renderAutomation(); });
+            } catch (_) {}
+            setTimeout(() => { automationTick().catch(() => {}); }, 4000);
+            setInterval(() => { automationTick().catch(() => {}); }, 60000);
+        }
+        window.startAutomation = startAutomation;
+
         window.navTo = (id) => {
             if (id !== 'dashboard' && !canAccess(id)) return;
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -1619,7 +3872,18 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'update') loadUpdateForm();
             if (id === 'adminaccess') renderAdmins();
             if (id === 'owners') renderOwners();
+            if (id === 'team') { loadTeam(); renderTeam(); renderLog(); }
+            if (id === 'player') { moneySummary('today'); if (ppUid) openPlayerPage(ppUid); }
+            if (id === 'owner') { renderOwnerSwitches(); renderOwnerPerms(); renderOwnerHome(); }
+            if (id === 'automation') { renderAutomation(); automationTick().catch(() => {}); }
+            if (id === 'security') { renderSecurity(); }
+            if (id === 'support') { paintSupport(); }
+            if (id === 'reports') { renderReports(); }
+            if (id === 'shop') { paintShopAdmin(); }
+            if (id === 'dashboard') { renderOwnerHome(); renderOwnerPerms(); }
+            if (id === 'tourney') { if (!window._tourLoaded) { window._tourLoaded = true; loadTourney(); } renderTour(); }
             window.scrollTo(0, 0);
+            try { renderOwnerHome(); } catch (_) {}
         }
 
         // --- INITIALIZATION ---
@@ -1633,6 +3897,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                     allUsers = Object.entries(d).map(([k,v]) => ({uid:k, ...v}));
                     document.getElementById('stat-users').innerText = allUsers.length;
                     scheduleUsers();
+                    try { renderOwnerHome(); } catch (_) {}
                     backfillPins();
                 }
             });
@@ -2042,11 +4307,13 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
 
             if (formValues) {
                 push(ref(db, 'matches'), formValues);
+                adminLog('match', 'ম্যাচ তৈরি করেছেন: ' + (formValues.title || ''), (formValues.date || '') + ' ' + (formValues.time || ''));
                 Swal.fire({icon: 'success', title: 'Match Created', timer: 1500, showConfirmButton: false});
             }
         };
 
         window.deleteMatch = (key) => {
+            adminLog('match', 'ম্যাচ মুছেছেন: ' + key, '');
             Swal.fire({ title: 'Delete Match?', text: 'Joined players get an automatic refund to their wallet.', icon: 'warning', showCancelButton: true, confirmButtonColor: '#FF5252' }).then(async (r) => {
                 if(!r.isConfirmed) return;
                 try {
@@ -2178,6 +4445,9 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                         slot: p.slotNo || p.slot || '—',
                         joinedAt: p.joinedAt ? new Date(Number(p.joinedAt)).toLocaleString() : (p.date || '—'),
                         kills: Number(p.kills || 0),
+                        checkIn: p.checkIn === true,
+                        rating: Number(p.rating) || 0,
+                        ratingNote: p.ratingNote || '',
                         id
                     };
                 });
@@ -2192,6 +4462,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                         <div class="fc-detail"><span>Account UID:</span> <span class="fc-value" style="overflow-wrap:anywhere">${esc(p.uid || '—')}</span></div>
                         <div class="fc-detail"><span>Joined:</span> <span class="fc-value">${esc(p.joinedAt)}</span></div>
                         <div class="fc-detail"><span>Kills:</span> <span class="fc-value">${p.kills}</span></div>
+                        <div class="fc-detail"><span>Check-in:</span> <span class="fc-value" style="color:${p.checkIn ? '#1E7A45' : '#B3261E'};font-weight:800">${p.checkIn ? '✓ এসেছে' : '✕ আসেনি'}</span></div>
+                        <div class="fc-detail"><span>Rating:</span> <span class="fc-value">${p.rating ? '★'.repeat(p.rating) + ' (' + p.rating + '/5)' : 'দেওয়া হয়নি'}${p.ratingNote ? ' — ' + esc(p.ratingNote) : ''}</span></div>
                     </div>`).join('')}
                     </div>` : '<div style="padding:24px;text-align:center;color:var(--text-muted)">No player bookings recorded for this match yet.</div>';
                 await Swal.fire({title: `Match History: ${esc(matchTitle)}`, html, width: 700, confirmButtonText: 'Close', confirmButtonColor: '#7C4DFF'});
@@ -2262,6 +4534,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                     </div>
                     <div class="u-uid">UID: ${eh(u.uid)}</div>
                     <div class="u-actions">
+                        <button class="btn btn-primary" onclick="openPlayerPage('${eh(u.uid)}')"><i class="fas fa-id-card"></i> Player Page</button>
                         <button class="btn btn-primary" onclick="userHistory('${eh(u.uid)}')"><i class="fas fa-clock-rotate-left"></i> Full History</button>
                         <button class="btn btn-primary" onclick="editUserBalance('${eh(u.uid)}', ${u.deposit || 0}, ${u.winning || 0})"><i class="fas fa-wallet"></i> Edit Balance</button>
                     </div>
@@ -2403,7 +4676,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                     width: 720,
                     confirmButtonText: 'Save',
                     showCancelButton: true,
-                    html: `<div style="text-align:left;font-size:12px;color:#71819A;margin-bottom:8px">${eh(m.title)} • ${eh(m.type)} — ${hint}</div>
+                    html: `<div style="text-align:left;font-size:12px;color:#71819A;margin-bottom:6px">${eh(m.title)} • ${eh(m.type)} — ${hint}</div>
+                        <div style="text-align:left;font-size:11px;color:#B3261E;margin-bottom:8px">Prize ঘর শুধুই হিসাব ও প্রদর্শনের জন্য। এখানে লিখলে কোনো টাকা নিজে থেকে ওয়ালেটে যোগ হবে না।</div>
                         <div class="rs-box">${body}</div>
                         <label class="rs-opt"><input type="checkbox" id="rs-publish" ${res.published === false ? '' : 'checked'}> Publish leaderboard &amp; save to players' history</label>
                         <label class="rs-opt"><input type="checkbox" id="rs-finish" ${m.status === 'Finished' ? '' : 'checked'}> Mark match as Finished</label>`,
@@ -2419,7 +4693,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 });
                 if(!v) return;
 
-                parts.forEach(p => { p.kills = size === 4 ? 0 : (v.kills[p.id] || 0); p.win = size === 4 ? 0 : (v.wins[p.id] || 0); });
+                parts.forEach(p => { p.kills = Number(v.kills[p.id]) || 0; p.win = Number(v.wins[p.id]) || 0; });
                 const teams = size === 4 ? v.teams : null;
                 const upd = {};
                 parts.forEach(p => { upd[`match_participants/${key}/${p.id}/kills`] = p.kills; upd[`match_participants/${key}/${p.id}/win`] = p.win; });
@@ -2466,6 +4740,11 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                     });
                 });
 
+                const wdCount = document.getElementById('wd-sum-count');
+                const wdTotal = document.getElementById('wd-sum-total');
+                if(wdCount) wdCount.textContent = pendings.length;
+                if(wdTotal) wdTotal.textContent = '৳' + pendings.reduce((a, p) => a + Number(p.amount || 0), 0).toLocaleString('en-US');
+
                 if(pendings.length === 0) return list.innerHTML = "<div style='text-align:center; padding:20px; color:#666'>No Pending Withdrawals</div>";
 
                 pendings.forEach(p => {
@@ -2473,11 +4752,13 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                     <div class="flat-card" style="border-left: 3px solid var(--warning)">
                         <div class="fc-header">
                             <div class="fc-title" style="color:var(--warning)">৳${p.amount}</div>
-                            <div class="fc-tag tag-yellow">PENDING</div>
+                            <div class="fc-tag tag-yellow">${p.cancelRequest ? 'CANCEL REQUEST' : 'PENDING'}</div>
                         </div>
                         <div class="fc-detail"><span>Method:</span> <span class="fc-value">${p.method}</span></div>
                         <div class="fc-detail"><span>Number:</span> <span class="fc-value">${p.number}</span></div>
                         <div class="fc-detail"><span>Date:</span> ${p.date}</div>
+                        ${p.cancelRequest ? `<div class="fc-detail" style="color:#B3261E;font-weight:800"><span>সতর্কতা:</span> <span>প্লেয়ার বাতিলের আবেদন করেছে</span></div>` : ''}
+                        ${p.reason || p.rejectReason || p.cancelReason ? `<div class="fc-detail"><span>কারণ:</span> <span class="fc-value">${p.reason || p.rejectReason || p.cancelReason}</span></div>` : ''}
                         
                         <div class="fc-actions">
                             <button class="btn btn-success" onclick="handleWithdraw('${p.uid}', '${p.tid}', 'approve', ${p.amount})">Approve</button>
@@ -2489,8 +4770,10 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         }
 
         window.handleWithdraw = async (uid, tid, action, amount) => {
+            if (action === 'approve' && Number(amount) >= SEC_BIG && !(await secReauth('উইথড্র মঞ্জুর ৳' + amount))) return;
             if(action === 'approve') {
                 update(ref(db, `transactions/${uid}/${tid}`), { status: 'Success' });
+                adminLog('withdraw', 'উইথড্র মঞ্জুর করেছেন', '৳' + amount + ' · ' + uid);
                 Swal.fire({icon:'success', title:'Approved', showConfirmButton:false, timer:1500});
             } else {
                 const snap = await get(ref(db, `users/${uid}`));
@@ -2498,6 +4781,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 const newWin = (user.winning || 0) + amount;
                 await update(ref(db, `users/${uid}`), { winning: newWin });
                 await update(ref(db, `transactions/${uid}/${tid}`), { status: 'Rejected (Refunded)' });
+                adminLog('withdraw', 'উইথড্র বাতিল করেছেন', '৳' + amount + ' ফেরত · ' + uid);
                 Swal.fire('Refunded', 'Money returned to user', 'info');
             }
         }
@@ -2579,6 +4863,67 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         window.deleteSlider = (k) => remove(ref(db, `app_settings/banners/${k}`));
 
         // --- NOTIFICATIONS ---
+        window.showReferrals = async () => {
+            const snap = await get(ref(db, 'users'));
+            const users = snap.val() || {};
+            const rows = Object.keys(users).map(uid => {
+                const u = users[uid] || {};
+                const refs = u.referrals && typeof u.referrals === 'object' ? Object.values(u.referrals) : [];
+                return { uid, name: u.username || u.name || 'Player', count: refs.length, pts: Number(u.referralPoints) || 0, refs };
+            }).filter(r => r.count > 0).sort((a, b) => b.count - a.count);
+            const box = document.getElementById('ref-summary');
+            if(box) box.innerHTML = rows.length ? rows.slice(0, 5).map(r => r.name + ' — ' + r.count + ' জন').join('<br>') : 'এখনো কেউ রেফারেল করেনি।';
+            if(!rows.length) return Swal.fire('রেফারেল', 'এখনো কেউ রেফারেল করেনি।', 'info');
+            const html = rows.map(r => {
+                const names = r.refs.map(x => (x && x.name ? x.name : 'Player')).slice(0, 5).join(', ');
+                return `<div style="text-align:left;border-bottom:1px solid #eee;padding:8px 0"><b>${r.name}</b> — ${r.count} জন · ${r.pts} পয়েন্ট<br><small style="color:#777">${names}</small></div>`;
+            }).join('');
+            Swal.fire({ title: 'রেফারেল তালিকা', html: '<div style="max-height:60vh;overflow:auto;font-size:13px">' + html + '</div>', width: 460, confirmButtonText: 'ঠিক আছে' });
+        };
+
+        window.giveReward = async () => {
+            const uid = ((document.getElementById('rw-uid') || {}).value || '').trim();
+            const title = ((document.getElementById('rw-title') || {}).value || '').trim();
+            const amount = Math.max(1, Number((document.getElementById('rw-points') || {}).value) || 0);
+            const reason = ((document.getElementById('rw-reason') || {}).value || '').trim();
+            if(!uid || !title) return Swal.fire('Error', 'Player UID আর রিওয়ার্ডের নাম দিন।', 'error');
+            if(!amount) return Swal.fire('Error', 'পয়েন্ট দিন।', 'error');
+            const snap = await get(ref(db, 'users/' + uid));
+            if(!snap.exists()) return Swal.fire('পাওয়া যায়নি', 'এই UID-এর খেলোয়াড় নেই।', 'error');
+            await runTransaction(ref(db, 'users/' + uid + '/rewardPoints'), v => (Number(v) || 0) + amount);
+            await push(ref(db, 'users/' + uid + '/rewardLog'), { type: 'admin', title, amount, reason, at: Date.now(), read: false });
+            await push(ref(db, 'users/' + uid + '/notifications'), { type: 'reward', title: 'রিওয়ার্ড পেয়েছেন', body: title + ' — +' + amount + ' পয়েন্ট' + (reason ? ' (' + reason + ')' : ''), at: Date.now(), read: false });
+            document.getElementById('rw-title').value = '';
+            document.getElementById('rw-reason').value = '';
+            Swal.fire({ icon: 'success', title: 'রিওয়ার্ড দেওয়া হয়েছে', text: '+' + amount + ' পয়েন্ট', timer: 1500, showConfirmButton: false });
+        };
+
+        window.sendInboxMessage = async () => {
+            const target = (document.getElementById('inbox-target') || {}).value || 'all';
+            const uid = ((document.getElementById('inbox-uid') || {}).value || '').trim();
+            const title = ((document.getElementById('inbox-title') || {}).value || '').trim();
+            const body = ((document.getElementById('inbox-body') || {}).value || '').trim();
+            if(!title || !body) return Swal.fire('Error', 'শিরোনাম আর বার্তা দুটোই দিন।', 'error');
+            if(target === 'one' && !uid) return Swal.fire('Error', 'Player UID দিন।', 'error');
+            if(target === 'one') {
+                await push(ref(db, 'users/' + uid + '/notifications'), { type: 'admin', title, body, at: Date.now(), read: false });
+                document.getElementById('inbox-title').value = '';
+                document.getElementById('inbox-body').value = '';
+                return Swal.fire({ icon: 'success', title: 'পাঠানো হয়েছে', timer: 1300, showConfirmButton: false });
+            }
+            const snap = await get(ref(db, 'users'));
+            const users = snap.val() || {};
+            const keys = Object.keys(users);
+            if(!keys.length) return Swal.fire('কেউ নেই', 'এখনো কোনো খেলোয়াড় নেই।', 'info');
+            let done = 0;
+            for(const k of keys) {
+                try { await push(ref(db, 'users/' + k + '/notifications'), { type: 'admin', title, body, at: Date.now(), read: false }); done++; } catch(_) {}
+            }
+            document.getElementById('inbox-title').value = '';
+            document.getElementById('inbox-body').value = '';
+            Swal.fire({ icon: 'success', title: 'পাঠানো হয়েছে', text: done + ' জনকে পাঠানো হয়েছে।', timer: 1600, showConfirmButton: false });
+        };
+
         window.sendNotification = () => {
             const title = document.getElementById('notif-title').value;
             const body = document.getElementById('notif-body').value;
@@ -2632,7 +4977,7 @@ APP KNOWLEDGE:
             settings: ['App Settings-এ কোন সেটিং কী কাজ করে?']
         };
         const AI_SUG_DEF = ['এই পেজে কী করা যায়?', 'ডিপোজিট তথ্য কোথায় পাব?', 'নতুন ম্যাচ কীভাবে তৈরি করব?', 'Admin PIN কীভাবে দেব?'];
-        let aiCfg = { enabled: false, model: 'gemini-2.5-flash' }, aiKeys = {};
+        let aiCfg = { enabled: false, model: 'gemini-2.5-flash' }, aiKeys = {}, aiAsks = {}, secToday = {};
         let aiSub = false, aiSubUid = '', aiCtx = 'dashboard', aiChatId = null, aiMsgs = [], aiChats = {}, aiBusy = false, aiSent = [], aiKeyIdx = 0;
         const aiUid = () => session ? session.role + '_' + session.id : '';
         const aiClean = t => String(t || '').replace(/AIza[0-9A-Za-z_\-]{20,}/g, '[key]').replace(/\d{10,}/g, '[number]').slice(0, 2000);
