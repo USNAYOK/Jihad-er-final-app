@@ -5452,6 +5452,16 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>রেফারেল ও ইনভাইট</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openTournRoom()">
+                    <i class="fas fa-tv account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>টুর্নামেন্ট রুম ও স্পেক্টেটর</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openPayments()">
+                    <i class="fas fa-credit-card account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>পেমেন্ট ও ইনভয়েস</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5678,6 +5688,30 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                 <input id="ref-code" class="sp-field" placeholder="রেফারেল কোড">
                 <button type="button" class="sec-btn" onclick="window.refJoin()">জমা দিন</button>
             </div>
+        </div>
+    </section>
+    <section id="tournroom-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> টুর্নামেন্ট রুম</div>
+        <div style="padding:14px">
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">লাইভ ম্যাচ</div>
+            <div id="trm-live"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">স্পেক্টেটর ভিউ</div>
+            <div id="trm-spectate"></div>
+        </div>
+    </section>
+    <section id="payments-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> পেমেন্ট ও ইনভয়েস</div>
+        <div style="padding:14px">
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">ম্যানুয়াল পেমেন্ট সাবমিট</div>
+            <select id="pay-method" class="sp-field"><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Rocket">Rocket</option></select>
+            <input id="pay-amount" class="sp-field" type="number" placeholder="পরিমাণ">
+            <input id="pay-txn" class="sp-field" placeholder="Transaction ID">
+            <input id="pay-note" class="sp-field" placeholder="নোট (ঐচ্ছিক)">
+            <button type="button" class="sec-btn" onclick="window.paySubmit()">সাবমিট</button>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">আমার পেমেন্ট</div>
+            <div id="pay-list"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">ইনভয়েস</div>
+            <div id="inv-list"></div>
         </div>
     </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
@@ -6966,7 +7000,9 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'training' ? 'training-screen' :
                            t === 'notifcenter' ? 'notifcenter-screen' :
                            t === 'langtheme' ? 'langtheme-screen' :
-                           t === 'referral' ? 'referral-screen' : '';
+                           t === 'referral' ? 'referral-screen' :
+                           t === 'tournroom' ? 'tournroom-screen' :
+                           t === 'payments' ? 'payments-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
                 document.getElementById('payout-open-box').innerText = prizeTotal;
@@ -11930,6 +11966,66 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             if(document.getElementById('ref-code')) document.getElementById('ref-code').value='';
         });
     };
+    // ===== TOURN ROOM (player) =====
+    window.openTournRoom = function() { window.openSubScreen('tournroom'); window.trmRefresh(); };
+    window.trmRefresh = function() {
+        const live = document.getElementById('trm-live');
+        onValue(ref(db,'tourn_rooms'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).filter(r=>r.status!=='finished');
+            if(live) live.innerHTML = list.map(r => `<div style="border:1px solid #E6EEFA;border-radius:12px;padding:10px;margin-bottom:8px">
+                <div style="font-weight:800">${(r.title||'').replace(/</g,'&lt;')}</div>
+                <div style="font-size:12px;color:#555;margin:2px 0">${r.teamA||'A'} ${r.scoreA||0} - ${r.scoreB||0} ${r.teamB||'B'}</div>
+                <div style="font-size:11px;color:#888">${r.status||'live'} · ${r.startAt?new Date(r.startAt).toLocaleString():''}</div>
+            </div>`).join('') || '<div style="color:#888;font-size:12px">কোনো লাইভ ম্যাচ নেই</div>';
+        }, {onlyOnce:true});
+        const sp = document.getElementById('trm-spectate');
+        onValue(ref(db,'tourn_rooms'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+            if(sp) sp.innerHTML = list.map(r => `<div style="border:1px solid #E6EEFA;border-radius:12px;padding:10px;margin-bottom:8px">
+                <div style="font-weight:800">${(r.title||'').replace(/</g,'&lt;')}</div>
+                <div style="font-size:13px;text-align:center;margin:4px 0">${r.teamA||'A'} <b>${r.scoreA||0}</b> : <b>${r.scoreB||0}</b> ${r.teamB||'B'}</div>
+                <div style="font-size:11px;color:#888;text-align:center">${r.status||''}</div>
+            </div>`).join('') || '<div style="color:#888;font-size:12px">কোনো ম্যাচ নেই</div>';
+        }, {onlyOnce:true});
+    };
+    // ===== END TOURN ROOM (player) =====
+
+    // ===== PAYMENTS (player) =====
+    window.openPayments = function() { window.openSubScreen('payments'); window.payRefresh(); };
+    window.payRefresh = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const payEl = document.getElementById('pay-list');
+        onValue(ref(db,'payments'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).filter(p=>p.uid===uid);
+            if(payEl) payEl.innerHTML = list.map(p => `<div style="padding:6px 0;border-bottom:1px solid #eee;font-size:12px">${p.method||''} · ${p.amount||0} · ${p.txnId||''} · <b>${p.status||'pending'}</b></div>`).join('') || '<div style="color:#888;font-size:12px">কোনো পেমেন্ট নেই</div>';
+        }, {onlyOnce:true});
+        const invEl = document.getElementById('inv-list');
+        onValue(ref(db,'invoices'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).filter(i=>i.uid===uid);
+            if(invEl) invEl.innerHTML = list.map(i => `<div style="padding:6px 0;border-bottom:1px solid #eee;font-size:12px">${i.number||i.id} · ${i.amount||0} · ${i.status||''}</div>`).join('') || '<div style="color:#888;font-size:12px">কোনো ইনভয়েস নেই</div>';
+        }, {onlyOnce:true});
+    };
+    window.paySubmit = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const method = (document.getElementById('pay-method')||{}).value||'';
+        const amount = Number((document.getElementById('pay-amount')||{}).value||0);
+        const txn = (document.getElementById('pay-txn')||{}).value||'';
+        const note = (document.getElementById('pay-note')||{}).value||'';
+        if(!amount||!txn){ Swal.fire('পরিমাণ ও Txn ID দিন'); return; }
+        const key = push(ref(db,'payments')).key;
+        set(ref(db,'payments/'+key), { uid: uid, name: (activePlayer.name||activePlayer.displayName||'Player'), method: method, amount: amount, txnId: txn.trim(), note: note.trim(), status: 'pending', createdAt: Date.now() });
+        Swal.fire({icon:'success',title:'সাবমিট হয়েছে',timer:1200,showConfirmButton:false});
+        if(document.getElementById('pay-amount')) document.getElementById('pay-amount').value='';
+        if(document.getElementById('pay-txn')) document.getElementById('pay-txn').value='';
+        if(document.getElementById('pay-note')) document.getElementById('pay-note').value='';
+        window.payRefresh();
+    };
+    // ===== END PAYMENTS (player) =====
+
     // ===== END REFERRAL (player) =====
 
     // ===== END LANG & THEME (player) =====

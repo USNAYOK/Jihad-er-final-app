@@ -967,6 +967,18 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 </div>
                 <div class="dash-text">রেফারেল</div>
             </div>
+            <div class="dash-item" data-perm="tournroom" onclick="navTo('tournroom')">
+                <div class="dash-icon-box" style="background: rgba(244, 67, 54, 0.15); color: #F44336;">
+                    <i class="fas fa-tv"></i>
+                </div>
+                <div class="dash-text">টুর্নামেন্ট রুম</div>
+            </div>
+            <div class="dash-item" data-perm="payments" onclick="navTo('payments')">
+                <div class="dash-icon-box" style="background: rgba(33, 150, 243, 0.15); color: #2196F3;">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+                <div class="dash-text">পেমেন্ট</div>
+            </div>
             <!-- SMS Payments Icon -->
             <div class="dash-item" data-perm="sms" onclick="navTo('sms')">
                 <div class="dash-icon-box" style="background: rgba(76, 175, 80, 0.15); color: #4CAF50;">
@@ -1834,6 +1846,33 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             <div id="ref-growth"></div>
             <div style="font-weight:800;margin:12px 0 6px;color:var(--primary)">রেফারেল তালিকা</div>
             <div id="ref-admin-list"></div>
+        </div>
+    </section>
+    <section id="sec-tournroom" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">নতুন রুম তৈরি</div>
+            <div class="form-group"><label class="form-label">শিরোনাম</label><input type="text" id="trm-title" class="form-input"></div>
+            <div class="form-group"><label class="form-label">টিম A</label><input type="text" id="trm-a" class="form-input" value="Team A"></div>
+            <div class="form-group"><label class="form-label">টিম B</label><input type="text" id="trm-b" class="form-input" value="Team B"></div>
+            <div class="form-group"><label class="form-label">শুরু (timestamp ms)</label><input type="number" id="trm-start" class="form-input" value="0"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.trmRoomSave()">তৈরি</button>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">রুম তালিকা / স্কোর আপডেট</div>
+            <div id="trm-admin-list"></div>
+        </div>
+    </section>
+    <section id="sec-payments" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">পেন্ডিং পেমেন্ট</div>
+            <div id="pay-admin-list"></div>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ইনভয়েস তৈরি</div>
+            <div class="form-group"><label class="form-label">প্লেয়ার UID</label><input type="text" id="inv-uid" class="form-input"></div>
+            <div class="form-group"><label class="form-label">নম্বর</label><input type="text" id="inv-num" class="form-input"></div>
+            <div class="form-group"><label class="form-label">পরিমাণ</label><input type="number" id="inv-amt" class="form-input"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.invSave()">তৈরি</button>
         </div>
     </section>
     <section id="sec-team" class="section">
@@ -4288,6 +4327,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'langtheme') { window.loadLangThemeAdmin(); }
             if (id === 'moderation') { window.loadModAdmin(); }
             if (id === 'referral') { window.loadReferralAdmin(); }
+            if (id === 'tournroom') { window.loadTournRoomAdmin(); }
+            if (id === 'payments') { window.loadPaymentsAdmin(); }
             if (id === 'support') { paintSupport(); }
             if (id === 'reports') { renderReports(); }
             if (id === 'shop') { paintShopAdmin(); }
@@ -6245,6 +6286,67 @@ APP KNOWLEDGE:
             }
         };
         // ===== END REFERRAL (admin) =====
+
+        // ===== TOURN ROOM (admin) =====
+        window.loadTournRoomAdmin = function () {
+            const el = $a('trm-admin-list'); if (el) {
+                onValue(ref(db, 'tourn_rooms'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    el.innerHTML = list.map(function (r) {
+                        return '<div style="border:1px solid #E6EEFA;border-radius:10px;padding:8px;margin-bottom:6px;font-size:12px">' +
+                            '<div style="font-weight:700">' + esc2(r.title || '') + '</div>' +
+                            '<div style="margin:4px 0">' + esc2(r.teamA || 'A') + ' <input type="number" style="width:40px" id="sa-' + r.id + '" value="' + (r.scoreA || 0) + '"> : <input type="number" style="width:40px" id="sb-' + r.id + '" value="' + (r.scoreB || 0) + '"> ' + esc2(r.teamB || 'B') + '</div>' +
+                            '<div style="display:flex;gap:6px"><button class="sec-btn" style="width:auto;padding:3px 8px" onclick="window.trmScoreSave(\'' + r.id + '\')">স্কোর সেভ</button>' +
+                            '<button class="sec-btn" style="width:auto;padding:3px 8px" onclick="window.remove(ref(db,\'tourn_rooms/' + r.id + '\'))">ডিলিট</button></div></div>';
+                    }).join('') || '<div style="color:#888;font-size:12px">কোনো রুম নেই</div>';
+                });
+            }
+        };
+        window.trmRoomSave = function () {
+            const title = ($a('trm-title') && $a('trm-title').value || '').trim(); if (!title) return;
+            const teamA = ($a('trm-a') && $a('trm-a').value) || 'Team A';
+            const teamB = ($a('trm-b') && $a('trm-b').value) || 'Team B';
+            const start = Number(($a('trm-start') && $a('trm-start').value) || 0);
+            const key = push(ref(db, 'tourn_rooms')).key;
+            set(ref(db, 'tourn_rooms/' + key), { title: title, teamA: teamA, teamB: teamB, scoreA: 0, scoreB: 0, status: 'live', startAt: start, createdAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'তৈরি হয়েছে', timer: 900, showConfirmButton: false });
+            window.loadTournRoomAdmin();
+        };
+        window.trmScoreSave = function (id) {
+            const sa = Number((document.getElementById('sa-' + id) || {}).value || 0);
+            const sb = Number((document.getElementById('sb-' + id) || {}).value || 0);
+            update(ref(db, 'tourn_rooms/' + id), { scoreA: sa, scoreB: sb });
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        // ===== END TOURN ROOM (admin) =====
+
+        // ===== PAYMENTS (admin) =====
+        window.loadPaymentsAdmin = function () {
+            const el = $a('pay-admin-list'); if (el) {
+                onValue(ref(db, 'payments'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+                    el.innerHTML = list.map(function (p) {
+                        return '<div style="border:1px solid #E6EEFA;border-radius:10px;padding:8px;margin-bottom:6px;font-size:12px">' +
+                            '<div><b>' + esc2(p.name || p.uid || '') + '</b> · ' + esc2(p.method || '') + ' · ' + (p.amount || 0) + ' · Txn: ' + esc2(p.txnId || '') + '</div>' +
+                            '<div style="color:#555;margin:2px 0">স্ট্যাটাস: <b>' + esc2(p.status || 'pending') + '</b></div>' +
+                            '<div style="display:flex;gap:6px;margin-top:4px">' +
+                            '<button class="sec-btn" style="width:auto;padding:3px 8px" onclick="window.update(ref(db,\'payments/' + p.id + '\'),{status:\'approved\'})">অনুমোদন</button>' +
+                            '<button class="sec-btn" style="width:auto;padding:3px 8px" onclick="window.update(ref(db,\'payments/' + p.id + '\'),{status:\'rejected\'})">বাতিল</button></div></div>';
+                    }).join('') || '<div style="color:#888;font-size:12px">কোনো পেমেন্ট নেই</div>';
+                });
+            }
+        };
+        window.invSave = function () {
+            const uid = ($a('inv-uid') && $a('inv-uid').value || '').trim(); if (!uid) return;
+            const number = ($a('inv-num') && $a('inv-num').value) || '';
+            const amount = Number(($a('inv-amt') && $a('inv-amt').value) || 0);
+            const key = push(ref(db, 'invoices')).key;
+            set(ref(db, 'invoices/' + key), { uid: uid, number: number, amount: amount, status: 'unpaid', createdAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'তৈরি হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        // ===== END PAYMENTS (admin) =====
 
         // ---- hook navigation (keeps original navTo intact) ----
 
