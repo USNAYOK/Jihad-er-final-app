@@ -877,6 +877,12 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 </div>
                 <div class="dash-text">স্ক্রিনশট</div>
             </div>
+            <div class="dash-item" data-perm="chat" onclick="navTo('chat')">
+                <div class="dash-icon-box" style="background: rgba(31, 91, 255, 0.15); color: #1F5BFF;">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div class="dash-text">চ্যাট</div>
+            </div>
             <!-- SMS Payments Icon -->
             <div class="dash-item" data-perm="sms" onclick="navTo('sms')">
                 <div class="dash-icon-box" style="background: rgba(76, 175, 80, 0.15); color: #4CAF50;">
@@ -1571,6 +1577,48 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         <div class="flat-card">
             <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">জমা পড়া স্ক্রিনশট</div>
             <div id="shot-list"></div>
+        </div>
+    </section>
+
+    <section id="sec-chat" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">চ্যাট ইনবক্স</div>
+            <div style="display:flex;gap:8px;margin-bottom:8px">
+                <input type="text" id="chat-admin-search" class="form-input" placeholder="খুঁজুন..." oninput="window.loadChatAdmin()" style="flex:1">
+                <select id="chat-admin-filter" class="form-input" onchange="window.loadChatAdmin()" style="width:120px">
+                    <option value="all">সব</option>
+                    <option value="open">ওপেন</option>
+                    <option value="closed">ক্লোজড</option>
+                </select>
+            </div>
+            <div id="chat-admin-list"></div>
+        </div>
+        <div class="flat-card" id="chat-admin-view" style="display:none">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)" id="chat-admin-title">চ্যাট</div>
+            <div id="chat-admin-msgs" style="max-height:50vh;overflow:auto;background:#F7FAFF;border-radius:12px;padding:10px;margin-bottom:8px"></div>
+            <div style="display:flex;gap:8px">
+                <input id="chat-admin-input" class="form-input" style="flex:1" placeholder="রিপ্লাই..." maxlength="500">
+                <button class="btn btn-primary" onclick="window.chatAdminSend()" style="width:90px">পাঠান</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="btn btn-secondary" onclick="window.chatAdminClose()">ক্লোজ</button>
+                <button class="btn btn-danger" onclick="window.chatAdminDelete()">ডিলিট</button>
+            </div>
+        </div>
+        <div class="flat-card" style="margin-top:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">চ্যাট সেটিংস</div>
+            <div class="form-group">
+                <label class="form-label">ওয়েলকাম মেসেজ</label>
+                <input type="text" id="chat-welcome" class="form-input" placeholder="স্বাগতম!">
+            </div>
+            <div class="form-group">
+                <label class="form-label">অটো-রিপ্লাই (ঐচ্ছিক)</label>
+                <input type="text" id="chat-autoreply" class="form-input" placeholder="আমরা শীঘ্রই উত্তর দেব">
+            </div>
+            <div class="form-group">
+                <label class="form-label"><input type="checkbox" id="chat-enabled"> চ্যাট চালু</label>
+            </div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.saveChatSettings()">সেভ</button>
         </div>
     </section>
 
@@ -3913,6 +3961,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'automation') { renderAutomation(); automationTick().catch(() => {}); }
             if (id === 'security') { renderSecurity(); }
             if (id === 'screenshot') { window.loadShotPerm(); window.loadShots(); }
+            if (id === 'chat') { window.loadChatAdmin(); }
             if (id === 'support') { paintSupport(); }
             if (id === 'reports') { renderReports(); }
             if (id === 'shop') { paintShopAdmin(); }
@@ -5274,6 +5323,79 @@ APP KNOWLEDGE:
             }).catch(function () { el.innerHTML = 'লোড করা যায়নি'; });
         };
         window.viewShot = function (src) { Swal.fire({ imageUrl: src, imageAlt: 'screenshot', showConfirmButton: false, width: 'auto' }); };
+
+        // ===== CHAT (admin) =====
+        let _chatAdminConv = null;
+        let _chatAdminUnsub = null;
+        window.loadChatAdmin = function () {
+            const el = $a('chat-admin-list'); if (!el) return;
+            if (_chatAdminUnsub) { try { _chatAdminUnsub(); } catch (_) {} _chatAdminUnsub = null; }
+            el.innerHTML = 'লোড হচ্ছে...';
+            const q = ($a('chat-admin-search') && $a('chat-admin-search').value || '').toLowerCase();
+            const filt = $a('chat-admin-filter') ? $a('chat-admin-filter').value : 'all';
+            _chatAdminUnsub = onValue(ref(db, 'chats'), function (s) {
+                const d = s.val() || {};
+                el.innerHTML = '';
+                let list = Object.entries(d).map(function (e) { return Object.assign({ id: e[0] }, e[1]); });
+                if (filt === 'open') list = list.filter(function (c) { return c.status !== 'closed'; });
+                if (filt === 'closed') list = list.filter(function (c) { return c.status === 'closed'; });
+                if (q) list = list.filter(function (c) { return ((c.name || '') + ' ' + (c.subject || '') + ' ' + (c.lastMessage || '')).toLowerCase().indexOf(q) >= 0; });
+                list.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+                if (!list.length) { el.innerHTML = '<div style="color:#888;font-size:13px">কোনো চ্যাট নেই</div>'; return; }
+                el.innerHTML = list.map(function (c) {
+                    const unread = c.unreadAdmin ? ' <span style="background:#E53935;color:#fff;border-radius:10px;padding:0 6px;font-size:11px">' + c.unreadAdmin + '</span>' : '';
+                    return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer" onclick="window.chatAdminOpen(\'' + c.id + '\')">' +
+                        '<div style="font-weight:700">' + esc2(c.name || c.uid || '') + ' ' + unread + ' <small style="color:#888">(' + esc2(c.subject || '') + ')</small></div>' +
+                        '<div style="font-size:12px;color:#555;margin:2px 0">' + esc2((c.lastMessage || '').slice(0, 80)) + '</div>' +
+                        '<div style="font-size:10px;color:#aaa">' + (c.updatedAt ? new Date(c.updatedAt).toLocaleString() : '') + ' · ' + (c.status || 'open') + '</div>' +
+                    '</div>';
+                }).join('');
+            });
+        };
+        window.chatAdminOpen = function (id) {
+            _chatAdminConv = id;
+            const view = $a('chat-admin-view'); if (view) view.style.display = 'block';
+            const title = $a('chat-admin-title');
+            get(ref(db, 'chats/' + id)).then(function (s) {
+                const c = s.val() || {};
+                if (title) title.textContent = (c.name || c.uid || '') + ' — ' + (c.subject || '');
+            });
+            const msgs = $a('chat-admin-msgs'); if (msgs) msgs.innerHTML = 'লোড হচ্ছে...';
+            onValue(ref(db, 'chats/' + id + '/messages'), function (snap) {
+                const d = snap.val() || {};
+                const arr = Object.keys(d).sort(function (a, b) { return (d[a].ts || 0) - (d[b].ts || 0); });
+                if (msgs) msgs.innerHTML = arr.map(function (k) {
+                    const m = d[k]; const me = m.from === 'admin';
+                    return '<div style="margin:6px 0;text-align:' + (me ? 'right' : 'left') + '"><span style="display:inline-block;padding:8px 12px;border-radius:12px;background:' + (me ? '#1F5BFF' : '#EAF0FA') + ';color:' + (me ? '#fff' : '#111') + ';max-width:80%">' + esc2(m.text || '') + '</span><div style="font-size:9px;color:#aaa;margin-top:2px">' + (m.ts ? new Date(m.ts).toLocaleTimeString() : '') + '</div></div>';
+                }).join('') || '<div style="color:#888">কোনো মেসেজ নেই</div>';
+                if (msgs) msgs.scrollTop = msgs.scrollHeight;
+            });
+            update(ref(db, 'chats/' + id), { unreadAdmin: 0 });
+        };
+        window.chatAdminSend = function () {
+            const inp = $a('chat-admin-input'); if (!inp || !_chatAdminConv) return;
+            const text = inp.value.trim(); if (!text) return;
+            inp.value = '';
+            const mKey = push(ref(db, 'chats/' + _chatAdminConv + '/messages')).key;
+            set(ref(db, 'chats/' + _chatAdminConv + '/messages/' + mKey), { from: 'admin', text: text, ts: Date.now(), read: false });
+            update(ref(db, 'chats/' + _chatAdminConv), { lastMessage: text, updatedAt: Date.now(), unreadPlayer: 1 });
+        };
+        window.chatAdminClose = function () {
+            if (!_chatAdminConv) return;
+            update(ref(db, 'chats/' + _chatAdminConv), { status: 'closed' });
+            Swal.fire({ icon: 'success', title: 'ক্লোজ হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        window.chatAdminDelete = function () {
+            if (!_chatAdminConv) return;
+            remove(ref(db, 'chats/' + _chatAdminConv)).then(function () {
+                _chatAdminConv = null; const v = $a('chat-admin-view'); if (v) v.style.display = 'none'; window.loadChatAdmin();
+            });
+        };
+        window.saveChatSettings = function () {
+            set(ref(db, 'app_settings/chat'), { welcome: ($a('chat-welcome') && $a('chat-welcome').value) || '', autoreply: ($a('chat-autoreply') && $a('chat-autoreply').value) || '', enabled: !!($a('chat-enabled') && $a('chat-enabled').checked) });
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 1200, showConfirmButton: false });
+        };
+        // ===== END CHAT (admin) =====
 
         // ---- hook navigation (keeps original navTo intact) ----
         const _navOrig = window.navTo;

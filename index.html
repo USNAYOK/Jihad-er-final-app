@@ -5386,6 +5386,11 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>স্ক্রিনশট পাঠান</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openChat()">
+                    <i class="fas fa-comments account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>চ্যাট</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5395,6 +5400,23 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         </div>
     </section>
 
+    <section id="chat-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> চ্যাট</div>
+        <div style="padding:14px">
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+                <button type="button" class="sec-btn" onclick="window.chatNewConv()" style="flex:1">+ নতুন চ্যাট</button>
+                <button type="button" class="sec-btn" onclick="window.chatRefresh()" style="flex:1">রিফ্রেশ</button>
+            </div>
+            <div id="chat-conv-list"></div>
+            <div id="chat-view" style="display:none;margin-top:12px">
+                <div id="chat-msgs" style="max-height:50vh;overflow:auto;background:#F7FAFF;border-radius:12px;padding:10px"></div>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                    <input id="chat-input" class="sp-field" style="flex:1;margin:0" placeholder="মেসেজ লিখুন..." maxlength="500">
+                    <button type="button" class="sec-btn" onclick="window.chatSend()" style="width:90px;margin:0">পাঠান</button>
+                </div>
+            </div>
+        </div>
+    </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
         <div class="sp-top">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
@@ -6667,7 +6689,8 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'notifications' ? 'alerts-screen' :
                            t === 'edit-profile' ? 'account-edit-screen' : 
                            t === 'mhistory' ? 'archive-screen' :
-                           t === 'rewards' ? 'screen-reward' : '';
+                           t === 'rewards' ? 'screen-reward' :
+                           t === 'chat' ? 'chat-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
                 document.getElementById('payout-open-box').innerText = prizeTotal;
@@ -11008,6 +11031,63 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             });
         });
     }
+
+    // ===== CHAT FEATURE (player) =====
+    let _chatConvId = null;
+    let _chatUnsub = null;
+    function _chatUid() { return (activePlayer && (activePlayer.uid || activePlayer.id)) ? (activePlayer.uid || activePlayer.id) : 'guest'; }
+    function _chatName() { return (activePlayer && (activePlayer.name || activePlayer.displayName)) ? (activePlayer.name || activePlayer.displayName) : 'Player'; }
+    window.openChat = function() { window.openSubScreen('chat'); window.chatRefresh(); };
+    window.chatRefresh = function() {
+        const list = document.getElementById('chat-conv-list'); if(!list) return;
+        if(_chatUnsub) { try { _chatUnsub(); } catch(_) {} _chatUnsub = null; }
+        list.innerHTML = '<div style="padding:10px;color:#888">লোড হচ্ছে...</div>';
+        const uid = _chatUid();
+        _chatUnsub = onValue(ref(db, 'chats'), snap => {
+            list.innerHTML = '';
+            const d = snap.val() || {};
+            const convs = Object.keys(d).filter(k => d[k] && d[k].uid === uid).sort((a,b) => (d[b].updatedAt||0)-(d[a].updatedAt||0));
+            if(!convs.length) { list.innerHTML = '<div style="padding:10px;color:#888">কোনো চ্যাট নেই। নতুন চ্যাট শুরু করুন।</div>'; return; }
+            convs.forEach(k => {
+                const c = d[k];
+                const div = document.createElement('div');
+                div.style.cssText = 'padding:12px;border:1px solid #E6EEFA;border-radius:12px;margin-bottom:8px;cursor:pointer;background:#fff';
+                div.innerHTML = `<b>${c.subject||'চ্যাট'}</b> <span style="float:right;font-size:11px;color:#888">${c.status||'open'}</span><br><span style="font-size:12px;color:#555">${(c.lastMessage||'').slice(0,60)}</span><br><span style="font-size:10px;color:#aaa">${c.updatedAt?new Date(c.updatedAt).toLocaleString():''}</span>`;
+                div.onclick = () => window.chatOpenConv(k);
+                list.appendChild(div);
+            });
+        });
+    };
+    window.chatNewConv = function() {
+        const subject = prompt('চ্যাটের বিষয় (ঐচ্ছিক):') || 'সাধারণ';
+        const key = push(ref(db, 'chats')).key;
+        set(ref(db, 'chats/'+key), { uid: _chatUid(), name: _chatName(), email: activePlayer&&activePlayer.email||'', subject, status:'open', createdAt: Date.now(), updatedAt: Date.now(), lastMessage: '', unreadAdmin:0, unreadPlayer:0, messages:{} });
+        window.chatOpenConv(key);
+    };
+    window.chatOpenConv = function(id) {
+        _chatConvId = id;
+        const view = document.getElementById('chat-view'); if(view) view.style.display = 'block';
+        const msgs = document.getElementById('chat-msgs'); if(msgs) msgs.innerHTML = 'লোড হচ্ছে...';
+        onValue(ref(db, 'chats/'+id+'/messages'), snap => {
+            const d = snap.val() || {};
+            const arr = Object.keys(d).sort((a,b)=> (d[a].ts||0)-(d[b].ts||0));
+            if(msgs) msgs.innerHTML = arr.map(k => {
+                const m = d[k]; const me = m.from==='player';
+                return `<div style="margin:6px 0;text-align:${me?'right':'left'}"><span style="display:inline-block;padding:8px 12px;border-radius:12px;background:${me?'#1F5BFF':'#EAF0FA'};color:${me?'#fff':'#111'};max-width:80%">${(m.text||'').replace(/</g,'&lt;')}</span><div style="font-size:9px;color:#aaa;margin-top:2px">${m.ts?new Date(m.ts).toLocaleTimeString():''}</div></div>`;
+            }).join('') || '<div style="color:#888">কোনো মেসেজ নেই</div>';
+            if(msgs) msgs.scrollTop = msgs.scrollHeight;
+        });
+        update(ref(db, 'chats/'+id), { unreadPlayer: 0 });
+    };
+    window.chatSend = function() {
+        const inp = document.getElementById('chat-input'); if(!inp || !_chatConvId) return;
+        const text = inp.value.trim(); if(!text) return;
+        inp.value = '';
+        const mKey = push(ref(db, 'chats/'+_chatConvId+'/messages')).key;
+        set(ref(db, 'chats/'+_chatConvId+'/messages/'+mKey), { from:'player', text, ts: Date.now(), read:false });
+        update(ref(db, 'chats/'+_chatConvId), { lastMessage: text, updatedAt: Date.now(), unreadAdmin: 1 });
+    };
+    // ===== END CHAT (player) =====
 </script>;
 <script>document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.auth-password-eye');if(!t)return;var g=t.parentElement,i=g&&g.querySelector('input');if(!i)return;var s=i.type==='password';i.type=s?'text':'password';t.classList.toggle('fa-eye',s);t.classList.toggle('fa-eye-slash',!s);});</script>
 <style id="skin-custom">
