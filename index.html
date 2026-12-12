@@ -5071,10 +5071,6 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
     <div class="page-wait-ring"></div>
 </div>
 
-<div class="fab-telegram" onclick="window.openHelp()" title="Support">
-    <i class="fa-solid fa-comment-dots fab-ico"></i>
-    <span class="fab-dot"></span>
-</div>
 
 <!-- AUTH FULL PAGE VIEW UPDATED -->
 <div id="gateway-screen">
@@ -5207,7 +5203,7 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
     </section>
 
     <section id="screen-score" class="page-screen">
-        <h2 style="margin-bottom:15px; font-weight:900; color:#333; padding:15px;">My Match Results</h2>
+        <h2 style="margin-bottom:15px; font-weight:900; color:#333; padding:15px;">My Match Results <button type="button" class="sec-btn" onclick="window.openGuild()" style="margin-left:8px">গিল্ড</button></h2>
         <div id="score-list" style="padding:0 15px;"></div>
     </section>
 
@@ -5273,15 +5269,24 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
 
         <div class="prof-card">
             <div class="money-lead">গেমিং তথ্য</div>
-            <input type="text" id="prof-ign" class="prof-field" placeholder="IGN (খেলার নাম)" maxlength="24">
-            <input type="text" id="prof-gameuid" class="prof-field" placeholder="গেম UID" maxlength="24">
-            <input type="text" id="prof-map" class="prof-field" placeholder="পছন্দের ম্যাপ" maxlength="24">
-            <button type="button" class="prof-save" onclick="window.saveGamingInfo()">সেভ করুন</button>
+            <div class="prof-meta" id="prof-gaming-line">IGN: — · UID: — · ম্যাপ: — · টিমমেট: —</div>
+            <button type="button" class="prof-save" onclick="window.toggleGamingEdit()">এডিট</button>
+            <div id="gaming-edit-box" style="display:none;margin-top:8px;">
+                <input type="text" id="prof-ign" class="prof-field" placeholder="IGN (খেলার নাম)" maxlength="24">
+                <input type="text" id="prof-gameuid" class="prof-field" placeholder="গেম UID" maxlength="24">
+                <input type="text" id="prof-map" class="prof-field" placeholder="পছন্দের ম্যাপ" maxlength="24">
+                <input type="text" id="prof-teammate" class="prof-field" placeholder="টিমমেটের গেম UID" maxlength="24">
+                <button type="button" class="prof-save" onclick="window.saveGamingInfo()">সেভ করুন</button>
+            </div>
         </div>
 
         <div class="prof-card">
             <div class="money-lead">অ্যাকাউন্টের তথ্য</div>
             <div class="prof-meta" id="prof-account"></div>
+            <div style="display:flex;gap:8px;margin:8px 0;">
+                <button type="button" class="sec-btn" onclick="window.openEbdAi()" style="flex:1">Ask AI</button>
+                <button type="button" class="sec-btn" onclick="window.openHelpCenter()" style="flex:1">Support</button>
+            </div>
             <div class="prof-settings">
                 <div onclick="window.openSubScreen('edit-profile')"><i class="fas fa-pen"></i> নাম বদলান</div>
                 <div onclick="window.openSubScreen('edit-profile')"><i class="fas fa-key"></i> পাসওয়ার্ড বদলান</div>
@@ -5320,289 +5325,235 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         </div>
         <div style="padding: 20px;">
             <div class="account-menu">
-                <div class="account-menu-row" onclick="window.openSubScreen('wallet')">
+<div class="account-menu-row" onclick="window.openSubScreen('wallet')">
                     <i class="fas fa-wallet account-menu-glyph"></i>
                     <span>My Wallet</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openSubScreen('edit-profile')">
+                </div><div class="account-menu-row" onclick="window.openSubScreen('edit-profile')">
                     <i class="fas fa-pen account-menu-glyph"></i>
                     <span>Edit Profile</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openSubScreen('history')">
+                </div><div class="account-menu-row" onclick="window.openSubScreen('history')">
                     <i class="fas fa-receipt account-menu-glyph"></i>
                     <span>All Transactions</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openBell()">
+                </div><div class="account-menu-row" onclick="window.openBell()">
                     <i class="fas fa-bell account-menu-glyph"></i>
                     <span>Notification</span>
                     <span id="account-alert-count" style="background:red; color:white; font-size:10px; padding:2px 6px; border-radius:10px; margin-left:auto; display:none;">0</span>
-                </div>
-                <div class="account-menu-row" onclick="window.openCommunity()">
-                    <i class="fas fa-users account-menu-glyph" style="color:#1F5BFF"></i>
-                    <span>কমিউনিটি</span>
-                    <span id="account-comm-count" style="margin-left:auto;font-size:12px;color:#71819A;font-weight:700"></span>
-                </div>
-                <div class="account-menu-row" onclick="window.openPrefs()">
+                </div><div class="account-menu-row" onclick="window.openPrefs()">
                     <i class="fas fa-gear account-menu-glyph" style="color:#41598A"></i>
                     <span>সেটিংস</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>                <div class="account-menu-row" onclick="window.openSubScreen('allfeatures')">
+                    <i class="fas fa-th-large account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>সব ফিচার</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
-                <div class="account-menu-row" onclick="window.openHelpCenter()">
+<div class="account-menu-row" onclick="window.endSession()" id="account-exit">
+                    <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
+                    <span style="color:var(--danger);">Logout</span>
+                </div>            </div>
+            <div style="text-align:center; margin-top:20px; color:#ccc; font-size:12px;">App Version 1.0.0</div>
+        </div>
+    </section>
+
+    <section id="guild-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> গিল্ড</div>
+        <div style="padding:14px">
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+                <input id="guild-name" class="sp-field" style="flex:1;margin:0" placeholder="টিমের নাম" maxlength="24">
+                <button type="button" class="sec-btn" onclick="window.guildCreate()" style="width:110px;margin:0">গিল্ড বানান</button>
+            </div>
+            <div id="guild-my" style="margin-bottom:12px"></div>
+            <div class="money-lead">গিল্ড আইডি + পাসওয়ার্ড দিয়ে জয়েন</div>
+            <div style="display:flex;gap:8px;margin-bottom:8px">
+                <input id="guild-join-id" class="sp-field" style="flex:1;margin:0" placeholder="গিল্ড আইডি (১০ ডিজিট)" maxlength="10">
+                <input id="guild-join-pw" class="sp-field" style="flex:1;margin:0" placeholder="৬ অক্ষরের পাসওয়ার্ড" maxlength="6">
+            </div>
+            <button type="button" class="sec-btn" onclick="window.guildJoin()" style="width:100%;margin-bottom:12px">জয়েন করুন</button>
+            <div class="money-lead">ইনভাইট পাঠান (লিডার)</div>
+            <div style="display:flex;gap:8px;margin-bottom:8px">
+                <input id="guild-invite-uid" class="sp-field" style="flex:1;margin:0" placeholder="প্লেয়ার UID">
+                <button type="button" class="sec-btn" onclick="window.guildInvite()" style="width:110px;margin:0">ইনভাইট</button>
+            </div>
+            <div class="money-lead">আমার ইনভাইট</div>
+            <div id="guild-invites"></div>
+            <div class="money-lead" style="margin-top:12px">মেম্বার লিস্ট</div>
+            <div id="guild-members"></div>
+        </div>
+    </section>
+
+    <section id="allfeatures-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> সব ফিচার</div>
+        <div style="padding:20px;">
+            <div class="account-menu">
+                <div class="account-menu-row" onclick="window.openGuild()">
+                    <i class="fas fa-people-group account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>গিল্ড</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+<div class="account-menu-row" onclick="window.openCommunity()">
+                    <i class="fas fa-users account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>কমিউনিটি</span>
+                    <span id="account-comm-count" style="margin-left:auto;font-size:12px;color:#71819A;font-weight:700"></span>
+                </div><div class="account-menu-row" onclick="window.openHelpCenter()">
                     <i class="fas fa-life-ring account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>সাহায্য ও টিকিট</span>
                     <span id="sp-badge" style="margin-left:auto;font-size:11px;color:#B3261E;font-weight:800"></span>
-                </div>
-                <div class="account-menu-row" onclick="window.openSubScreen('rewards')">
+                </div><div class="account-menu-row" onclick="window.openSubScreen('rewards')">
                     <i class="fas fa-gift account-menu-glyph" style="color:#E8B02A"></i>
                     <span>রিওয়ার্ড ও VIP</span>
                     <span id="account-vip-state" style="margin-left:auto;font-size:12px;color:#1F5BFF;font-weight:800"></span>
-                </div>
-                <div class="account-menu-row" onclick="window.openSubScreen('mhistory')">
+                </div><div class="account-menu-row" onclick="window.openSubScreen('mhistory')">
                     <i class="fas fa-trophy" style="width:24px;color:#1769E0;font-size:20px;text-align:center"></i>
                     <span>Match History</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-
-
-                <div class="account-menu-row" onclick="window.openEliteSheet()">
+                </div><div class="account-menu-row" onclick="window.openEliteSheet()">
                     <i class="fas fa-circle-check account-menu-glyph" style="color:#1D9BF0"></i>
                     <span>VIP USER</span>
                     <span id="elite-state" style="margin-left:auto;font-size:12px;color:#1F5BFF;font-weight:800"></span>
-                </div>
-                <div class="account-menu-row" onclick="window.openShop()">
+                </div><div class="account-menu-row" onclick="window.openShop()">
                     <i class="fas fa-bag-shopping account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>দোকান</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openScreen('shop')">
+                </div><div class="account-menu-row" onclick="window.openScreen('shop')">
                     <i class="fas fa-bag-shopping account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>Shop</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openScreenshotUpload()">
-                    <i class="fas fa-camera account-menu-glyph" style="color:#1F5BFF"></i>
-                    <span>স্ক্রিনশট পাঠান</span>
-                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openChat()">
+                </div><div class="account-menu-row" onclick="window.openChat()">
                     <i class="fas fa-comments account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>চ্যাট</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openEsports()">
+                </div><div class="account-menu-row" onclick="window.openEsports()">
                     <i class="fas fa-trophy account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>ই-স্পোর্টস</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openTeam()">
+                </div><div class="account-menu-row" onclick="window.openTeam()">
                     <i class="fas fa-users account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>টিম / ক্ল্যান</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openFriends()">
+                </div><div class="account-menu-row" onclick="window.openFriends()">
                     <i class="fas fa-user-friends account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>বন্ধু ও সোশ্যাল</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openAchievements()">
+                </div><div class="account-menu-row" onclick="window.openAchievements()">
                     <i class="fas fa-medal account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>অ্যাচিভমেন্ট ও ব্যাজ</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openStats()">
+                </div><div class="account-menu-row" onclick="window.openStats()">
                     <i class="fas fa-chart-bar account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>পরিসংখ্যান</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openEvents()">
+                </div><div class="account-menu-row" onclick="window.openEvents()">
                     <i class="fas fa-calendar-days account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>লাইভ ইভেন্ট</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openSecurity()">
+                </div><div class="account-menu-row" onclick="window.openSecurity()">
                     <i class="fas fa-shield-halved account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>নিরাপত্তা ও ভেরিফিকেশন</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openGift()">
-                    <i class="fas fa-gift account-menu-glyph" style="color:#1F5BFF"></i>
-                    <span>গিফট ও টিপস</span>
-                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openTraining()">
+                </div><div class="account-menu-row" onclick="window.openTraining()">
                     <i class="fas fa-dumbbell account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>ট্রেনিং ও প্র্যাকটিস</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openNotifCenter()">
+                </div><div class="account-menu-row" onclick="window.openNotifCenter()">
                     <i class="fas fa-bell account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>নোটিফিকেশন সেন্টার</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openLangTheme()">
-                    <i class="fas fa-palette account-menu-glyph" style="color:#1F5BFF"></i>
-                    <span>ভাষা ও থিম</span>
-                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openReferral()">
+                </div><div class="account-menu-row" onclick="window.openReferral()">
                     <i class="fas fa-link account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>রেফারেল ও ইনভাইট</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openTournRoom()">
+                </div><div class="account-menu-row" onclick="window.openTournRoom()">
                     <i class="fas fa-tv account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>টুর্নামেন্ট রুম ও স্পেক্টেটর</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openPayments()">
+                </div><div class="account-menu-row" onclick="window.openPayments()">
                     <i class="fas fa-credit-card account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>পেমেন্ট ও ইনভয়েস</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openTickets()">
+                </div><div class="account-menu-row" onclick="window.openTickets()">
                     <i class="fas fa-headset account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>টিকিট ও সাপোর্ট</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openDashSummary()">
+                </div><div class="account-menu-row" onclick="window.openDashSummary()">
                     <i class="fas fa-chart-pie account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>ড্যাশবোর্ড সামারি</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openProfileAdv()">
+                </div><div class="account-menu-row" onclick="window.openProfileAdv()">
                     <i class="fas fa-user-pen account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>প্রোফাইল অ্যাডভান্সড</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openSquad()">
+                </div><div class="account-menu-row" onclick="window.openSquad()">
                     <i class="fas fa-people-group account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>স্কোয়াড টুর্নামেন্ট (৫v৫)</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openSkins()">
-                    <i class="fas fa-palette account-menu-glyph" style="color:#1F5BFF"></i>
-                    <span>স্কিন ও কসমেটিক্স</span>
-                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openCoinShop()">
-                    <i class="fas fa-coins account-menu-glyph" style="color:#1F5BFF"></i>
-                    <span>কয়েন শপ ও কুপন</span>
-                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openSeason()">
+                </div><div class="account-menu-row" onclick="window.openSeason()">
                     <i class="fas fa-trophy account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>সিজন ও টিয়ার</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openLeaderboard()">
+                </div><div class="account-menu-row" onclick="window.openLeaderboard()">
                     <i class="fas fa-ranking-star account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>লিডারবোর্ড অ্যাডভান্সড</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openSettingsAdv()">
+                </div><div class="account-menu-row" onclick="window.openSettingsAdv()">
                     <i class="fas fa-sliders account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>সেটিংস অ্যাডভান্সড</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openAnalytics()">
-                    <i class="fas fa-chart-line account-menu-glyph" style="color:#1F5BFF"></i>
-                    <span>অ্যানালিটিক্স প্রো</span>
-                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openMatchVerify()">
-                    <i class="fas fa-clipboard-check account-menu-glyph" style="color:#1F5BFF"></i>
-                    <span>ম্যাচ রেজাল্ট ভেরিফিকেশন</span>
-                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openPlayerReport()">
+                </div><div class="account-menu-row" onclick="window.openPlayerReport()">
                     <i class="fas fa-flag account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>প্লেয়ার রিপোর্ট ও পেনাল্টি</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openEventTicket()">
+                </div><div class="account-menu-row" onclick="window.openEventTicket()">
                     <i class="fas fa-ticket account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>ইভেন্ট টিকিট ও এন্ট্রি ফি</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openNotice()">
+                </div><div class="account-menu-row" onclick="window.openNotice()">
                     <i class="fas fa-bullhorn account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>নোটিশ ও পুশ</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openExportReport()">
-                    <i class="fas fa-file-export account-menu-glyph" style="color:#1F5BFF"></i>
-                    <span>এক্সপোর্ট রিপোর্ট প্রো</span>
-                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openTeamMgmt()">
+                </div><div class="account-menu-row" onclick="window.openTeamMgmt()">
                     <i class="fas fa-users-gear account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>টিম ম্যানেজমেন্ট প্রো</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openTournBracket()">
+                </div><div class="account-menu-row" onclick="window.openTournBracket()">
                     <i class="fas fa-sitemap account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>টুর্নামেন্ট ব্র্যাকেট</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openScoreboard()">
+                </div><div class="account-menu-row" onclick="window.openScoreboard()">
                     <i class="fas fa-table-list account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>স্কোরবোর্ড ও পয়েন্ট টেবিল</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openRewardDist()">
+                </div><div class="account-menu-row" onclick="window.openRewardDist()">
                     <i class="fas fa-gift account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>রিওয়ার্ড বিতরণ</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openAuditLog()">
-                    <i class="fas fa-clipboard-list account-menu-glyph" style="color:#1F5BFF"></i>
-                    <span>অডিট লগ</span>
-                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openOnboarding()">
+                </div><div class="account-menu-row" onclick="window.openOnboarding()">
                     <i class="fas fa-graduation-cap account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>অনবোর্ডিং ও টিউটোরিয়াল</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openBranding()">
+                </div><div class="account-menu-row" onclick="window.openBranding()">
                     <i class="fas fa-paintbrush account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>অ্যাপ ব্র্যান্ডিং কনফিগ</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openFinance()">
+                </div><div class="account-menu-row" onclick="window.openFinance()">
                     <i class="fas fa-chart-pie account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>ফাইন্যান্স রিপোর্ট</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openVerified()">
+                </div><div class="account-menu-row" onclick="window.openVerified()">
                     <i class="fas fa-badge-check account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>ভেরিফাইড প্লেয়ার</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openGuide()">
+                </div><div class="account-menu-row" onclick="window.openGuide()">
                     <i class="fas fa-book account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>গাইড কনটেন্ট</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openNotifTemplate()">
-                    <i class="fas fa-envelopes-bulk account-menu-glyph" style="color:#1F5BFF"></i>
-                    <span>নোটিফিকেশন টেমপ্লেট</span>
-                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.openDevTools()">
+                </div><div class="account-menu-row" onclick="window.openDevTools()">
                     <i class="fas fa-screwdriver-wrench account-menu-glyph" style="color:#1F5BFF"></i>
                     <span>ডেভেলপার টুলস</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div>
-                <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
-                    <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
-                    <span style="color:var(--danger);">Logout</span>
-                </div>
-            </div>
-            <div style="text-align:center; margin-top:20px; color:#ccc; font-size:12px;">App Version 1.0.0</div>
+                </div>            </div>
         </div>
     </section>
 
@@ -6426,6 +6377,7 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             <div id="jw-pane-2" style="display:none">
                 <div class="booking-alert">*অবশ্যই এখানে আপনার গেমের নাম ও সঠিক UID দিয়ে জয়েন করবেন।</div>
                 <div class="seat-head"><span>PLAYER NAME</span><span>GAME UID</span></div>
+                <div style="margin:6px 0"><button type="button" class="sec-btn" onclick="window.autofillTeammate()">টিমমেট আইডি বসাও</button></div>
                 <div id="seat-inputs-box"></div>
             </div>
 
@@ -7430,7 +7382,9 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'guide' ? 'guide-screen' :
                            t === 'notiftemplate' ? 'notiftemplate-screen' :
                            t === 'devtools' ? 'devtools-screen' :
-                           t === 'profileadv' ? 'profileadv-screen' : '';
+                           t === 'profileadv' ? 'profileadv-screen' :
+                           t === 'allfeatures' ? 'allfeatures-screen' :
+                           t === 'guild' ? 'guild-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
                 document.getElementById('payout-open-box').innerText = prizeTotal;
@@ -8095,6 +8049,11 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         participants.filter(p => Number(p.slotNo) > 0).forEach(p => { const n = Number(p.slotNo); occupied.add(n); names[n] = p.ign; vips[n] = !!p.vip; if(uid && p.joinedBy === uid) mine.add(n); });
         Object.entries(reservations).forEach(([k, r]) => { const n = Number(k); occupied.add(n); if(!names[n]) names[n] = r && r.ign; if(r && r.vip) vips[n] = true; if(uid && r && r.uid === uid) mine.add(n); });
         participants.filter(p => !p.slotNo).forEach((p, i) => { occupied.add(i + 1); if(!names[i + 1]) names[i + 1] = p.ign; });
+        let lockedTeam = null;
+        if (mine.size > 0 && squadCap > 1) {
+            const firstMine = [...mine][0];
+            lockedTeam = Math.ceil(firstMine / squadCap);
+        }
         const size = squadCap, total = seatCap;
         const live = fixtureIndex.find(x => x.dbKey === bookingKey) || bookingFixture || {};
 
@@ -8127,7 +8086,8 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             const nm = tk ? ((iJoined || me) ? safeText(names[n] || 'Booked') : '(----)') : (sl ? 'Selected' : 'Available');
             const tickMark = (tk && vips[n] && (iJoined || me)) ? '<i class="fas fa-circle-check vtick"></i>' : '';
             const pos = size === 1 ? n : ((n - 1) % size) + 1;
-            return `<button type="button" class="lobby-seat${tk ? ' taken' : ''}${me ? ' mine' : ''}${sl ? ' sel' : ''}${inTeam ? ' in-squad' : ''}" data-n="${n}" ${(tk || !canPick) ? 'disabled' : ''}><b>${inTeam ? 'P' + pos : n}</b><span>${nm}${tickMark}</span>${me ? '<i class="you">YOU</i>' : ''}</button>`;
+            const teamLocked = !!(lockedTeam && Math.ceil(n / squadCap) !== lockedTeam);
+            return `<button type="button" class="lobby-seat${tk ? ' taken' : ''}${me ? ' mine' : ''}${sl ? ' sel' : ''}${inTeam ? ' in-squad' : ''}${teamLocked ? ' locked' : ''}" data-n="${n}" ${(tk || !canPick || teamLocked) ? 'disabled' : ''}><b>${inTeam ? 'P' + pos : n}</b><span>${nm}${tickMark}</span>${me ? '<i class="you">YOU</i>' : ''}</button>`;
         };
         let h = '';
         if(size === 1) { for(let n = 1; n <= total; n++) h += cell(n, false); }
@@ -8139,6 +8099,7 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             h += `<div class="lobby-squad ${size === 4 ? 'squad' : 'duo'}${full ? ' full' : ''}${hasMe ? ' mine' : ''}"><div class="lobby-squad-head"><span>TEAM ${t + 1}</span>${full ? '<em class="fullbadge">FULL</em>' : `<em>${cnt}/${cap}</em>`}</div>${inner}</div>`;
         }
         const chooseSeat = (n) => {
+            if (lockedTeam && Math.ceil(n / squadCap) !== lockedTeam) return Swal.fire('লক', 'আপনি যে টিমে স্লট নিয়েছেন, শুধু সেই টিমে আরও স্লট নিতে পারবেন।', 'warning');
             if(!canPick || occupied.has(n)) return;
             if(pickedSeats.includes(n)) pickedSeats = pickedSeats.filter(x => x !== n);
             else if(pickedSeats.length < remaining) pickedSeats.push(n);
@@ -8222,6 +8183,13 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             </div></div>`;
         }).join('');
     }
+
+    function autofillTeammate() {
+        const id = (myGaming && myGaming.teammateId) ? myGaming.teammateId : '';
+        if(!id) return Swal.fire('টিমমেট আইডি নেই', 'প্রোফাইলে টিমমেটের আইডি সেভ করুন।', 'info');
+        document.querySelectorAll('#seat-inputs-box .field-uid').forEach(inp => { if(!inp.value) inp.value = id; });
+    }
+    window.autofillTeammate = autofillTeammate;
 
     function readSeatFields() {
         const rows = Array.from(document.querySelectorAll('#seat-inputs-box .seat-row'));
@@ -10401,6 +10369,10 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         if (gu && document.activeElement !== gu) gu.value = myGaming.gameUid || '';
         const mp = document.getElementById('prof-map');
         if (mp && document.activeElement !== mp) mp.value = myGaming.map || '';
+        const tm = document.getElementById('prof-teammate');
+        if (tm && document.activeElement !== tm) tm.value = myGaming.teammateId || '';
+        const line = document.getElementById('prof-gaming-line');
+        if (line) line.textContent = 'IGN: ' + (myGaming.ign || '—') + ' · UID: ' + (myGaming.gameUid || '—') + ' · ম্যাপ: ' + (myGaming.map || '—') + ' · টিমমেট: ' + (myGaming.teammateId || '—');
     }
     window.paintProfile = paintProfile;
 
@@ -10427,15 +10399,25 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
     }
     window.shareProfile = shareProfile;
 
+    function toggleGamingEdit() {
+        const b = document.getElementById('gaming-edit-box');
+        if (b) b.style.display = (b.style.display === 'none' || !b.style.display) ? 'block' : 'none';
+    }
+    window.toggleGamingEdit = toggleGamingEdit;
+
     function saveGamingInfo() {
         if (!activePlayer) return Swal.fire('লগইন', 'আগে লগইন করুন।', 'info');
         const ign = ((document.getElementById('prof-ign') || {}).value || '').trim();
         const gameUid = ((document.getElementById('prof-gameuid') || {}).value || '').trim();
         const map = ((document.getElementById('prof-map') || {}).value || '').trim();
+        const teammateId = ((document.getElementById('prof-teammate') || {}).value || '').trim();
         if (!ign) return Swal.fire('IGN দিন', 'খেলার নাম (IGN) লিখুন।', 'warning');
-        myGaming = { ign: ign, gameUid: gameUid, map: map };
+        myGaming = { ign: ign, gameUid: gameUid, map: map, teammateId: teammateId };
         update(ref(db, 'users/' + activePlayer.uid + '/gaming'), myGaming)
-            .then(() => Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 1200, showConfirmButton: false }))
+            .then(() => {
+                if (teammateId) set(ref(db, 'users/' + activePlayer.uid + '/teammate_id'), teammateId).catch(()=>{});
+                Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 1200, showConfirmButton: false });
+            })
             .catch(e => Swal.fire('সেভ হয়নি', e.message, 'error'));
     }
     window.saveGamingInfo = saveGamingInfo;
@@ -10455,7 +10437,8 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             myGaming = {
                 ign: (d.gaming && d.gaming.ign) || '',
                 gameUid: (d.gaming && d.gaming.gameUid) || '',
-                map: (d.gaming && d.gaming.map) || ''
+                map: (d.gaming && d.gaming.map) || '',
+                teammateId: (d.gaming && d.gaming.teammateId) || d.teammate_id || ''
             };
             update(ref(db, 'users/' + uid), patch).catch(() => {});
             paintProfile();
@@ -13249,6 +13232,133 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
 
     // ===== END SKINS (player) =====
 
+    // ===== GUILD (player) =====
+    function guildIdGen() { return String(Math.floor(1000000000 + Math.random()*9000000000)); }
+    function guildPwGen() { const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let out=''; for(let i=0;i<6;i++) out+=c[Math.floor(Math.random()*c.length)]; return out; }
+    window.openGuild = function() { window.openSubScreen('guild'); window.guildRefresh(); };
+    function guildRefresh() {
+        if(!activePlayer) return;
+        const uid = activePlayer.uid;
+        const myBox = document.getElementById('guild-my');
+        get(ref(db, 'users/'+uid+'/guild_id')).then(snap => {
+            const gid = snap.val();
+            if(gid) {
+                get(ref(db, 'guilds/'+gid)).then(gs => {
+                    const g = gs.val() || {};
+                    if(myBox) myBox.innerHTML = `<div class="prof-meta">আপনার গিল্ড: <b>${safeText(g.name||'')}</b> · ID: <b>${gid}</b> · Password: <b>${g.password||'—'}</b> (লিডার শুধু)</div>`;
+                });
+            } else {
+                if(myBox) myBox.innerHTML = '<div class="prof-meta">আপনি কোনো গিল্ডে নেই।</div>';
+            }
+        }).catch(()=>{});
+        // invites
+        const invBox = document.getElementById('guild-invites');
+        if(invBox) {
+            invBox.innerHTML = 'লোড হচ্ছে...';
+            get(ref(db, 'guild_invites/'+uid)).then(snap => {
+                const d = snap.val() || {};
+                const keys = Object.keys(d);
+                if(!keys.length) { invBox.innerHTML = '<div style="color:#888;padding:6px">কোনো ইনভাইট নেই।</div>'; return; }
+                invBox.innerHTML = keys.map(k => {
+                    const inv = d[k];
+                    return `<div style="padding:8px;border:1px solid #eee;border-radius:8px;margin-bottom:6px">
+                        <b>${safeText(inv.guildName||'')}</b> থেকে ইনভাইট
+                        <button type="button" class="sec-btn" style="margin-left:8px" onclick="window.guildAcceptInvite('${k}','${inv.guildId}')">এক্সেপ্ট</button>
+                    </div>`;
+                }).join('');
+            }).catch(()=>{ invBox.innerHTML=''; });
+        }
+        // members
+        get(ref(db, 'users/'+uid+'/guild_id')).then(snap => {
+            const gid = snap.val();
+            const memBox = document.getElementById('guild-members');
+            if(!gid || !memBox) return;
+            get(ref(db, 'guild_members/'+gid)).then(ms => {
+                const d = ms.val() || {};
+                memBox.innerHTML = Object.values(d).map(m => `<div style="padding:6px;border-bottom:1px solid #eee">${m.role==='leader'?'<b style="color:#E8B02A">[লিডার]</b> ':''}${safeText(m.name||m.uid)}</div>`).join('') || '<div style="color:#888">কোনো মেম্বার নেই।</div>';
+            }).catch(()=>{});
+        }).catch(()=>{});
+    }
+    window.guildRefresh = guildRefresh;
+    window.guildCreate = function() {
+        if(!activePlayer) return Swal.fire('লগইন','আগে লগইন করুন।','info');
+        const name = ((document.getElementById('guild-name')||{}).value||'').trim();
+        if(!name) return Swal.fire('নাম দিন','টিমের নাম লিখুন।','warning');
+        const uid = activePlayer.uid;
+        get(ref(db,'users/'+uid+'/guild_id')).then(snap => {
+            if(snap.val()) return Swal.fire('আগেই গিল্ডে','আপনি আগেই একটি গিল্ডে আছেন।','info');
+            const gid = guildIdGen();
+            const pw = guildPwGen();
+            const leaderName = activePlayer.displayName || activePlayer.email || 'Player';
+            set(ref(db,'guilds/'+gid), { name:name, leaderUid:uid, leaderName:leaderName, password:pw, createdAt:Date.now() })
+            .then(() => set(ref(db,'guild_members/'+gid+'/'+uid), { uid:uid, name:leaderName, role:'leader', joinedAt:Date.now() }))
+            .then(() => set(ref(db,'users/'+uid+'/guild_id'), gid))
+            .then(() => { Swal.fire({icon:'success',title:'গিল্ড বানানো হয়েছে',html:`ID: <b>${gid}</b><br>Password: <b>${pw}</b>`}); guildRefresh(); })
+            .catch(e => Swal.fire('ব্যর্থ', e.message, 'error'));
+        }).catch(e=>Swal.fire('ব্যর্থ', e.message, 'error'));
+    };
+    window.guildJoin = function() {
+        if(!activePlayer) return Swal.fire('লগইন','আগে লগইন করুন।','info');
+        const gid = ((document.getElementById('guild-join-id')||{}).value||'').trim();
+        const pw = ((document.getElementById('guild-join-pw')||{}).value||'').trim();
+        if(!gid || !pw) return Swal.fire('তথ্য দিন','গিল্ড আইডি ও পাসওয়ার্ড দিন।','warning');
+        const uid = activePlayer.uid;
+        get(ref(db,'users/'+uid+'/guild_id')).then(snap => {
+            if(snap.val()) return Swal.fire('আগেই গিল্ডে','আপনি আগেই একটি গিল্ডে আছেন।','info');
+            get(ref(db,'guilds/'+gid)).then(gs => {
+                const g = gs.val();
+                if(!g) return Swal.fire('নেই','গিল্ড পাওয়া যায়নি।','error');
+                if(String(g.password||'').toUpperCase() !== pw.toUpperCase()) return Swal.fire('পাসওয়ার্ড ভুল','সঠিক পাসওয়ার্ড দিন।','error');
+                const name = activePlayer.displayName || activePlayer.email || 'Player';
+                set(ref(db,'guild_members/'+gid+'/'+uid), { uid:uid, name:name, role:'member', joinedAt:Date.now() })
+                .then(() => set(ref(db,'users/'+uid+'/guild_id'), gid))
+                .then(() => { Swal.fire({icon:'success',title:'জয়েন হয়েছে'}); guildRefresh(); })
+                .catch(e => Swal.fire('ব্যর্থ', e.message, 'error'));
+            }).catch(e=>Swal.fire('ব্যর্থ', e.message, 'error'));
+        }).catch(e=>Swal.fire('ব্যর্থ', e.message, 'error'));
+    };
+    window.guildInvite = function() {
+        if(!activePlayer) return Swal.fire('লগইন','আগে লগইন করুন।','info');
+        const target = ((document.getElementById('guild-invite-uid')||{}).value||'').trim();
+        if(!target) return Swal.fire('UID দিন','প্লেয়ার UID দিন।','warning');
+        const uid = activePlayer.uid;
+        get(ref(db,'users/'+uid+'/guild_id')).then(snap => {
+            const gid = snap.val();
+            if(!gid) return Swal.fire('গিল্ড নেই','আগে গিল্ড বানান।','info');
+            get(ref(db,'guilds/'+gid)).then(gs => {
+                const g = gs.val() || {};
+                if(g.leaderUid !== uid) return Swal.fire('অনুমতি নেই','শুধু লিডার ইনভাইট পাঠাতে পারে।','warning');
+                const key = push(ref(db,'guild_invites/'+target)).key;
+                set(ref(db,'guild_invites/'+target+'/'+key), { guildId:gid, guildName:g.name||'', fromUid:uid, fromName:activePlayer.displayName||'Player', status:'pending', createdAt:Date.now() })
+                .then(() => Swal.fire({icon:'success',title:'ইনভাইট পাঠানো হয়েছে'}))
+                .catch(e => Swal.fire('ব্যর্থ', e.message, 'error'));
+            }).catch(e=>Swal.fire('ব্যর্থ', e.message, 'error'));
+        }).catch(e=>Swal.fire('ব্যর্থ', e.message, 'error'));
+    };
+    window.guildAcceptInvite = function(inviteId, guildId) {
+        if(!activePlayer) return;
+        const uid = activePlayer.uid;
+        get(ref(db,'users/'+uid+'/guild_id')).then(snap => {
+            if(snap.val()) return Swal.fire('আগেই গিল্ডে','আপনি আগেই একটি গিল্ডে আছেন।','info');
+            const name = activePlayer.displayName || activePlayer.email || 'Player';
+            set(ref(db,'guild_members/'+guildId+'/'+uid), { uid:uid, name:name, role:'member', joinedAt:Date.now() })
+            .then(() => set(ref(db,'users/'+uid+'/guild_id'), guildId))
+            .then(() => remove(ref(db,'guild_invites/'+uid+'/'+inviteId)))
+            .then(() => { Swal.fire({icon:'success',title:'জয়েন হয়েছে'}); guildRefresh(); })
+            .catch(e => Swal.fire('ব্যর্থ', e.message, 'error'));
+        }).catch(e=>Swal.fire('ব্যর্থ', e.message, 'error'));
+    };
+    // ===== END GUILD (player) =====
+
+    // Removed user-app features. Admin can re-enable via app_settings/features/<name>.
+    const REMOVED_USER_FEATURES = {
+        coins:false, cosmetics:false, gift:false, spin:false,
+        auto_penalty:false, auto_ban:false, language_theme:false,
+        analytics_csv_export:false, audit_log:false, notif_template_editor:false,
+        screenshot_verification:false
+    };
+    window.REMOVED_USER_FEATURES = REMOVED_USER_FEATURES;
+
     // ===== END SECURITY (player) =====
 
 
@@ -15142,15 +15252,10 @@ async function deleteChat(id) {
 
 function refreshFab() {
   const fab = el('pai-fab');
-  if (!fab) return;
-  const authVisible = el('gateway-screen') && el('gateway-screen').classList.contains('active');
-  // Without Firebase we cannot know the uid; the assistant still shows so the
-  // player can ask questions (history is simply off).
-  const known = !!state.uid || !auth;
-  const show = !!CFG.enabled && known && !authVisible && !state.open;
-  fab.classList.toggle('show', show);
+  if (fab) fab.classList.remove('show');
 }
 
+window.openEbdAi = function() { try { openChat(); } catch(_) {} };
 function openChat() {
   if (!CFG.enabled) return;
   mount();
