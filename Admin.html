@@ -1394,7 +1394,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         <div class="flat-card" style="margin-bottom:14px">
             <b style="font-size:14px">নিরাপত্তার অবস্থা</b>
             <div style="font-size:11px;color:#71819A;margin:4px 0 10px;line-height:1.6">ফায়ারবেসের নিয়ম এখন সবার জন্য খোলা। সেটা Firebase Console থেকে বন্ধ করতে হবে; কোড দিয়ে ঠিক হয় না।</div>
-            <div id="sec-stats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+            <div id="sec-stats-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
         </div>
         <div class="flat-card" style="margin-bottom:14px">
             <b style="font-size:14px">সন্দেহজনক অ্যাকাউন্ট</b>
@@ -1867,7 +1867,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             <div id="ev-admin-regs"></div>
         </div>
     </section>
-    <section id="sec-security" class="section">
+    <section id="sec-security2" class="section">
         <div class="flat-card" style="margin-bottom:14px">
             <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">স্ক্যাম রিপোর্ট</div>
             <div id="sec-admin-scams"></div>
@@ -1924,8 +1924,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
     <section id="sec-notifcenter" class="section">
         <div class="flat-card" style="margin-bottom:14px">
             <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">সবাইকে নোটিফিকেশন পাঠান</div>
-            <div class="form-group"><label class="form-label">শিরোনাম</label><input type="text" id="notif-title" class="form-input"></div>
-            <div class="form-group"><label class="form-label">বার্তা</label><textarea id="notif-body" class="form-input" rows="3"></textarea></div>
+            <div class="form-group"><label class="form-label">শিরোনাম</label><input type="text" id="notifc-title" class="form-input"></div>
+            <div class="form-group"><label class="form-label">বার্তা</label><textarea id="notifc-body" class="form-input" rows="3"></textarea></div>
             <button class="btn btn-primary" style="width:100%" onclick="window.notifSendAll()">পাঠান</button>
         </div>
         <div class="flat-card">
@@ -2019,7 +2019,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             </div>
         </div>
     </section>
-    <section id="sec-team" class="section">
+    <section id="sec-team-admin" class="section">
         <div class="flat-card" style="margin-bottom:14px">
             <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">টিম তালিকা</div>
             <div id="team-admin-list"></div>
@@ -3155,7 +3155,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         window.secReauth = secReauth;
 
         function renderSecurity() {
-            const box = document.getElementById('sec-stats');
+            const box = document.getElementById('sec-stats-grid');
             const suspBox = document.getElementById('sec-susp');
             if (!box) return;
             const banned = allUsers.filter(u => u.banned === true).length;
@@ -3911,17 +3911,6 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             } catch (e) { Swal.fire('হয়নি', e.message || 'আবার চেষ্টা করুন।', 'error'); }
         };
 
-        // call the log beside the work, so no action stays silent
-        const _origGiveReward = window.giveReward;
-        window.giveReward = async function () {
-            const before = String((document.getElementById('rw-uid') || {}).value || '').trim();
-            const amount = (document.getElementById('rw-points') || {}).value;
-            const title = String((document.getElementById('rw-title') || {}).value || '').trim();
-            const res = await _origGiveReward.apply(this, arguments);
-            const after = String((document.getElementById('rw-uid') || {}).value || '').trim();
-            if (!after && before) adminLog('reward', 'রিওয়ার্ড দিয়েছেন: ' + title, '+' + amount + ' পয়েন্ট · ' + before);
-            return res;
-        };
 
 
         // ================= TOURNAMENT TOOLS (matches + match_participants only) =================
@@ -4791,12 +4780,12 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'chat') { window.loadChatAdmin(); }
             if (id === 'esports') { window.loadEsportsAdmin(); }
             if (id === 'homescreen') { window.loadHomeAdmin(); }
-            if (id === 'team') { window.loadTeamAdmin(); }
+            if (id === 'team') { window.loadTeamAdmin(); const _sta = document.getElementById('sec-team-admin'); if (_sta) _sta.classList.add('active'); }
             if (id === 'friends') { window.loadFriendsAdmin(); }
             if (id === 'achievements') { window.loadAchAdmin(); }
             if (id === 'stats') { window.loadStatsAdmin(); }
             if (id === 'events') { window.loadEventsAdmin(); }
-            if (id === 'security') { window.loadSecurityAdmin(); }
+            if (id === 'security') { window.loadSecurityAdmin(); const _ss2 = document.getElementById('sec-security2'); if (_ss2) _ss2.classList.add('active'); }
             if (id === 'gift') { window.loadGiftAdmin(); }
             if (id === 'training') { window.loadTrainingAdmin(); }
             if (id === 'notifcenter') { window.loadNotifAdmin(); }
@@ -6712,12 +6701,12 @@ APP KNOWLEDGE:
             }
         };
         window.notifSendAll = function () {
-            const title = ($a('notif-title') && $a('notif-title').value || '').trim(); if (!title) return;
-            const body = ($a('notif-body') && $a('notif-body').value) || '';
+            const title = ($a('notifc-title') && $a('notifc-title').value || '').trim(); if (!title) return;
+            const body = ($a('notifc-body') && $a('notifc-body').value) || '';
             const key = push(ref(db, 'notifications')).key;
             set(ref(db, 'notifications/' + key), { title: title, body: body, createdAt: Date.now() });
-            if ($a('notif-title')) $a('notif-title').value = '';
-            if ($a('notif-body')) $a('notif-body').value = '';
+            if ($a('notifc-title')) $a('notifc-title').value = '';
+            if ($a('notifc-body')) $a('notifc-body').value = '';
             Swal.fire({ icon: 'success', title: 'পাঠানো হয়েছে', timer: 900, showConfirmButton: false });
             window.loadNotifAdmin();
         };

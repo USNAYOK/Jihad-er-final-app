@@ -5816,11 +5816,11 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             </div>
             <div class="sec-card" style="margin:0 0 10px">
                 <h4>আমার ইনভাইট</h4>
-                <div id="ref-list"></div>
+                <div id="ref-screen-list"></div>
             </div>
             <div class="sec-card" style="margin:0">
                 <h4>রেফারেল কোড দিয়ে জয়েন</h4>
-                <input id="ref-code" class="sp-field" placeholder="রেফারেল কোড">
+                <input id="ref-screen-code" class="sp-field" placeholder="রেফারেল কোড">
                 <button type="button" class="sec-btn" onclick="window.refJoin()">জমা দিন</button>
             </div>
         </div>
@@ -5929,7 +5929,7 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                 <button class="sec-btn" style="flex:1" onclick="window.lbSetPeriod('monthly')">মাসিক</button>
             </div>
             <div id="lb-period" style="font-size:12px;color:#888;margin-bottom:8px"></div>
-            <div id="lb-list"></div>
+            <div id="lb-adv-list"></div>
             <div id="lb-own" style="margin-top:10px;font-weight:700;color:#0B2E7A"></div>
             <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">টিম লিডারবোর্ড</div>
             <div id="lb-team"></div>
@@ -8824,10 +8824,14 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
     window.setTheme = (t) => {
         pfApplyTheme(t);
         pfSave('theme', pfPrefs.theme);
+        try { if (window.langThemeRefresh) window.langThemeRefresh(); } catch (_) {}
+        try { Swal.fire({icon:'success',title: t==='dark'?'ডার্ক মোড':'লাইট মোড',timer:900,showConfirmButton:false}); } catch (_) {}
     };
     window.setLang = (l) => {
         pfApplyLang(l);
         pfSave('lang', pfPrefs.lang);
+        try { if (window.langThemeRefresh) window.langThemeRefresh(); } catch (_) {}
+        try { Swal.fire({icon:'success',title: l==='bn'?'বাংলা সেট হয়েছে':'English set',timer:900,showConfirmButton:false}); } catch (_) {}
     };
     window.setFont = (f) => {
         pfApplyFont(f);
@@ -10358,7 +10362,7 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         const av = document.getElementById('prof-avatar');
         if (av) {
             if (face) av.innerHTML = `<img src="${face}" alt="">`;
-            else av.innerHTML = `<span id="prof-initial">${(nm.trim()[0] || 'U').toUpperCase()}</span>`;
+            else av.innerHTML = `<span>${(nm.trim()[0] || 'U').toUpperCase()}</span>`;
         }
         const uidEl = document.getElementById('prof-uid');
         if (uidEl) uidEl.textContent = profileCode();
@@ -12344,18 +12348,6 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         const lc = document.getElementById('lang-cur'); if(lc) lc.textContent = 'বর্তমান: ' + (lang==='bn'?'বাংলা':'English');
         const tc = document.getElementById('theme-cur'); if(tc) tc.textContent = 'বর্তমান: ' + (theme==='dark'?'ডার্ক':'লাইট');
     };
-    window.setLang = function(l) {
-        localStorage.setItem('ebd_lang', l);
-        document.documentElement.lang = l;
-        Swal.fire({icon:'success',title: l==='bn'?'বাংলা সেট হয়েছে':'English set',timer:900,showConfirmButton:false});
-        window.langThemeRefresh();
-    };
-    window.setTheme = function(t) {
-        localStorage.setItem('ebd_theme', t);
-        document.documentElement.setAttribute('data-ebd-theme', t);
-        Swal.fire({icon:'success',title: t==='dark'?'ডার্ক মোড':'লাইট মোড',timer:900,showConfirmButton:false});
-        window.langThemeRefresh();
-    };
     // apply saved prefs on load
     (function(){ try { const t = localStorage.getItem('ebd_theme'); if(t) document.documentElement.setAttribute('data-ebd-theme', t); const l = localStorage.getItem('ebd_lang'); if(l) document.documentElement.lang = l; } catch(_) {} })();
     // ===== REFERRAL (player) =====
@@ -12364,7 +12356,7 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
     window.refRefresh = function() {
         const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
         const linkEl = document.getElementById('ref-link'); if(linkEl) linkEl.textContent = window.refCodeFor(uid);
-        const listEl = document.getElementById('ref-list'); if(listEl) {
+        const listEl = document.getElementById('ref-screen-list'); if(listEl) {
             onValue(ref(db,'referrals'), snap => {
                 const d = snap.val()||{};
                 const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).filter(r=>r.referrerUid===uid);
@@ -12380,7 +12372,7 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
     };
     window.refJoin = function() {
         const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
-        const code = (document.getElementById('ref-code')||{}).value||'';
+        const code = (document.getElementById('ref-screen-code')||{}).value||'';
         if(!code.trim()){ Swal.fire('কোড লিখুন'); return; }
         // find referrer by code match in users
         get(ref(db,'players')).then(s => {
@@ -12391,7 +12383,7 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             const key = push(ref(db,'referrals')).key;
             set(ref(db,'referrals/'+key), { referrerUid: refUid, inviteeUid: uid, inviteeName: (activePlayer.name||activePlayer.displayName||'Player'), createdAt: Date.now() });
             Swal.fire({icon:'success',title:'ধন্যবাদ!',timer:1200,showConfirmButton:false});
-            if(document.getElementById('ref-code')) document.getElementById('ref-code').value='';
+            if(document.getElementById('ref-screen-code')) document.getElementById('ref-screen-code').value='';
         });
     };
     // ===== TOURN ROOM (player) =====
@@ -12769,7 +12761,7 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
     window.openLeaderboard = function() { window.openSubScreen('leaderboard'); window.lbSetPeriod('daily'); };
     window.lbSetPeriod = function(p) { _lbPeriod = p; const el=document.getElementById('lb-period'); if(el) el.innerText = 'পিরিয়ড: '+p; window.lbRefresh(); };
     window.lbRefresh = function() {
-        const el = document.getElementById('lb-list'); if(!el) return;
+        const el = document.getElementById('lb-adv-list'); if(!el) return;
         el.innerHTML='লোড হচ্ছে...';
         get(ref(db,'leaderboard_entries')).then(s=>{
             const d = s.val()||{};
