@@ -209,68 +209,8 @@
                 </div>
             </div>
         </div>
-        <div class="prof-card">
-            <div class="money-lead">খেলার হিসাব</div>
-            <div class="prof-stats">
-                <div class="prof-stat"><span>ম্যাচ</span><b id="prof-matches">0</b></div>
-                <div class="prof-stat win"><span>জয়</span><b id="prof-wins">0</b></div>
-                <div class="prof-stat loss"><span>হার</span><b id="prof-losses">0</b></div>
-                <div class="prof-stat"><span>জয়ের হার</span><b id="prof-rate">0%</b></div>
-                <div class="prof-stat"><span>জেতা টাকা</span><b id="prof-won">৳0</b></div>
-            </div>
-            <button type="button" class="prof-share" onclick="window.shareProfile()"><i class="fas fa-share-nodes"></i> প্রোফাইল শেয়ার</button>
-            <div class="prof-meta" id="prof-meta"></div>
-        </div>
-        <div class="prof-card">
-            <div class="money-lead">গেমিং তথ্য</div>
-            <div class="prof-meta" id="prof-gaming-line">IGN: — · UID: — · ম্যাপ: — · টিমমেট: —</div>
-            <button type="button" class="prof-save" onclick="window.toggleGamingEdit()">এডিট</button>
-            <div id="gaming-edit-box" style="display:none;margin-top:8px;">
-                <input type="text" id="prof-ign" class="prof-field" placeholder="IGN (খেলার নাম)" maxlength="24">
-                <input type="text" id="prof-gameuid" class="prof-field" placeholder="গেম UID" maxlength="24">
-                <input type="text" id="prof-map" class="prof-field" placeholder="পছন্দের ম্যাপ" maxlength="24">
-                <input type="text" id="prof-teammate" class="prof-field" placeholder="টিমমেটের গেম UID" maxlength="24">
-                <button type="button" class="prof-save" onclick="window.saveGamingInfo()">সেভ করুন</button>
-            </div>
-        </div>
-        <div class="prof-card">
-            <div class="money-lead">অ্যাকাউন্টের তথ্য</div>
-            <div class="prof-meta" id="prof-account"></div>
-            <div style="display:flex;gap:8px;margin:8px 0;">
-                <button type="button" class="sec-btn" onclick="window.openEbdAi()" style="width:100%">Ask AI</button>
-            </div>
-            <div class="prof-settings">
-                <div onclick="window.openSubScreen('edit-profile')"><i class="fas fa-pen"></i> নাম বদলান</div>
-                <div onclick="window.openSubScreen('edit-profile')"><i class="fas fa-key"></i> পাসওয়ার্ড বদলান</div>
-                <div class="danger" onclick="window.endSession()"><i class="fas fa-sign-out-alt"></i> লগ আউট</div>
-            </div>
-        </div>
-        <div class="sec-card" id="sec-player-card">
-            <h4>নিরাপত্তা</h4>
-            <div class="sec-note">আপনার অ্যাকাউন্টের সুরক্ষা। এখানে কোনো পাসওয়ার্ড দেখানো হয় না।</div>
-            <div class="sec-line"><span>কতক্ষণ লগইন করা আছে</span><b id="sec-login-for">—</b></div>
-            <div class="sec-line"><span>শেষ লগইন</span><b id="sec-last-login">—</b></div>
-            <div class="sec-line"><span>ডিভাইস</span><b id="sec-device">—</b></div>
-            <button type="button" class="sec-btn warn" onclick="window.secLogoutAll()"><i class="fas fa-right-from-bracket"></i> সব ডিভাইস থেকে লগ আউট</button>
-            <button type="button" class="sec-btn danger" onclick="window.secCloseAccount()"><i class="fas fa-user-slash"></i> অ্যাকাউন্ট বন্ধ করুন</button>
-        </div>
-        <div class="support-card">
-            <div><small>SUPPORT PIN</small><b id="support-pin-value">......</b></div>
-            <button class="support-copy" onclick="window.copyValue('support-pin-value')">COPY</button>
-        </div>
-        <div class="ref-card" style="margin:14px 15px 0">
-            <h4>আমার রেফারেল কোড</h4>
-            <div class="ref-code-row">
-                <b id="ref-code">EBD------</b>
-                <button type="button" class="ref-btn" onclick="window.copyReferral()">কপি</button>
-                <button type="button" class="ref-btn ghost" onclick="window.shareReferral()">শেয়ার</button>
-            </div>
-            <div class="ref-stats">
-                <div class="ref-stat"><b id="ref-count">0</b><small>জন এসেছে</small></div>
-                <div class="ref-stat"><b id="ref-points">0</b><small>পয়েন্ট পেয়েছি</small></div>
-            </div>
-            <div id="ref-list"></div>
-            <div class="ref-note">বন্ধুকে কোড দিন। সে সাইন-আপে কোড লিখলে আপনি পাবেন ৫০ রেফারেল পয়েন্ট। এটা শুধু পয়েন্ট, ওয়ালেটের টাকা নয়।</div>
+        <div style="padding: 0 20px 10px;">
+            <button type="button" class="sec-btn" onclick="window.openEbdAi()" style="width:100%">Ask AI</button>
         </div>
         <div style="padding: 20px;">
             <div class="account-menu">
@@ -310,6 +250,96 @@
             <div style="text-align:center; margin-top:20px; color:#ccc; font-size:12px;">App Version 1.0.0</div>
         </div>
     </section>
+    <section id="khelar-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openSubScreen('allfeatures')"><i class="fas fa-arrow-left"></i> খেলার হিসাব</div>
+        <div style="padding:14px;">
+        <div class="prof-card">
+            <div class="money-lead">খেলার হিসাব</div>
+            <div class="prof-stats">
+                <div class="prof-stat"><span>ম্যাচ</span><b id="prof-matches">0</b></div>
+                <div class="prof-stat win"><span>জয়</span><b id="prof-wins">0</b></div>
+                <div class="prof-stat loss"><span>হার</span><b id="prof-losses">0</b></div>
+                <div class="prof-stat"><span>জয়ের হার</span><b id="prof-rate">0%</b></div>
+                <div class="prof-stat"><span>জেতা টাকা</span><b id="prof-won">৳0</b></div>
+            </div>
+            <button type="button" class="prof-share" onclick="window.shareProfile()"><i class="fas fa-share-nodes"></i> প্রোফাইল শেয়ার</button>
+            <div class="prof-meta" id="prof-meta"></div>
+        </div>
+        </div>
+    </section>
+    <section id="gaminginfo-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openSubScreen('allfeatures')"><i class="fas fa-arrow-left"></i> গেমিং তথ্য</div>
+        <div style="padding:14px;">
+        <div class="prof-card">
+            <div class="money-lead">গেমিং তথ্য</div>
+            <div class="prof-meta" id="prof-gaming-line">IGN: — · UID: — · ম্যাপ: — · টিমমেট: —</div>
+            <button type="button" class="prof-save" onclick="window.toggleGamingEdit()">এডিট</button>
+            <div id="gaming-edit-box" style="display:none;margin-top:8px;">
+                <input type="text" id="prof-ign" class="prof-field" placeholder="IGN (খেলার নাম)" maxlength="24">
+                <input type="text" id="prof-gameuid" class="prof-field" placeholder="গেম UID" maxlength="24">
+                <input type="text" id="prof-map" class="prof-field" placeholder="পছন্দের ম্যাপ" maxlength="24">
+                <input type="text" id="prof-teammate" class="prof-field" placeholder="টিমমেটের গেম UID" maxlength="24">
+                <button type="button" class="prof-save" onclick="window.saveGamingInfo()">সেভ করুন</button>
+            </div>
+        </div>
+        </div>
+    </section>
+    <section id="accountinfo-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openSubScreen('allfeatures')"><i class="fas fa-arrow-left"></i> আকাউন্টের তথ্য</div>
+        <div style="padding:14px;">
+        <div class="prof-card">
+            <div class="money-lead">অ্যাকাউন্টের তথ্য</div>
+            <div class="prof-meta" id="prof-account"></div>
+            <div class="prof-settings">
+                <div onclick="window.openSubScreen('edit-profile')"><i class="fas fa-pen"></i> নাম বদলান</div>
+                <div onclick="window.openSubScreen('edit-profile')"><i class="fas fa-key"></i> পাসওয়ার্ড বদলান</div>
+                <div class="danger" onclick="window.endSession()"><i class="fas fa-sign-out-alt"></i> লগ আউট</div>
+            </div>
+        </div>
+        </div>
+    </section>
+    <section id="securityinfo-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openSubScreen('allfeatures')"><i class="fas fa-arrow-left"></i> নিরাপত্তা</div>
+        <div style="padding:14px;">
+        <div class="sec-card" id="sec-player-card">
+            <h4>নিরাপত্তা</h4>
+            <div class="sec-note">আপনার অ্যাকাউন্টের সুরক্ষা। এখানে কোনো পাসওয়ার্ড দেখানো হয় না।</div>
+            <div class="sec-line"><span>কতক্ষণ লগইন করা আছে</span><b id="sec-login-for">—</b></div>
+            <div class="sec-line"><span>শেষ লগইন</span><b id="sec-last-login">—</b></div>
+            <div class="sec-line"><span>ডিভাইস</span><b id="sec-device">—</b></div>
+            <button type="button" class="sec-btn warn" onclick="window.secLogoutAll()"><i class="fas fa-right-from-bracket"></i> সব ডিভাইস থেকে লগ আউট</button>
+            <button type="button" class="sec-btn danger" onclick="window.secCloseAccount()"><i class="fas fa-user-slash"></i> অ্যাকাউন্ট বন্ধ করুন</button>
+        </div>
+        </div>
+    </section>
+    <section id="supportpin-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openSubScreen('allfeatures')"><i class="fas fa-arrow-left"></i> Support PIN</div>
+        <div style="padding:14px;">
+        <div class="support-card">
+            <div><small>SUPPORT PIN</small><b id="support-pin-value">......</b></div>
+            <button class="support-copy" onclick="window.copyValue('support-pin-value')">COPY</button>
+        </div>
+        </div>
+    </section>
+    <section id="refcode-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openSubScreen('allfeatures')"><i class="fas fa-arrow-left"></i> রেফারেল কোড</div>
+        <div style="padding:14px;">
+        <div class="ref-card" style="margin:14px 15px 0">
+            <h4>আমার রেফারেল কোড</h4>
+            <div class="ref-code-row">
+                <b id="ref-code">EBD------</b>
+                <button type="button" class="ref-btn" onclick="window.copyReferral()">কপি</button>
+                <button type="button" class="ref-btn ghost" onclick="window.shareReferral()">শেয়ার</button>
+            </div>
+            <div class="ref-stats">
+                <div class="ref-stat"><b id="ref-count">0</b><small>জন এসেছে</small></div>
+                <div class="ref-stat"><b id="ref-points">0</b><small>পয়েন্ট পেয়েছি</small></div>
+            </div>
+            <div id="ref-list"></div>
+            <div class="ref-note">বন্ধুকে কোড দিন। সে সাইন-আপে কোড লিখলে আপনি পাবেন ৫০ রেফারেল পয়েন্ট। এটা শুধু পয়েন্ট, ওয়ালেটের টাকা নয়।</div>
+        </div>
+        </div>
+    </section>
     <section id="guild-screen" class="page-screen" style="padding:0;">
         <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> গিল্ড</div>
         <div style="padding:14px">
@@ -337,6 +367,34 @@
     </section>
     <section id="allfeatures-screen" class="page-screen" style="padding:0;">
         <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> সব ফিচার</div>
+        <div style="padding:14px 15px 0;">
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+                <div onclick="window.openSubScreen('khelar')" style="background:#fff;border-radius:12px;padding:14px 6px;text-align:center;box-shadow:0 2px 8px rgba(11,46,122,.06);cursor:pointer;">
+                    <i class="fas fa-chart-bar" style="font-size:22px;color:#1F5BFF;display:block;margin-bottom:6px;"></i>
+                    <span style="font:700 11px 'Hind Siliguri',sans-serif;color:#0B2E7A;">খেলার হিসাব</span>
+                </div>
+                <div onclick="window.openSubScreen('gaminginfo')" style="background:#fff;border-radius:12px;padding:14px 6px;text-align:center;box-shadow:0 2px 8px rgba(11,46,122,.06);cursor:pointer;">
+                    <i class="fas fa-gamepad" style="font-size:22px;color:#1F5BFF;display:block;margin-bottom:6px;"></i>
+                    <span style="font:700 11px 'Hind Siliguri',sans-serif;color:#0B2E7A;">গেমিং তথ্য</span>
+                </div>
+                <div onclick="window.openSubScreen('accountinfo')" style="background:#fff;border-radius:12px;padding:14px 6px;text-align:center;box-shadow:0 2px 8px rgba(11,46,122,.06);cursor:pointer;">
+                    <i class="fas fa-user" style="font-size:22px;color:#1F5BFF;display:block;margin-bottom:6px;"></i>
+                    <span style="font:700 11px 'Hind Siliguri',sans-serif;color:#0B2E7A;">আকাউন্টের তথ্য</span>
+                </div>
+                <div onclick="window.openSubScreen('securityinfo')" style="background:#fff;border-radius:12px;padding:14px 6px;text-align:center;box-shadow:0 2px 8px rgba(11,46,122,.06);cursor:pointer;">
+                    <i class="fas fa-shield-halved" style="font-size:22px;color:#1F5BFF;display:block;margin-bottom:6px;"></i>
+                    <span style="font:700 11px 'Hind Siliguri',sans-serif;color:#0B2E7A;">নিরাপত্তা</span>
+                </div>
+                <div onclick="window.openSubScreen('supportpin')" style="background:#fff;border-radius:12px;padding:14px 6px;text-align:center;box-shadow:0 2px 8px rgba(11,46,122,.06);cursor:pointer;">
+                    <i class="fas fa-key" style="font-size:22px;color:#1F5BFF;display:block;margin-bottom:6px;"></i>
+                    <span style="font:700 11px 'Hind Siliguri',sans-serif;color:#0B2E7A;">Support PIN</span>
+                </div>
+                <div onclick="window.openSubScreen('refcode')" style="background:#fff;border-radius:12px;padding:14px 6px;text-align:center;box-shadow:0 2px 8px rgba(11,46,122,.06);cursor:pointer;">
+                    <i class="fas fa-link" style="font-size:22px;color:#1F5BFF;display:block;margin-bottom:6px;"></i>
+                    <span style="font:700 11px 'Hind Siliguri',sans-serif;color:#0B2E7A;">রেফারেল কোড</span>
+                </div>
+            </div>
+        </div>
         <div style="padding:20px;">
             <div class="account-menu">
                 <div class="account-menu-row" onclick="window.openGuild()">
@@ -2160,6 +2218,12 @@
                            t === 'notiftemplate' ? 'notiftemplate-screen' :
                            t === 'devtools' ? 'devtools-screen' :
                            t === 'profileadv' ? 'profileadv-screen' :
+                           t === 'khelar' ? 'khelar-screen' :
+                           t === 'gaminginfo' ? 'gaminginfo-screen' :
+                           t === 'accountinfo' ? 'accountinfo-screen' :
+                           t === 'securityinfo' ? 'securityinfo-screen' :
+                           t === 'supportpin' ? 'supportpin-screen' :
+                           t === 'refcode' ? 'refcode-screen' :
                            t === 'allfeatures' ? 'allfeatures-screen' :
                            t === 'guild' ? 'guild-screen' :
                            t === 'transfer' ? 'transfer-screen' : '';
