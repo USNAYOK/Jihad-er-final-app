@@ -5397,6 +5397,16 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>ই-স্পোর্টস</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openTeam()">
+                    <i class="fas fa-users account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>টিম / ক্ল্যান</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openFriends()">
+                    <i class="fas fa-user-friends account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>বন্ধু ও সোশ্যাল</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5438,6 +5448,46 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                 <div style="font-weight:800;margin-bottom:6px;color:#0B2E7A">লিডারবোর্ড</div>
                 <div id="es-lb"></div>
             </div>
+        </div>
+    </section>
+    <section id="team-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> টিম / ক্ল্যান</div>
+        <div style="padding:14px">
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+                <button type="button" class="sec-btn" onclick="window.teamCreate()" style="flex:1">টিম বানান</button>
+                <button type="button" class="sec-btn" onclick="window.teamRefresh()" style="flex:1">রিফ্রেশ</button>
+            </div>
+            <div id="team-my"></div>
+            <div id="team-chat" style="display:none;margin-top:10px">
+                <div id="team-chat-msgs" style="max-height:40vh;overflow:auto;background:#F7FAFF;border-radius:12px;padding:10px"></div>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                    <input id="team-chat-input" class="sp-field" style="flex:1;margin:0" placeholder="টিম চ্যাট..." maxlength="300">
+                    <button type="button" class="sec-btn" onclick="window.teamChatSend()" style="width:90px;margin:0">পাঠান</button>
+                </div>
+            </div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">টিম র্যাংকিং</div>
+            <div id="team-lb"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">জয়েন রিকোয়েস্ট</div>
+            <div id="team-reqs"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">সব টিম</div>
+            <div id="team-list"></div>
+        </div>
+    </section>
+    <section id="friends-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> বন্ধু ও সোশ্যাল</div>
+        <div style="padding:14px">
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+                <input id="fr-add" class="sp-field" style="flex:1;margin:0" placeholder="UID বা নাম">
+                <button type="button" class="sec-btn" onclick="window.frSend()" style="width:90px;margin:0">রিকোয়েস্ট</button>
+            </div>
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">অনলাইন বন্ধু</div>
+            <div id="fr-online"></div>
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">আমার বন্ধু</div>
+            <div id="fr-list"></div>
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">পেন্ডিং রিকোয়েস্ট</div>
+            <div id="fr-pending"></div>
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">ব্লক লিস্ট</div>
+            <div id="fr-blocks"></div>
         </div>
     </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
@@ -6715,7 +6765,9 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'mhistory' ? 'archive-screen' :
                            t === 'rewards' ? 'screen-reward' :
                            t === 'chat' ? 'chat-screen' :
-                           t === 'esports' ? 'esports-screen' : '';
+                           t === 'esports' ? 'esports-screen' :
+                           t === 'team' ? 'team-screen' :
+                           t === 'friends' ? 'friends-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
                 document.getElementById('payout-open-box').innerText = prizeTotal;
@@ -11216,6 +11268,178 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         }).catch(()=>{});
     };
     // ===== END HOME SCREEN (player) =====
+    // ===== TEAM (player) =====
+    let _teamId = null;
+    window.openTeam = function() { window.openSubScreen('team'); window.teamRefresh(); window.teamLoadLb(); window.teamLoadReqs(); };
+    window.teamCreate = function() {
+        const name = prompt('টিমের নাম:'); if(!name) return;
+        const logo = prompt('লোগো URL (ঐচ্ছিক):') || '';
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid){ Swal.fire('লগইন করুন'); return; }
+        const key = push(ref(db,'teams')).key;
+        set(ref(db,'teams/'+key), { name, logo, ownerId: uid, ownerName: (activePlayer.name||activePlayer.displayName||'Player'), createdAt: Date.now(), members: { [uid]: true }, ranking: 0 });
+        Swal.fire({icon:'success',title:'টিম তৈরি হয়েছে',timer:1200,showConfirmButton:false});
+        window.teamRefresh();
+    };
+    window.teamRefresh = function() {
+        const el = document.getElementById('team-list'); if(!el) return;
+        el.innerHTML='লোড হচ্ছে...';
+        onValue(ref(db,'teams'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+            if(!list.length){ el.innerHTML='<div style="color:#888">কোনো টিম নেই</div>'; return; }
+            el.innerHTML = list.map(t => `<div style="border:1px solid #E6EEFA;border-radius:12px;padding:10px;margin-bottom:8px">
+                <div style="display:flex;align-items:center;gap:8px">
+                    ${t.logo?`<img src="${t.logo}" style="width:32px;height:32px;border-radius:8px">`:''}
+                    <b style="color:#0B2E7A">${(t.name||'').replace(/</g,'&lt;')}</b>
+                    <span style="margin-left:auto;font-size:11px;color:#888">${Object.keys(t.members||{}).length} সদস্য</span>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:6px">
+                    <button class="sec-btn" style="flex:1;margin:0" onclick="window.teamJoinReq('${t.id}')">জয়েন রিকোয়েস্ট</button>
+                    <button class="sec-btn" style="flex:1;margin:0" onclick="window.teamOpenChat('${t.id}','${(t.name||'').replace(/'/g,'')}')">চ্যাট</button>
+                </div>
+            </div>`).join('');
+        }, {onlyOnce:true});
+        // my team
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id);
+        const my = document.getElementById('team-my'); if(my && uid){
+            get(ref(db,'teams')).then(s=>{
+                const d=s.val()||{};
+                const mine = Object.keys(d).find(k => d[k].members && d[k].members[uid]);
+                if(mine){ my.innerHTML = `<div style="padding:8px 12px;border-radius:10px;background:#E8F5E9;font-weight:700;color:#2E7D32">আপনার টিম: ${(d[mine].name||'').replace(/</g,'&lt;')}</div>`; _teamId=mine; window.teamLoadChat(mine); }
+                else my.innerHTML = '<div style="color:#888;font-size:12px">আপনি কোনো টিমে নেই</div>';
+            });
+        }
+    };
+    window.teamJoinReq = function(teamId) {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid){ Swal.fire('লগইন করুন'); return; }
+        const name = activePlayer.name||activePlayer.displayName||'Player';
+        const key = push(ref(db,'team_requests')).key;
+        set(ref(db,'team_requests/'+key), { teamId, uid, name, status:'pending', createdAt: Date.now() });
+        Swal.fire({icon:'success',title:'রিকোয়েস্ট পাঠানো হয়েছে',timer:1200,showConfirmButton:false});
+    };
+    window.teamOpenChat = function(teamId, name) {
+        _teamId = teamId;
+        const box = document.getElementById('team-chat'); if(box) box.style.display='block';
+        window.teamLoadChat(teamId);
+    };
+    window.teamLoadChat = function(teamId) {
+        const el = document.getElementById('team-chat-msgs'); if(!el) return;
+        onValue(ref(db,'team_chat/'+teamId), snap => {
+            const d = snap.val()||{};
+            const arr = Object.keys(d).sort((a,b)=> (d[a].ts||0)-(d[b].ts||0));
+            el.innerHTML = arr.map(k => {
+                const m=d[k];
+                return `<div style="margin:4px 0"><b style="color:#1F5BFF">${(m.name||'').replace(/</g,'&lt;')}:</b> ${(m.text||'').replace(/</g,'&lt;')} <span style="font-size:9px;color:#aaa">${m.ts?new Date(m.ts).toLocaleTimeString():''}</span></div>`;
+            }).join('') || '<div style="color:#888">কোনো মেসেজ নেই</div>';
+            el.scrollTop = el.scrollHeight;
+        }, {onlyOnce:true});
+    };
+    window.teamChatSend = function() {
+        const inp = document.getElementById('team-chat-input'); if(!inp || !_teamId) return;
+        const text = inp.value.trim(); if(!text) return; inp.value='';
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id);
+        const name = activePlayer && (activePlayer.name||activePlayer.displayName)||'Player';
+        const key = push(ref(db,'team_chat/'+_teamId)).key;
+        set(ref(db,'team_chat/'+_teamId+'/'+key), { uid, name, text, ts: Date.now() });
+        window.teamLoadChat(_teamId);
+    };
+    window.teamLoadLb = function() {
+        const el = document.getElementById('team-lb'); if(!el) return;
+        onValue(ref(db,'teams'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).sort((a,b)=>(b.ranking||0)-(a.ranking||0));
+            el.innerHTML = list.map((t,i)=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>${i+1}. ${(t.name||'').replace(/</g,'&lt;')}</span><b>${t.ranking||0}</b></div>`).join('') || '<div style="color:#888;font-size:12px">কোনো ডেটা নেই</div>';
+        }, {onlyOnce:true});
+    };
+    window.teamLoadReqs = function() {
+        const el = document.getElementById('team-reqs'); if(!el) return;
+        onValue(ref(db,'team_requests'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).filter(r=>r.status==='pending');
+            el.innerHTML = list.map(r=>`<div style="padding:6px 0;border-bottom:1px solid #eee;font-size:12px">${(r.name||'').replace(/</g,'&lt;')} → ${r.teamId} <button onclick="window.teamApproveReq('${r.id}','${r.teamId}','${r.uid}','${(r.name||'').replace(/'/g,'')}')" style="margin-left:6px">অনুমোদন</button></div>`).join('') || '<div style="color:#888;font-size:12px">কোনো রিকোয়েস্ট নেই</div>';
+        }, {onlyOnce:true});
+    };
+    window.teamApproveReq = function(reqId, teamId, uid, name) {
+        update(ref(db,'teams/'+teamId+'/members'), { [uid]: true });
+        update(ref(db,'team_requests/'+reqId), { status:'approved' });
+        Swal.fire({icon:'success',title:'অনুমোদিত',timer:900,showConfirmButton:false});
+        window.teamLoadReqs();
+    };
+    // ===== END TEAM (player) =====
+
+    // ===== FRIENDS (player) =====
+    window.openFriends = function() { window.openSubScreen('friends'); window.frRefresh(); window.frOnline(); };
+    window.frSend = function() {
+        const v = (document.getElementById('fr-add')||{}).value||''; v2=v.trim();
+        if(!v2){ return; }
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid){ Swal.fire('লগইন করুন'); return; }
+        const key = push(ref(db,'friend_requests')).key;
+        set(ref(db,'friend_requests/'+key), { fromUid: uid, fromName: (activePlayer.name||activePlayer.displayName||'Player'), toQuery: v2, status:'pending', createdAt: Date.now() });
+        Swal.fire({icon:'success',title:'রিকোয়েস্ট পাঠানো হয়েছে',timer:1200,showConfirmButton:false});
+        if(document.getElementById('fr-add')) document.getElementById('fr-add').value='';
+    };
+    window.frRefresh = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const listEl = document.getElementById('fr-list'); const pendEl = document.getElementById('fr-pending'); const blockEl = document.getElementById('fr-blocks');
+        // friends
+        onValue(ref(db,'friends/'+uid), snap => {
+            const d = snap.val()||{};
+            const ids = Object.keys(d).filter(k=>d[k] && d[k].status==='accepted');
+            if(listEl) listEl.innerHTML = ids.map(fid=>`<div style="padding:6px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between"><span>${fid}</span><button onclick="window.frBlock('${fid}')" style="border:none;background:none;color:#B3261E;cursor:pointer">ব্লক</button></div>`).join('') || '<div style="color:#888;font-size:12px">কোনো বন্ধু নেই</div>';
+        }, {onlyOnce:true});
+        // pending
+        onValue(ref(db,'friend_requests'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).filter(r=> r.status==='pending' && (r.toQuery===uid || r.fromUid===uid));
+            if(pendEl) pendEl.innerHTML = list.map(r=>{
+                const incoming = r.toQuery===uid;
+                return `<div style="padding:6px 0;border-bottom:1px solid #eee;font-size:12px">
+                    ${incoming ? (r.fromName||r.fromUid) : ('আপনি → '+r.toQuery)}
+                    ${incoming ? `<button onclick="window.frAccept('${r.id}','${r.fromUid}')" style="margin-left:6px">গ্রহণ</button><button onclick="window.frReject('${r.id}')" style="margin-left:4px">বাতিল</button>` : ''}
+                </div>`;
+            }).join('') || '<div style="color:#888;font-size:12px">কোনো পেন্ডিং নেই</div>';
+        }, {onlyOnce:true});
+        // blocks
+        onValue(ref(db,'blocks/'+uid), snap => {
+            const d = snap.val()||{};
+            const ids = Object.keys(d);
+            if(blockEl) blockEl.innerHTML = ids.map(bid=>`<div style="padding:6px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between"><span>${bid}</span><button onclick="window.frUnblock('${bid}')" style="border:none;background:none;color:#1F5BFF;cursor:pointer">আনব্লক</button></div>`).join('') || '<div style="color:#888;font-size:12px">কোনো ব্লক নেই</div>';
+        }, {onlyOnce:true});
+    };
+    window.frAccept = function(reqId, fromUid) {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        update(ref(db,'friends/'+uid), { [fromUid]: { status:'accepted', since: Date.now() } });
+        update(ref(db,'friends/'+fromUid), { [uid]: { status:'accepted', since: Date.now() } });
+        update(ref(db,'friend_requests/'+reqId), { status:'accepted' });
+        Swal.fire({icon:'success',title:'বন্ধু হয়েছে',timer:900,showConfirmButton:false});
+        window.frRefresh();
+    };
+    window.frReject = function(reqId) { update(ref(db,'friend_requests/'+reqId), { status:'rejected' }); window.frRefresh(); };
+    window.frBlock = function(bid) {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        set(ref(db,'blocks/'+uid+'/'+bid), { at: Date.now() });
+        remove(ref(db,'friends/'+uid+'/'+bid));
+        Swal.fire({icon:'success',title:'ব্লক হয়েছে',timer:900,showConfirmButton:false});
+        window.frRefresh();
+    };
+    window.frUnblock = function(bid) {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        remove(ref(db,'blocks/'+uid+'/'+bid));
+        window.frRefresh();
+    };
+    window.frOnline = function() {
+        const el = document.getElementById('fr-online'); if(!el) return;
+        onValue(ref(db,'presence'), snap => {
+            const d = snap.val()||{};
+            const ids = Object.keys(d).filter(k=>d[k] && d[k].online);
+            el.innerHTML = ids.map(id=>`<span style="display:inline-block;padding:4px 8px;margin:2px;border-radius:8px;background:#E8F5E9;color:#2E7D32;font-size:12px">${id}</span>`).join('') || '<div style="color:#888;font-size:12px">কেউ অনলাইন নেই</div>';
+        }, {onlyOnce:true});
+        // set own presence
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id);
+        if(uid) set(ref(db,'presence/'+uid), { online:true, lastSeen: Date.now() });
+    };
+    // ===== END FRIENDS (player) =====
+
 </script>;
 <script>document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.auth-password-eye');if(!t)return;var g=t.parentElement,i=g&&g.querySelector('input');if(!i)return;var s=i.type==='password';i.type=s?'text':'password';t.classList.toggle('fa-eye',s);t.classList.toggle('fa-eye-slash',!s);});</script>
 <style id="skin-custom">
