@@ -1444,7 +1444,6 @@
                 <span>Nagad</span>
             </div>
         </div>
-        <input type="hidden" id="dep-amount" value="50">
         <div class="topup-body">
             <div id="channel-body-bkash" class="topup-method bkash">
                 <div class="topup-title">ট্রানজেকশন আইডি দিন</div>
@@ -1461,7 +1460,7 @@
                 </div>
                 <ul class="topup-list" style="margin-top:10px;">
                     <li>নিশ্চিত করতে এখন আপনার BKASH মোবাইল মেনু পিন লিখুন।</li>
-                    <li>এখন উপরের বক্সে আপনার Transaction ID এবং Amount দিন আর নিচের VERIFY বাটনে ক্লিক করুন।</li>
+                    <li>এখন উপরের বক্সে আপনার Transaction ID দিন আর নিচের VERIFY বাটনে ক্লিক করুন।</li>
                 </ul>
             </div>
             <div id="channel-body-rocket" class="topup-method rocket" style="display:none;">
@@ -1479,7 +1478,7 @@
                 </div>
                 <ul class="topup-list" style="margin-top:10px;">
                     <li>নিশ্চিত করতে এখন আপনার Rocket মোবাইল মেনু পিন লিখুন।</li>
-                    <li>এখন উপরের বক্সে আপনার Transaction ID এবং Amount দিন আর নিচের VERIFY বাটনে ক্লিক করুন।</li>
+                    <li>এখন উপরের বক্সে আপনার Transaction ID দিন আর নিচের VERIFY বাটনে ক্লিক করুন।</li>
                 </ul>
             </div>
             <div id="channel-body-nagad" class="topup-method nagad" style="display:none;">
@@ -1497,7 +1496,7 @@
                 </div>
                 <ul class="topup-list" style="margin-top:10px;">
                     <li>নিশ্চিত করতে এখন আপনার NAGAD মোবাইল মেনু পিন লিখুন।</li>
-                    <li>এখন উপরের বক্সে আপনার Transaction ID এবং Amount দিন আর নিচের VERIFY বাটনে ক্লিক করুন।</li>
+                    <li>এখন উপরের বক্সে আপনার Transaction ID দিন আর নিচের VERIFY বাটনে ক্লিক করুন।</li>
                 </ul>
             </div>
             <button class="topup-verify" onclick="window.depositSubmit()">VERIFY</button>
@@ -3845,11 +3844,22 @@
         const trxId = document.getElementById('channel-tx-' + method).value.trim();
         if (!trxId) return Swal.fire({ icon: 'warning', title: 'Oops...', text: 'Please enter Transaction ID' });
         showWait(true);
+
+        // 1) এই TrxID আগে ইউজ হয়েছে কিনা (sms_payments)
         const usedSnap = await get(ref(db, `sms_payments/${trxId}`));
         if (usedSnap.exists() && usedSnap.val() && usedSnap.val().status === 'used') {
             showWait(false);
             return Swal.fire({ icon: 'error', title: 'Failed', text: 'এই TrxID আগে ব্যবহার হয়েছে' });
         }
+
+        // 1b) পুরনো Auto Pay পথে ব্যবহৃত কিনা
+        const usedOld = await get(ref(db, `Auto Pay/${trxId}`));
+        if (usedOld.exists()) {
+            showWait(false);
+            return Swal.fire({ icon: 'error', title: 'Failed', text: 'এই TrxID আগে ব্যবহার হয়েছে' });
+        }
+
+        // 2) অ্যাপ থেকে পাঠানো SMS-এ TrxID খোঁজো
         const inboxSnap = await get(ref(db, 'sms_inbox'));
         const inboxData = inboxSnap.exists() ? inboxSnap.val() : {};
         let matched = null;
@@ -3858,13 +3868,26 @@
             const keyMatch = String(id).trim().toLowerCase() === needle;
             const trxMatch = !!(s && s.trxId && String(s.trxId).trim().toLowerCase() === needle);
             if (keyMatch || trxMatch) {
-                matched = { id, ...(s || {}) };
-                break;
+                const sender = String((s && s.sender) || '').toLowerCase();
+                if (!method || sender.includes(String(method).toLowerCase()) || sender.includes('bkash') || sender.includes('nagad') || sender.includes('rocket')) {
+                    matched = { id, ...(s || {}) };
+                    break;
+                }
             }
         }
+
+        // 3) পুরনো Auto Pay + XNXANIKPAY ফলব্যাক (কাস্টম TrxID)
         if (!matched) {
-            console.log('[deposit] no match for TrxID:', trxId, 'method:', method, 'inboxKeys:', Object.keys(inboxData).slice(0, 20), 'count:', Object.keys(inboxData).length);
+            const apiSnap = await get(ref(db, 'XNXANIKPAY'));
+            if (apiSnap.exists()) {
+                Object.values(apiSnap.val()).forEach(p => {
+                    if (p && p.txid && String(p.txid).trim().toLowerCase() === needle) {
+                        matched = { amount: p.amount, legacy: true };
+                    }
+                });
+            }
         }
+
         if (matched) {
             const amount = parseFloat(matched.amount) || 0;
             let newDeposit = amount;
@@ -3875,6 +3898,8 @@
             } catch (_) {}
             await update(ref(db, 'users/' + activePlayer.uid), { deposit: newDeposit });
             topupTotal = newDeposit;
+            try { if (typeof paintWallet === 'function') paintWallet(); } catch (_) {}
+            try { if (typeof paintAccount === 'function') paintAccount(); } catch (_) {}
             await set(ref(db, `sms_payments/${trxId}`), {
                 amount, method, matchedSmsId: matched.id || null,
                 usedBy: activePlayer.uid, status: 'used', time: serverTimestamp()
@@ -3884,10 +3909,10 @@
                 type: 'Deposit (Auto)', amount, method, status: 'Success',
                 txID: trxId, date: new Date().toLocaleString()
             });
-            try { await addRankingPoint(activePlayer.uid, amount); } catch(_) {}
+            try { await addRankingPoint(activePlayer.uid, amount); } catch (_) {}
             showWait(false);
-            try { stopDepClock(); depStatus('ok', '<i class="fas fa-circle-check"></i> অনুমোদিত — ৳' + amount + ' যোগ হয়েছে।'); } catch(_) {}
-            try { notifyUser('deposit', 'ডিপোজিট অনুমোদিত', '৳' + amount + ' আপনার ওয়ালেটে যোগ হয়েছে।'); } catch(_) {}
+            try { stopDepClock(); depStatus('ok', '<i class="fas fa-circle-check"></i> অনুমোদিত — ৳' + amount + ' যোগ হয়েছে।'); } catch (_) {}
+            try { notifyUser('deposit', 'ডিপোজিট অনুমোদিত', '৳' + amount + ' আপনার ওয়ালেটে যোগ হয়েছে।'); } catch (_) {}
             Swal.fire({ icon: 'success', title: 'Successful!', text: `Successfully added ${amount} TK!` })
               .then(() => { document.getElementById('channel-tx-' + method).value = ""; window.openSubScreen('wallet'); });
         } else {
@@ -3895,6 +3920,7 @@
             Swal.fire({ icon: 'error', title: 'Invalid', text: 'এই TrxID এখনো পাওয়া যায়নি — SMS আসার ১-২ মিনিট পর আবার চেষ্টা করুন' });
         }
     }
+
     const squadSize = t => { t = String(t || '').toLowerCase(); return t.includes('squad') ? 4 : (t.includes('duo') ? 2 : 1); };
     let clockSkew = 0;
     const nowStamp = () => Date.now() + clockSkew;
@@ -4697,11 +4723,6 @@
     function depositSubmit() {
         if (!activePlayer) return Swal.fire('লগইন', 'আগে লগইন করুন।', 'info');
         if (!siteOpen('deposit')) return siteClosedMsg('deposit');
-        const amountOk = checkDepAmount();
-        if (!amountOk) {
-            if (!document.getElementById('dep-amount').value.trim()) moneyError('dep-amount-error', 'টাকার পরিমাণ লিখুন।');
-            return;
-        }
         const method = payoutChannel || 'bkash';
         const txEl = document.getElementById('channel-tx-' + method);
         const tx = (txEl ? txEl.value : '').trim();
