@@ -3889,11 +3889,21 @@
             const amount = parseFloat(matched.amount) || 0;
             let newDeposit = amount;
             try {
-                const uSnap = await get(ref(db, 'users/' + activePlayer.uid));
-                const cur = (uSnap && uSnap.val()) || {};
-                newDeposit = (Number(cur.deposit) || 0) + amount;
-            } catch (_) {}
-            await update(ref(db, 'users/' + activePlayer.uid), { deposit: newDeposit });
+                await runTransaction(ref(db, 'users/' + activePlayer.uid), cur => {
+                    if (!cur) return;
+                    cur.deposit = (Number(cur.deposit) || 0) + amount;
+                    return cur;
+                });
+                const fresh = await get(ref(db, 'users/' + activePlayer.uid));
+                newDeposit = Number((fresh && fresh.val() && fresh.val().deposit) || amount);
+            } catch (_) {
+                try {
+                    const uSnap = await get(ref(db, 'users/' + activePlayer.uid));
+                    const cur = (uSnap && uSnap.val()) || {};
+                    newDeposit = (Number(cur.deposit) || 0) + amount;
+                    await update(ref(db, 'users/' + activePlayer.uid), { deposit: newDeposit });
+                } catch (_) {}
+            }
             topupTotal = newDeposit;
             try { if (typeof paintWallet === 'function') paintWallet(); } catch (_) {}
             try { if (typeof paintAccount === 'function') paintAccount(); } catch (_) {}
@@ -4023,6 +4033,7 @@
             const __fmtBal = v => Number(v || 0).toLocaleString('en-US');
             const __applyUserBal = d => {
                 if(!d) return;
+                if (d.deposit === undefined || d.deposit === null) return;
                 topupTotal = Number(d.deposit) || 0;
                 prizeTotal = Number(d.winning) || 0;
                 const setTxt = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = v; };
