@@ -3868,11 +3868,8 @@
             const keyMatch = String(id).trim().toLowerCase() === needle;
             const trxMatch = !!(s && s.trxId && String(s.trxId).trim().toLowerCase() === needle);
             if (keyMatch || trxMatch) {
-                const sender = String((s && s.sender) || '').toLowerCase();
-                if (!method || sender.includes(String(method).toLowerCase()) || sender.includes('bkash') || sender.includes('nagad') || sender.includes('rocket')) {
-                    matched = { id, ...(s || {}) };
-                    break;
-                }
+                matched = { id, ...(s || {}) };
+                break;
             }
         }
 
@@ -4726,9 +4723,9 @@
         const method = payoutChannel || 'bkash';
         const txEl = document.getElementById('channel-tx-' + method);
         const tx = (txEl ? txEl.value : '').trim();
-        if (!tx) return moneyError('dep-amount-error', 'ট্রানজেকশন আইডি লিখুন।');
-        if (tx.length < 6) return moneyError('dep-amount-error', 'ট্রানজেকশন আইডি খুব ছোট। পুরো আইডি লিখুন।');
-        if (!/^[A-Za-z0-9]+$/.test(tx)) return moneyError('dep-amount-error', 'ট্রানজেকশন আইডিতে শুধু ইংরেজি অক্ষর আর সংখ্যা থাকবে।');
+        if (!tx) return Swal.fire({ icon: 'warning', title: 'Oops...', text: 'ট্রানজেকশন আইডি লিখুন।' });
+        if (tx.length < 6) return Swal.fire({ icon: 'warning', title: 'Oops...', text: 'ট্রানজেকশন আইডি খুব ছোট। পুরো আইডি লিখুন।' });
+        if (!/^[A-Za-z0-9-]+$/.test(tx)) return Swal.fire({ icon: 'warning', title: 'Oops...', text: 'ট্রানজেকশন আইডিতে শুধু ইংরেজি অক্ষর, সংখ্যা আর হাইফেন থাকবে।' });
         moneyError('dep-amount-error', '');
         depStatus('pending', '<i class="far fa-clock"></i> আবেদন জমা হয়েছে। ট্রানজেকশন যাচাই চলছে…');
         startDepClock();
