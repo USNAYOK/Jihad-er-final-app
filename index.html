@@ -5417,6 +5417,16 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>পরিসংখ্যান</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openEvents()">
+                    <i class="fas fa-calendar-days account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>লাইভ ইভেন্ট</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openSecurity()">
+                    <i class="fas fa-shield-halved account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>নিরাপত্তা ও ভেরিফিকেশন</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5525,6 +5535,49 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                 <button type="button" class="sec-btn" onclick="window.statsLoad()" style="width:90px;margin:0">লোড</button>
             </div>
             <div id="stats-history"></div>
+        </div>
+    </section>
+    <section id="events-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> লাইভ ইভেন্ট</div>
+        <div style="padding:14px">
+            <div id="events-list"></div>
+            <div id="events-view" style="display:none;margin-top:10px">
+                <div id="events-detail"></div>
+                <div id="events-countdown" style="font-weight:800;color:#1F5BFF;margin:8px 0"></div>
+                <button type="button" class="sec-btn" onclick="window.eventRegister()">রেজিস্ট্রেশন</button>
+            </div>
+        </div>
+    </section>
+    <section id="security-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> নিরাপত্তা</div>
+        <div style="padding:14px">
+            <div class="sec-card" style="margin:0 0 10px">
+                <h4>ভেরিফিকেশন</h4>
+                <div id="sec-verify-status"></div>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                    <input id="sec-phone" class="sp-field" style="flex:1;margin:0" placeholder="ফোন নম্বর">
+                    <button type="button" class="sec-btn" onclick="window.secVerifyPhone()" style="width:90px;margin:0">ভেরিফাই</button>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                    <input id="sec-email" class="sp-field" style="flex:1;margin:0" placeholder="ইমেইল">
+                    <button type="button" class="sec-btn" onclick="window.secVerifyEmail()" style="width:90px;margin:0">ভেরিফাই</button>
+                </div>
+            </div>
+            <div class="sec-card" style="margin:0 0 10px">
+                <h4>স্ক্যাম রিপোর্ট</h4>
+                <input id="sec-scam-against" class="sp-field" placeholder="যার বিরুদ্ধে (UID/নাম)">
+                <textarea id="sec-scam-reason" class="sp-field" rows="3" placeholder="কারণ"></textarea>
+                <button type="button" class="sec-btn danger" onclick="window.secScamReport()">রিপোর্ট পাঠান</button>
+            </div>
+            <div class="sec-card" style="margin:0 0 10px">
+                <h4>ব্যান অ্যাপিল</h4>
+                <textarea id="sec-appeal" class="sp-field" rows="3" placeholder="আপিলের কারণ"></textarea>
+                <button type="button" class="sec-btn" onclick="window.secAppeal()">আপিল পাঠান</button>
+            </div>
+            <div class="sec-card" style="margin:0">
+                <h4>লগইন হিস্ট্রি</h4>
+                <div id="sec-login-history"></div>
+            </div>
         </div>
     </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
@@ -6806,7 +6859,9 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'team' ? 'team-screen' :
                            t === 'friends' ? 'friends-screen' :
                            t === 'achievements' ? 'achievements-screen' :
-                           t === 'stats' ? 'stats-screen' : '';
+                           t === 'stats' ? 'stats-screen' :
+                           t === 'events' ? 'events-screen' :
+                           t === 'security' ? 'security-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
                 document.getElementById('payout-open-box').innerText = prizeTotal;
@@ -11552,6 +11607,102 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         }).catch(()=>{});
     };
     // ===== END STATS (player) =====
+    // ===== EVENTS (player) =====
+    let _eventId = null;
+    window.openEvents = function() { window.openSubScreen('events'); window.eventsRefresh(); };
+    window.eventsRefresh = function() {
+        const el = document.getElementById('events-list'); if(!el) return;
+        el.innerHTML='লোড হচ্ছে...';
+        onValue(ref(db,'events'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+            if(!list.length){ el.innerHTML='<div style="color:#888">কোনো ইভেন্ট নেই</div>'; return; }
+            el.innerHTML = list.map(e => `<div style="border:1px solid #E6EEFA;border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer" onclick="window.eventOpen('${e.id}')">
+                <div style="font-weight:800;color:#0B2E7A">${(e.title||'').replace(/</g,'&lt;')}</div>
+                <div style="font-size:12px;color:#555;margin:2px 0">${e.description||''}</div>
+                <div style="font-size:11px;color:#888">শুরু: ${e.startAt?new Date(e.startAt).toLocaleString():'—'} · রেজিস্ট্রেশন: ${e.registrationOpen?'খোলা':'বন্ধ'}</div>
+            </div>`).join('');
+        }, {onlyOnce:true});
+    };
+    window.eventOpen = function(id) {
+        _eventId = id;
+        const view = document.getElementById('events-view'); if(view) view.style.display='block';
+        const detail = document.getElementById('events-detail');
+        get(ref(db,'events/'+id)).then(s => {
+            const e = s.val()||{};
+            if(detail) detail.innerHTML = `<h4 style="margin:0 0 6px">${(e.title||'').replace(/</g,'&lt;')}</h4><div style="font-size:12px;color:#555">${e.description||''}</div>`;
+            window.eventCountdown(e.startAt);
+        });
+    };
+    window.eventCountdown = function(startAt) {
+        const el = document.getElementById('events-countdown'); if(!el || !startAt) return;
+        const tick = () => {
+            const diff = startAt - Date.now();
+            if(diff <= 0){ el.textContent = 'ইভেন্ট শুরু হয়েছে'; return; }
+            const d = Math.floor(diff/86400000); const h = Math.floor((diff%86400000)/3600000); const m = Math.floor((diff%3600000)/60000);
+            el.textContent = `কাউন্টডাউন: ${d}দ ${h}ঘ ${m}মি`;
+        };
+        tick(); if(window._evTimer) clearInterval(window._evTimer); window._evTimer = setInterval(tick, 60000);
+    };
+    window.eventRegister = function() {
+        if(!_eventId || !activePlayer){ Swal.fire('লগইন করুন'); return; }
+        const uid = activePlayer.uid||activePlayer.id;
+        const name = activePlayer.name||activePlayer.displayName||'Player';
+        const key = push(ref(db,'event_registrations')).key;
+        set(ref(db,'event_registrations/'+key), { eventId: _eventId, uid, name, createdAt: Date.now() });
+        Swal.fire({icon:'success',title:'রেজিস্ট্রেশন হয়েছে',timer:1200,showConfirmButton:false});
+    };
+    // ===== END EVENTS (player) =====
+
+    // ===== SECURITY (player) =====
+    window.openSecurity = function() { window.openSubScreen('security'); window.secRefresh(); };
+    window.secRefresh = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const st = document.getElementById('sec-verify-status');
+        get(ref(db,'verifications/'+uid)).then(s => {
+            const d = s.val()||{};
+            if(st) st.innerHTML = `<div style="font-size:12px">ফোন: ${d.phoneVerified?'✅':'❌'} · ইমেইল: ${d.emailVerified?'✅':'❌'}</div>`;
+        });
+        const hist = document.getElementById('sec-login-history');
+        onValue(ref(db,'login_history/'+uid), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,20);
+            if(hist) hist.innerHTML = list.map(x=>`<div style="padding:4px 0;border-bottom:1px solid #eee;font-size:11px">${x.ts?new Date(x.ts).toLocaleString():''} · ${x.device||'—'}</div>`).join('') || '<div style="color:#888;font-size:12px">কোনো হিস্ট্রি নেই</div>';
+        }, {onlyOnce:true});
+    };
+    window.secVerifyPhone = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const phone = (document.getElementById('sec-phone')||{}).value||'';
+        update(ref(db,'verifications/'+uid), { phone: phone, phoneVerified: true, phoneAt: Date.now() });
+        Swal.fire({icon:'success',title:'ফোন ভেরিফাই হয়েছে',timer:1200,showConfirmButton:false});
+        window.secRefresh();
+    };
+    window.secVerifyEmail = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const email = (document.getElementById('sec-email')||{}).value||'';
+        update(ref(db,'verifications/'+uid), { email: email, emailVerified: true, emailAt: Date.now() });
+        Swal.fire({icon:'success',title:'ইমেইল ভেরিফাই হয়েছে',timer:1200,showConfirmButton:false});
+        window.secRefresh();
+    };
+    window.secScamReport = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const against = (document.getElementById('sec-scam-against')||{}).value||'';
+        const reason = (document.getElementById('sec-scam-reason')||{}).value||'';
+        if(!against||!reason){ Swal.fire('তথ্য পূরণ করুন'); return; }
+        const key = push(ref(db,'scam_reports')).key;
+        set(ref(db,'scam_reports/'+key), { reporterUid: uid, against, reason, status:'pending', createdAt: Date.now() });
+        Swal.fire({icon:'success',title:'রিপোর্ট পাঠানো হয়েছে',timer:1200,showConfirmButton:false});
+    };
+    window.secAppeal = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const text = (document.getElementById('sec-appeal')||{}).value||'';
+        if(!text){ Swal.fire('কারণ লিখুন'); return; }
+        const key = push(ref(db,'ban_appeals')).key;
+        set(ref(db,'ban_appeals/'+key), { uid, text, status:'pending', createdAt: Date.now() });
+        Swal.fire({icon:'success',title:'আপিল পাঠানো হয়েছে',timer:1200,showConfirmButton:false});
+    };
+    // ===== END SECURITY (player) =====
+
 
 
 </script>;

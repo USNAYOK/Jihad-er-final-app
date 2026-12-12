@@ -919,6 +919,18 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 </div>
                 <div class="dash-text">পরিসংখ্যান</div>
             </div>
+            <div class="dash-item" data-perm="events" onclick="navTo('events')">
+                <div class="dash-icon-box" style="background: rgba(233, 30, 99, 0.15); color: #C2185B;">
+                    <i class="fas fa-calendar-days"></i>
+                </div>
+                <div class="dash-text">লাইভ ইভেন্ট</div>
+            </div>
+            <div class="dash-item" data-perm="security" onclick="navTo('security')">
+                <div class="dash-icon-box" style="background: rgba(179, 38, 30, 0.12); color: #B3261E;">
+                    <i class="fas fa-shield-halved"></i>
+                </div>
+                <div class="dash-text">নিরাপত্তা</div>
+            </div>
             <!-- SMS Payments Icon -->
             <div class="dash-item" data-perm="sms" onclick="navTo('sms')">
                 <div class="dash-icon-box" style="background: rgba(76, 175, 80, 0.15); color: #4CAF50;">
@@ -1673,6 +1685,38 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         <div class="flat-card">
             <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ম্যাচ স্ট্যাটাস চার্ট</div>
             <div id="stats-admin-chart"></div>
+        </div>
+    </section>
+    <section id="sec-events" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">নতুন ইভেন্ট</div>
+            <div class="form-group"><label class="form-label">শিরোনাম</label><input type="text" id="ev-title" class="form-input"></div>
+            <div class="form-group"><label class="form-label">বিবরণ</label><textarea id="ev-desc" class="form-input" rows="2"></textarea></div>
+            <div class="form-group"><label class="form-label">শুরু (timestamp ms)</label><input type="number" id="ev-start" class="form-input" value="0"></div>
+            <div class="form-group"><label class="form-label"><input type="checkbox" id="ev-reg" checked> রেজিস্ট্রেশন খোলা</label></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.evSave()">সেভ</button>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ইভেন্ট তালিকা</div>
+            <div id="ev-admin-list"></div>
+        </div>
+        <div class="flat-card" style="margin-top:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">রেজিস্ট্রেশন তালিকা</div>
+            <div id="ev-admin-regs"></div>
+        </div>
+    </section>
+    <section id="sec-security" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">স্ক্যাম রিপোর্ট</div>
+            <div id="sec-admin-scams"></div>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ব্যান অ্যাপিল</div>
+            <div id="sec-admin-appeals"></div>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ভেরিফিকেশন স্ট্যাটস</div>
+            <div id="sec-admin-verify"></div>
         </div>
     </section>
     <section id="sec-team" class="section">
@@ -4119,6 +4163,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'friends') { window.loadFriendsAdmin(); }
             if (id === 'achievements') { window.loadAchAdmin(); }
             if (id === 'stats') { window.loadStatsAdmin(); }
+            if (id === 'events') { window.loadEventsAdmin(); }
+            if (id === 'security') { window.loadSecurityAdmin(); }
             if (id === 'support') { paintSupport(); }
             if (id === 'reports') { renderReports(); }
             if (id === 'shop') { paintShopAdmin(); }
@@ -5837,6 +5883,93 @@ APP KNOWLEDGE:
             });
         };
         // ===== END STATS (admin) =====
+
+        // ===== EVENTS (admin) =====
+        let _evEditId = null;
+        window.loadEventsAdmin = function () {
+            const el = $a('ev-admin-list'); if (el) {
+                el.innerHTML = 'লোড হচ্ছে...';
+                onValue(ref(db, 'events'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    if (!list.length) { el.innerHTML = '<div style="color:#888;font-size:13px">কোনো ইভেন্ট নেই</div>'; return; }
+                    el.innerHTML = list.map(function (e) {
+                        return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                            '<div style="font-weight:700">' + esc2(e.title || '') + '</div>' +
+                            '<div style="font-size:11px;color:#888">শুরু: ' + (e.startAt ? new Date(e.startAt).toLocaleString() : '—') + ' · রেজি: ' + (e.registrationOpen ? 'খোলা' : 'বন্ধ') + '</div>' +
+                            '<button class="btn btn-danger" style="margin-top:6px" onclick="window.evDelete(\'' + e.id + '\')">ডিলিট</button>' +
+                        '</div>';
+                    }).join('');
+                });
+            }
+            const regEl = $a('ev-admin-regs'); if (regEl) {
+                onValue(ref(db, 'event_registrations'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    regEl.innerHTML = list.map(function (r) {
+                        return '<div style="padding:4px 0;border-bottom:1px solid #eee;font-size:12px">' + esc2(r.name || r.uid || '') + ' → ' + esc2(r.eventId || '') + '</div>';
+                    }).join('') || '<div style="color:#888;font-size:12px">কোনো রেজিস্ট্রেশন নেই</div>';
+                });
+            }
+        };
+        window.evSave = function () {
+            const title = ($a('ev-title') && $a('ev-title').value || '').trim(); if (!title) return;
+            const desc = ($a('ev-desc') && $a('ev-desc').value) || '';
+            const start = Number(($a('ev-start') && $a('ev-start').value) || 0);
+            const reg = !!($a('ev-reg') && $a('ev-reg').checked);
+            const id = _evEditId || push(ref(db, 'events')).key;
+            if (!_evEditId) { /* new */ }
+            set(ref(db, 'events/' + id), { title: title, description: desc, startAt: start, registrationOpen: reg, createdAt: Date.now(), updatedAt: Date.now() });
+            _evEditId = null;
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 1200, showConfirmButton: false });
+            window.loadEventsAdmin();
+        };
+        window.evDelete = function (id) { remove(ref(db, 'events/' + id)); Swal.fire({ icon: 'success', title: 'ডিলিট হয়েছে', timer: 900, showConfirmButton: false }); };
+        // ===== END EVENTS (admin) =====
+
+        // ===== SECURITY (admin) =====
+        window.loadSecurityAdmin = function () {
+            const scams = $a('sec-admin-scams'); if (scams) {
+                onValue(ref(db, 'scam_reports'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    scams.innerHTML = list.map(function (r) {
+                        return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                            '<div style="font-weight:700">' + esc2(r.reporterUid || '') + ' → ' + esc2(r.against || '') + '</div>' +
+                            '<div style="font-size:12px;color:#555;margin:2px 0">' + esc2(r.reason || '') + '</div>' +
+                            '<div style="font-size:11px;color:#888">' + (r.createdAt ? new Date(r.createdAt).toLocaleString() : '') + ' · ' + (r.status || '') + '</div>' +
+                            '<button class="btn btn-secondary" style="margin-top:6px" onclick="window.update(ref(db,\'scam_reports/' + r.id + '\'),{status:\'reviewed\'})">রিভিউড</button>' +
+                        '</div>';
+                    }).join('') || '<div style="color:#888;font-size:12px">কোনো রিপোর্ট নেই</div>';
+                });
+            }
+            const appeals = $a('sec-admin-appeals'); if (appeals) {
+                onValue(ref(db, 'ban_appeals'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    appeals.innerHTML = list.map(function (a) {
+                        return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                            '<div style="font-weight:700">' + esc2(a.uid || '') + '</div>' +
+                            '<div style="font-size:12px;color:#555;margin:2px 0">' + esc2(a.text || '') + '</div>' +
+                            '<div style="font-size:11px;color:#888">' + (a.createdAt ? new Date(a.createdAt).toLocaleString() : '') + ' · ' + (a.status || '') + '</div>' +
+                            '<button class="btn btn-secondary" style="margin-top:6px" onclick="window.update(ref(db,\'ban_appeals/' + a.id + '\'),{status:\'reviewed\'})">রিভিউড</button>' +
+                        '</div>';
+                    }).join('') || '<div style="color:#888;font-size:12px">কোনো আপিল নেই</div>';
+                });
+            }
+            const verify = $a('sec-admin-verify'); if (verify) {
+                onValue(ref(db, 'verifications'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return d[k]; });
+                    const phone = list.filter(function (v) { return v.phoneVerified; }).length;
+                    const email = list.filter(function (v) { return v.emailVerified; }).length;
+                    verify.innerHTML = '<div class="sec-line"><span>মোট ভেরিফাইড ইউজার</span><b>' + Object.keys(d).length + '</b></div>' +
+                        '<div class="sec-line"><span>ফোন ভেরিফাইড</span><b>' + phone + '</b></div>' +
+                        '<div class="sec-line"><span>ইমেইল ভেরিফাইড</span><b>' + email + '</b></div>';
+                });
+            }
+        };
+        // ===== END SECURITY (admin) =====
 
         // ---- hook navigation (keeps original navTo intact) ----
 
