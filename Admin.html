@@ -1006,6 +1006,14 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 <div class="dash-icon-box" style="background: rgba(0,200,81,0.15); color:#00C851;"><i class="fas fa-trophy"></i></div>
                 <div class="dash-text">সিজন ও টিয়ার</div>
             </div>
+            <div class="dash-item" data-perm="scoreboard" onclick="navTo('scoreboard')">
+                <div class="dash-icon-box" style="background: rgba(0,200,81,0.15); color:#00C851;"><i class="fas fa-table-list"></i></div>
+                <div class="dash-text">স্কোরবোর্ড ও পয়েন্ট টেবিল</div>
+            </div>
+            <div class="dash-item" data-perm="rewarddist" onclick="navTo('rewarddist')">
+                <div class="dash-icon-box" style="background: rgba(255,187,51,0.15); color:#F2A900;"><i class="fas fa-gift"></i></div>
+                <div class="dash-text">রিওয়ার্ড বিতরণ</div>
+            </div>
             <div class="dash-item" data-perm="teammgmt" onclick="navTo('teammgmt')">
                 <div class="dash-icon-box" style="background: rgba(31,91,255,0.15); color:#1F5BFF;"><i class="fas fa-users-gear"></i></div>
                 <div class="dash-text">টিম ম্যানেজমেন্ট প্রো</div>
@@ -2343,6 +2351,43 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         <div class="flat-card">
             <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ব্র্যাকেট তালিকা</div>
             <div id="tb-admin-list"></div>
+        </div>
+    </section>
+    <section id="sec-scoreboard" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ম্যাচ স্কোর এন্ট্রি</div>
+            <div class="form-group"><label class="form-label">ম্যাচ আইডি</label><input type="text" id="sb-matchid" class="form-input"></div>
+            <div class="form-group"><label class="form-label">টিম A</label><input type="text" id="sb-teama" class="form-input"></div>
+            <div class="form-group"><label class="form-label">স্কোর A</label><input type="number" id="sb-scorea" class="form-input" value="0"></div>
+            <div class="form-group"><label class="form-label">টিম B</label><input type="text" id="sb-teamb" class="form-input"></div>
+            <div class="form-group"><label class="form-label">স্কোর B</label><input type="number" id="sb-scoreb" class="form-input" value="0"></div>
+            <div class="form-group"><label class="form-label">উইনার</label><input type="text" id="sb-winner" class="form-input"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.sbAdminSave()">সেভ</button>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">গ্রুপ পয়েন্ট টেবিল এন্ট্রি</div>
+            <div class="form-group"><label class="form-label">টিম</label><input type="text" id="sb-team" class="form-input"></div>
+            <div class="form-group"><label class="form-label">পয়েন্ট</label><input type="number" id="sb-pts" class="form-input" value="0"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.sbAdminTable()">সেভ</button>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">স্কোর তালিকা</div>
+            <div id="sb-admin-list"></div>
+        </div>
+    </section>
+    <section id="sec-rewarddist" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">রিওয়ার্ড বিতরণ</div>
+            <div class="form-group"><label class="form-label">শিরোনাম</label><input type="text" id="rd-title" class="form-input"></div>
+            <div class="form-group"><label class="form-label">UID</label><input type="text" id="rd-uid" class="form-input"></div>
+            <div class="form-group"><label class="form-label">নাম</label><input type="text" id="rd-name" class="form-input"></div>
+            <div class="form-group"><label class="form-label">পরিমাণ</label><input type="number" id="rd-amt" class="form-input" value="0"></div>
+            <div class="form-group"><label class="form-label">মুদ্রা (coin/cash)</label><input type="text" id="rd-cur" class="form-input" value="coin"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.rdAdminDist()">বিতরণ</button>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">বিতরণ লগ</div>
+            <div id="rd-admin-log"></div>
         </div>
     </section>
     <!-- FIREBASE SETUP (owner) -->
@@ -4651,6 +4696,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'notice') { window.loadNoticeAdmin(); }
             if (id === 'teammgmt') { window.loadTeamMgmtAdmin(); }
             if (id === 'tournbracket') { window.loadTournBracketAdmin(); }
+            if (id === 'scoreboard') { window.loadScoreboardAdmin(); }
+            if (id === 'rewarddist') { window.loadRewardDistAdmin(); }
             if (id === 'exportreport') { window.loadExportReportAdmin(); }
             if (id === 'playerreport') { window.loadPlayerReportAdmin(); }
             if (id === 'eventticket') { window.loadEventTicketAdmin(); }
@@ -7176,6 +7223,81 @@ APP KNOWLEDGE:
             window.loadTournBracketAdmin();
         };
         // ===== END TOURN BRACKET (admin) =====
+
+        // ===== SCOREBOARD (admin) =====
+        window.loadScoreboardAdmin = function () {
+            const el = $a('sb-admin-list'); if (el) {
+                el.innerHTML = 'লোড হচ্ছে...';
+                onValue(ref(db, 'match_scores'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    if (!list.length) { el.innerHTML = '<div style="color:#888;font-size:13px">কোনো স্কোর নেই</div>'; return; }
+                    el.innerHTML = list.map(function (sc) {
+                        return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                            '<div style="font-weight:700">' + esc2(sc.matchId || '') + '</div>' +
+                            '<div style="font-size:11px;color:#888">' + esc2(sc.teamA || '') + ' ' + (sc.scoreA || 0) + ' - ' + (sc.scoreB || 0) + ' ' + esc2(sc.teamB || '') + ' · উইনার: ' + esc2(sc.winner || '—') + '</div>' +
+                            '<button class="btn btn-danger" style="margin-top:6px" onclick="window.remove(ref(db,\'match_scores/' + sc.id + '\'))">ডিলিট</button>' +
+                        '</div>';
+                    }).join('');
+                });
+            }
+        };
+        window.sbAdminSave = function () {
+            const matchId = ($a('sb-matchid') && $a('sb-matchid').value || '').trim(); if (!matchId) return;
+            const teamA = ($a('sb-teama') && $a('sb-teama').value || '').trim();
+            const scoreA = Number(($a('sb-scorea') && $a('sb-scorea').value) || 0);
+            const teamB = ($a('sb-teamb') && $a('sb-teamb').value || '').trim();
+            const scoreB = Number(($a('sb-scoreb') && $a('sb-scoreb').value) || 0);
+            const winner = ($a('sb-winner') && $a('sb-winner').value || '').trim();
+            const key = push(ref(db, 'match_scores')).key;
+            set(ref(db, 'match_scores/' + key), { matchId, teamA, scoreA, teamB, scoreB, winner, createdAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 900, showConfirmButton: false });
+            window.loadScoreboardAdmin();
+        };
+        window.sbAdminTable = function () {
+            const team = ($a('sb-team') && $a('sb-team').value || '').trim(); if (!team) return;
+            const pts = Number(($a('sb-pts') && $a('sb-pts').value) || 0);
+            const key = push(ref(db, 'point_table')).key;
+            set(ref(db, 'point_table/' + key), { team, points: pts, createdAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        // ===== END SCOREBOARD (admin) =====
+
+        // ===== REWARD DIST (admin) =====
+        window.loadRewardDistAdmin = function () {
+            const el = $a('rd-admin-log'); if (el) {
+                el.innerHTML = 'লোড হচ্ছে...';
+                onValue(ref(db, 'reward_distributions'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    if (!list.length) { el.innerHTML = '<div style="color:#888;font-size:13px">কোনো লগ নেই</div>'; return; }
+                    el.innerHTML = list.map(function (r) {
+                        return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                            '<div style="font-weight:700">' + esc2(r.title || '') + '</div>' +
+                            '<div style="font-size:11px;color:#888">' + esc2(r.name || r.uid || '') + ' · ' + (r.amount || 0) + ' ' + esc2(r.currency || '') + ' · ' + esc2(r.status || '') + '</div>' +
+                            '<button class="btn btn-danger" style="margin-top:6px" onclick="window.remove(ref(db,\'reward_distributions/' + r.id + '\'))">ডিলিট</button>' +
+                        '</div>';
+                    }).join('');
+                });
+            }
+        };
+        window.rdAdminDist = function () {
+            const title = ($a('rd-title') && $a('rd-title').value || '').trim(); if (!title) return;
+            const uid = ($a('rd-uid') && $a('rd-uid').value || '').trim();
+            const name = ($a('rd-name') && $a('rd-name').value || '').trim();
+            const amt = Number(($a('rd-amt') && $a('rd-amt').value) || 0);
+            const cur = ($a('rd-cur') && $a('rd-cur').value || 'coin').trim();
+            const key = push(ref(db, 'reward_distributions')).key;
+            set(ref(db, 'reward_distributions/' + key), { title, uid, name, amount: amt, currency: cur, status: 'distributed', createdAt: Date.now() });
+            if (cur === 'coin' && uid) {
+                get(ref(db, 'users/' + uid + '/coins')).then(function (s) {
+                    update(ref(db, 'users/' + uid), { coins: Number(s.val() || 0) + amt });
+                });
+            }
+            Swal.fire({ icon: 'success', title: 'বিতরণ হয়েছে', timer: 900, showConfirmButton: false });
+            window.loadRewardDistAdmin();
+        };
+        // ===== END REWARD DIST (admin) =====
 
         // ===== EXPORT REPORT (admin) =====
         window.loadExportReportAdmin = function () { window.erAdminLoad(); };

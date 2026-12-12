@@ -5547,6 +5547,16 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>টুর্নামেন্ট ব্র্যাকেট</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openScoreboard()">
+                    <i class="fas fa-table-list account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>স্কোরবোর্ড ও পয়েন্ট টেবিল</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openRewardDist()">
+                    <i class="fas fa-gift account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>রিওয়ার্ড বিতরণ</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5979,6 +5989,24 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         <div style="padding:14px">
             <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">ব্র্যাকেট</div>
             <div id="tb-view"></div>
+        </div>
+    </section>
+    <section id="scoreboard-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> স্কোরবোর্ড ও পয়েন্ট টেবিল</div>
+        <div style="padding:14px">
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">ম্যাচ স্কোর</div>
+            <div id="sb-scores"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">গ্রুপ পয়েন্ট টেবিল</div>
+            <div id="sb-table"></div>
+        </div>
+    </section>
+    <section id="rewarddist-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> রিওয়ার্ড বিতরণ</div>
+        <div style="padding:14px">
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">আমার রিওয়ার্ড</div>
+            <div id="rd-mine"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">বিতরণ লগ</div>
+            <div id="rd-log"></div>
         </div>
     </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
@@ -7286,6 +7314,8 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'exportreport' ? 'exportreport-screen' :
                            t === 'teammgmt' ? 'teammgmt-screen' :
                            t === 'tournbracket' ? 'tournbracket-screen' :
+                           t === 'scoreboard' ? 'scoreboard-screen' :
+                           t === 'rewarddist' ? 'rewarddist-screen' :
                            t === 'profileadv' ? 'profileadv-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
@@ -12925,6 +12955,49 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         }, {onlyOnce:true});
     };
     // ===== END TOURN BRACKET (player) =====
+
+    // ===== SCOREBOARD (player) =====
+    window.openScoreboard = function() { window.openSubScreen('scoreboard'); window.sbRefresh(); };
+    window.sbRefresh = function() {
+        const el = document.getElementById('sb-scores'); if(el) {
+            onValue(ref(db,'match_scores'), snap => {
+                const d = snap.val()||{};
+                const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+                el.innerHTML = list.map(s=>`<div style="padding:4px 0;border-bottom:1px solid #eee;font-size:12px">${(s.matchId||'').replace(/</g,'&lt;')} · ${s.teamA||''} ${s.scoreA||0} - ${s.scoreB||0} ${s.teamB||''} · উইনার: ${s.winner||'—'}</div>`).join('') || '<div style="color:#888;font-size:12px">কোনো স্কোর নেই</div>';
+            }, {onlyOnce:true});
+        }
+        const tEl = document.getElementById('sb-table'); if(tEl) {
+            onValue(ref(db,'point_table'), snap => {
+                const d = snap.val()||{};
+                const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).sort((a,b)=>(b.points||0)-(a.points||0));
+                tEl.innerHTML = list.map((r,i)=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>${i+1}. ${(r.team||r.name||'').replace(/</g,'&lt;')}</span><b>${r.points||0}</b></div>`).join('') || '<div style="color:#888;font-size:12px">কোনো টেবিল নেই</div>';
+            }, {onlyOnce:true});
+        }
+    };
+    // ===== END SCOREBOARD (player) =====
+
+    // ===== REWARD DIST (player) =====
+    window.openRewardDist = function() { window.openSubScreen('rewarddist'); window.rdRefresh(); };
+    window.rdRefresh = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id);
+        const mine = document.getElementById('rd-mine');
+        if(uid && mine) {
+            onValue(ref(db,'reward_distributions'), snap => {
+                const d = snap.val()||{};
+                const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).filter(r=> r.uid===uid);
+                mine.innerHTML = list.map(r=>`<div style="padding:4px 0;border-bottom:1px solid #eee;font-size:12px">${(r.title||'').replace(/</g,'&lt;')} · ${r.amount||0} ${r.currency||'coin'} · ${r.status||''}</div>`).join('') || '<div style="color:#888;font-size:12px">কোনো রিওয়ার্ড নেই</div>';
+            }, {onlyOnce:true});
+        }
+        const log = document.getElementById('rd-log');
+        if(log) {
+            onValue(ref(db,'reward_distributions'), snap => {
+                const d = snap.val()||{};
+                const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+                log.innerHTML = list.map(r=>`<div style="padding:4px 0;border-bottom:1px solid #eee;font-size:12px">${(r.title||'').replace(/</g,'&lt;')} → ${(r.name||r.uid||'').replace(/</g,'&lt;')} · ${r.amount||0}</div>`).join('') || '<div style="color:#888;font-size:12px">কোনো লগ নেই</div>';
+            }, {onlyOnce:true});
+        }
+    };
+    // ===== END REWARD DIST (player) =====
 
     // ===== END SKINS (player) =====
 
