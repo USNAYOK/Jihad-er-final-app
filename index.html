@@ -5537,6 +5537,16 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>এক্সপোর্ট রিপোর্ট প্রো</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openTeamMgmt()">
+                    <i class="fas fa-users-gear account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>টিম ম্যানেজমেন্ট প্রো</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openTournBracket()">
+                    <i class="fas fa-sitemap account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>টুর্নামেন্ট ব্র্যাকেট</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5948,6 +5958,27 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         <div style="padding:14px">
             <button type="button" class="sec-btn" onclick="window.print()" style="width:100%;margin-bottom:10px">প্রিন্ট ভিউ</button>
             <div id="er-summary"></div>
+        </div>
+    </section>
+    <section id="teammgmt-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> টিম ম্যানেজমেন্ট প্রো</div>
+        <div style="padding:14px">
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">আমার টিম</div>
+            <div id="tm-myteam"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">মেম্বার কিক</div>
+            <input id="tm-kick-uid" class="sp-field" placeholder="UID">
+            <button type="button" class="sec-btn danger" onclick="window.tmKick()">কিক</button>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">টিম ফান্ড ডোনেট</div>
+            <input id="tm-donate" class="sp-field" type="number" placeholder="কয়েন">
+            <button type="button" class="sec-btn" onclick="window.tmDonate()">ডোনেট</button>
+            <div id="tm-fund" style="margin-top:8px;font-size:13px;color:#0B2E7A;font-weight:700"></div>
+        </div>
+    </section>
+    <section id="tournbracket-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> টুর্নামেন্ট ব্র্যাকেট</div>
+        <div style="padding:14px">
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">ব্র্যাকেট</div>
+            <div id="tb-view"></div>
         </div>
     </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
@@ -7253,6 +7284,8 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'eventticket' ? 'eventticket-screen' :
                            t === 'notice' ? 'notice-screen' :
                            t === 'exportreport' ? 'exportreport-screen' :
+                           t === 'teammgmt' ? 'teammgmt-screen' :
+                           t === 'tournbracket' ? 'tournbracket-screen' :
                            t === 'profileadv' ? 'profileadv-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
@@ -12820,6 +12853,78 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         });
     };
     // ===== END EXPORT REPORT (player) =====
+
+    // ===== TEAM MGMT (player) =====
+    window.openTeamMgmt = function() { window.openSubScreen('teammgmt'); window.tmRefresh(); };
+    window.tmRefresh = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id);
+        const el = document.getElementById('tm-myteam');
+        if(!uid) return;
+        get(ref(db,'teams')).then(s=>{
+            const d = s.val()||{};
+            const mine = Object.keys(d).find(k => d[k].members && d[k].members[uid]);
+            if(mine){
+                const t = d[mine];
+                const role = (t.roles && t.roles[uid]) || (t.ownerId===uid?'leader':'member');
+                if(el) el.innerHTML = `<div style="padding:8px 12px;border-radius:10px;background:#E8F5E9;font-weight:700;color:#2E7D32">${(t.name||'').replace(/</g,'&lt;')} · ভূমিকা: ${role}</div>`;
+                const fund = document.getElementById('tm-fund');
+                if(fund) fund.innerText = 'ফান্ড: '+(t.fund||0)+' কয়েন';
+            } else {
+                if(el) el.innerHTML = '<div style="color:#888;font-size:12px">আপনি কোনো টিমে নেই</div>';
+            }
+        });
+    };
+    window.tmKick = function() {
+        const uid = (document.getElementById('tm-kick-uid') && document.getElementById('tm-kick-uid').value || '').trim();
+        if(!uid) return;
+        // find my team
+        const me = activePlayer && (activePlayer.uid||activePlayer.id);
+        get(ref(db,'teams')).then(s=>{
+            const d = s.val()||{};
+            const mine = Object.keys(d).find(k => d[k].members && d[k].members[me]);
+            if(!mine){ Swal.fire('টিম নেই'); return; }
+            update(ref(db,'teams/'+mine+'/members'), { [uid]: null });
+            Swal.fire({icon:'success',title:'কিক হয়েছে',timer:900,showConfirmButton:false});
+        });
+    };
+    window.tmDonate = function() {
+        const amt = Number((document.getElementById('tm-donate') && document.getElementById('tm-donate').value) || 0);
+        if(amt<=0) return;
+        const me = activePlayer && (activePlayer.uid||activePlayer.id);
+        get(ref(db,'teams')).then(s=>{
+            const d = s.val()||{};
+            const mine = Object.keys(d).find(k => d[k].members && d[k].members[me]);
+            if(!mine){ Swal.fire('টিম নেই'); return; }
+            get(ref(db,'users/'+me+'/coins')).then(ss=>{
+                const coins = Number(ss.val()||0);
+                if(coins < amt){ Swal.fire('পর্যাপ্ত কয়েন নেই'); return; }
+                update(ref(db,'users/'+me), { coins: coins - amt });
+                get(ref(db,'teams/'+mine+'/fund')).then(f=>{
+                    update(ref(db,'teams/'+mine), { fund: Number(f.val()||0) + amt });
+                    const key = push(ref(db,'team_donations')).key;
+                    set(ref(db,'team_donations/'+key), { teamId:mine, uid:me, amount:amt, createdAt: Date.now() });
+                    Swal.fire({icon:'success',title:'ডোনেট হয়েছে',timer:900,showConfirmButton:false});
+                    window.tmRefresh();
+                });
+            });
+        });
+    };
+    // ===== END TEAM MGMT (player) =====
+
+    // ===== TOURN BRACKET (player) =====
+    window.openTournBracket = function() { window.openSubScreen('tournbracket'); window.tbRefresh(); };
+    window.tbRefresh = function() {
+        const el = document.getElementById('tb-view'); if(!el) return;
+        onValue(ref(db,'brackets'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+            el.innerHTML = list.map(b => `<div style="border:1px solid #E6EEFA;border-radius:12px;padding:10px;margin-bottom:8px">
+                <div style="font-weight:700;color:#0B2E7A">${(b.name||'').replace(/</g,'&lt;')} · ${b.round||''}</div>
+                <div style="font-size:12px;color:#555">${(b.matchup||'').replace(/</g,'&lt;')}</div>
+            </div>`).join('') || '<div style="color:#888">কোনো ব্র্যাকেট নেই</div>';
+        }, {onlyOnce:true});
+    };
+    // ===== END TOURN BRACKET (player) =====
 
     // ===== END SKINS (player) =====
 
