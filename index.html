@@ -5487,6 +5487,16 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>স্কিন ও কসমেটিক্স</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openCoinShop()">
+                    <i class="fas fa-coins account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>কয়েন শপ ও কুপন</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openSeason()">
+                    <i class="fas fa-trophy account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>সিজন ও টিয়ার</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5787,6 +5797,27 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             <div id="skins-equipped" style="margin-bottom:10px"></div>
             <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">কসমেটিক্স শপ</div>
             <div id="skins-list"></div>
+        </div>
+    </section>
+    <section id="coinshop-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> কয়েন শপ ও কুপন</div>
+        <div style="padding:14px">
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">কয়েন শপ</div>
+            <div id="coinshop-list"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">কুপন রিডিম</div>
+            <input id="coupon-code" class="sp-field" placeholder="কুপন কোড">
+            <button type="button" class="sec-btn" onclick="window.couponRedeem()">রিডিম</button>
+        </div>
+    </section>
+    <section id="season-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> সিজন ও টিয়ার</div>
+        <div style="padding:14px">
+            <div id="season-info" style="margin-bottom:10px"></div>
+            <div id="season-pts" style="margin-bottom:10px"></div>
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">লিডারবোর্ড</div>
+            <div id="season-lb"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">সিজন রিওয়ার্ড</div>
+            <div id="season-rewards"></div>
         </div>
     </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
@@ -7082,6 +7113,8 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'dashsummary' ? 'dashsummary-screen' :
                            t === 'squad' ? 'squad-screen' :
                            t === 'skins' ? 'skins-screen' :
+                           t === 'coinshop' ? 'coinshop-screen' :
+                           t === 'season' ? 'season-screen' :
                            t === 'profileadv' ? 'profileadv-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
@@ -12337,6 +12370,85 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             window.skinsRefresh();
         });
     };
+    // ===== COINSHOP (player) =====
+    window.openCoinShop = function() { window.openSubScreen('coinshop'); window.coinShopRefresh(); };
+    window.coinShopRefresh = function() {
+        const el = document.getElementById('coinshop-list'); if(!el) return;
+        el.innerHTML='লোড হচ্ছে...';
+        onValue(ref(db,'coin_shop'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+            el.innerHTML = list.map(i => `<div style="border:1px solid #E6EEFA;border-radius:12px;padding:10px;margin-bottom:8px">
+                <div style="font-weight:700;color:#0B2E7A">${(i.name||'').replace(/</g,'&lt;')}</div>
+                <div style="font-size:12px;color:#555">${i.desc||''} · ${i.price||0} কয়েন</div>
+                <button class="sec-btn" style="margin-top:6px;width:100%" onclick="window.coinShopBuy('${i.id}','${(i.name||'').replace(/'/g,'')}',${i.price||0})">কিনুন</button>
+            </div>`).join('') || '<div style="color:#888">কোনো আইটেম নেই</div>';
+        }, {onlyOnce:true});
+    };
+    window.coinShopBuy = function(id,name,price) {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid){ Swal.fire('লগইন করুন'); return; }
+        get(ref(db,'users/'+uid+'/coins')).then(s=>{
+            const coins = Number(s.val()||0);
+            if(coins < price){ Swal.fire('পর্যাপ্ত কয়েন নেই'); return; }
+            update(ref(db,'users/'+uid), { coins: coins - price });
+            const key = push(ref(db,'coin_purchases')).key;
+            set(ref(db,'coin_purchases/'+key), { uid, itemId:id, name, price, createdAt:Date.now() });
+            Swal.fire({icon:'success',title:'কেনা হয়েছে',timer:900,showConfirmButton:false});
+        });
+    };
+    window.couponRedeem = function() {
+        const code = (document.getElementById('coupon-code') && document.getElementById('coupon-code').value || '').trim();
+        if(!code) return;
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid){ Swal.fire('লগইন করুন'); return; }
+        get(ref(db,'coupons/'+code)).then(s=>{
+            const c = s.val();
+            if(!c){ Swal.fire('কুপন পাওয়া যায়নি'); return; }
+            if(c.usedBy && c.usedBy[uid]){ Swal.fire('আগেই ব্যবহার করেছেন'); return; }
+            const reward = Number(c.reward||0);
+            if(reward>0){ get(ref(db,'users/'+uid+'/coins')).then(ss=>{ update(ref(db,'users/'+uid), { coins: Number(ss.val()||0)+reward }); }); }
+            update(ref(db,'coupons/'+code+'/usedBy'), { [uid]: Date.now() });
+            const key = push(ref(db,'coupon_redemptions')).key;
+            set(ref(db,'coupon_redemptions/'+key), { uid, code, reward, createdAt: Date.now() });
+            Swal.fire({icon:'success',title:'রিডিম হয়েছে',text: reward+' কয়েন',timer:1500,showConfirmButton:false});
+        });
+    };
+    // ===== END COINSHOP (player) =====
+
+    // ===== SEASON (player) =====
+    window.openSeason = function() { window.openSubScreen('season'); window.seasonRefresh(); };
+    window.seasonRefresh = function() {
+        const el = document.getElementById('season-info'); if(!el) return;
+        get(ref(db,'seasons/current')).then(s=>{
+            const cur = s.val()||{};
+            el.innerHTML = `<div style="font-weight:700;color:#0B2E7A">${cur.name||'সিজন নেই'}</div><div style="font-size:12px;color:#555">${cur.active?'চালু':'বন্ধ'} · শেষ: ${cur.endAt?new Date(cur.endAt).toLocaleDateString():'—'}</div>`;
+        });
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id);
+        const ptsEl = document.getElementById('season-pts');
+        if(uid) get(ref(db,'season_points/'+uid)).then(s=>{
+            const p = Number(s.val()||0);
+            let tier = 'Bronze';
+            if(p>=1000) tier='Diamond'; else if(p>=500) tier='Gold'; else if(p>=200) tier='Silver';
+            if(ptsEl) ptsEl.innerHTML = `<div style="font-size:14px;font-weight:800;color:#0B2E7A">${p} পয়েন্ট</div><div style="font-size:12px;color:#555">টিয়ার: ${tier}</div>`;
+        });
+        const lb = document.getElementById('season-lb');
+        if(lb) {
+            get(ref(db,'season_points')).then(s=>{
+                const d = s.val()||{};
+                const list = Object.keys(d).map(k=>({uid:k, pts:Number(d[k]||0)})).sort((a,b)=>b.pts-a.pts).slice(0,10);
+                lb.innerHTML = list.map((r,i)=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>${i+1}. ${r.uid}</span><b>${r.pts}</b></div>`).join('') || '<div style="color:#888;font-size:12px">কোনো ডেটা নেই</div>';
+            });
+        }
+        const rw = document.getElementById('season-rewards');
+        if(rw) {
+            onValue(ref(db,'season_rewards'), snap=>{
+                const d = snap.val()||{};
+                const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+                rw.innerHTML = list.map(r=>`<div style="padding:4px 0;border-bottom:1px solid #eee;font-size:12px">${(r.title||'').replace(/</g,'&lt;')} · ${r.minPoints||0}+ pts</div>`).join('') || '<div style="color:#888;font-size:12px">কোনো রিওয়ার্ড নেই</div>';
+            }, {onlyOnce:true});
+        }
+    };
+    // ===== END SEASON (player) =====
+
     // ===== END SKINS (player) =====
 
     // ===== END SECURITY (player) =====

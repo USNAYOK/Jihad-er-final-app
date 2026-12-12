@@ -998,6 +998,14 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 <div class="dash-text">ডেটা এক্সপোর্ট</div>
             </div>
             <!-- SMS Payments Icon -->
+            <div class="dash-item" data-perm="coinshop" onclick="navTo('coinshop')">
+                <div class="dash-icon-box" style="background: rgba(255,187,51,0.15); color:#F2A900;"><i class="fas fa-coins"></i></div>
+                <div class="dash-text">কয়েন শপ ও কুপন</div>
+            </div>
+            <div class="dash-item" data-perm="season" onclick="navTo('season')">
+                <div class="dash-icon-box" style="background: rgba(0,200,81,0.15); color:#00C851;"><i class="fas fa-trophy"></i></div>
+                <div class="dash-text">সিজন ও টিয়ার</div>
+            </div>
             <div class="dash-item" data-perm="squad" onclick="navTo('squad')">
                 <div class="dash-icon-box" style="background: rgba(31,91,255,0.15); color:#1F5BFF;"><i class="fas fa-people-group"></i></div>
                 <div class="dash-text">স্কোয়াড টুর্নামেন্ট</div>
@@ -2114,6 +2122,46 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         <div class="flat-card">
             <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">কসমেটিক্স তালিকা</div>
             <div id="skins-admin-list"></div>
+        </div>
+    </section>
+    <section id="sec-coinshop" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">নতুন কয়েন শপ আইটেম</div>
+            <div class="form-group"><label class="form-label">নাম</label><input type="text" id="cs-name" class="form-input"></div>
+            <div class="form-group"><label class="form-label">বিবরণ</label><input type="text" id="cs-desc" class="form-input"></div>
+            <div class="form-group"><label class="form-label">দাম (কয়েন)</label><input type="number" id="cs-price" class="form-input" value="0"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.coinShopAdminAdd()">যোগ</button>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">কয়েন শপ তালিকা</div>
+            <div id="coinshop-admin-list"></div>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">নতুন কুপন</div>
+            <div class="form-group"><label class="form-label">কোড</label><input type="text" id="cp-code" class="form-input"></div>
+            <div class="form-group"><label class="form-label">রিওয়ার্ড (কয়েন)</label><input type="number" id="cp-reward" class="form-input" value="0"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.couponAdminAdd()">যোগ</button>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">কুপন তালিকা</div>
+            <div id="coupon-admin-list"></div>
+        </div>
+    </section>
+    <section id="sec-season" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">সিজন সেটিংস</div>
+            <div id="season-admin-info" style="margin-bottom:8px"></div>
+            <div class="form-group"><label class="form-label">নাম</label><input type="text" id="season-name" class="form-input" value="Season 1"></div>
+            <div class="form-group"><label class="form-label">শেষ (timestamp ms)</label><input type="number" id="season-end" class="form-input" value="0"></div>
+            <label style="display:flex;gap:10px;align-items:center;margin:10px 0;font-weight:700;color:var(--navy)"><input type="checkbox" id="season-active" checked style="width:20px;height:20px"> চালু</label>
+            <button class="btn btn-primary" style="width:100%" onclick="window.seasonAdminSave()">সেভ</button>
+            <button class="btn btn-danger" style="width:100%;margin-top:8px" onclick="window.seasonAdminReset()">পয়েন্ট রিসেট</button>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">রিওয়ার্ড যোগ</div>
+            <div class="form-group"><label class="form-label">শিরোনাম</label><input type="text" id="sr-title" class="form-input"></div>
+            <div class="form-group"><label class="form-label">মিন পয়েন্ট</label><input type="number" id="sr-min" class="form-input" value="0"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.seasonRewardAdd()">যোগ</button>
         </div>
     </section>
     <!-- FIREBASE SETUP (owner) -->
@@ -4413,6 +4461,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'dataexport') { window.loadDataExportAdmin(); }
             if (id === 'squad') { window.loadSquadAdmin(); }
             if (id === 'skins') { window.loadSkinsAdmin(); }
+            if (id === 'coinshop') { window.loadCoinShopAdmin(); }
+            if (id === 'season') { window.loadSeasonAdmin(); }
             if (id === 'support') { paintSupport(); }
             if (id === 'reports') { renderReports(); }
             if (id === 'shop') { paintShopAdmin(); }
@@ -6566,6 +6616,86 @@ APP KNOWLEDGE:
             window.loadSkinsAdmin();
         };
         // ===== END SKINS (admin) =====
+
+        // ===== COINSHOP (admin) =====
+        window.loadCoinShopAdmin = function () {
+            const el = $a('coinshop-admin-list'); if (el) {
+                el.innerHTML = 'লোড হচ্ছে...';
+                onValue(ref(db, 'coin_shop'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    if (!list.length) { el.innerHTML = '<div style="color:#888;font-size:13px">কোনো আইটেম নেই</div>'; return; }
+                    el.innerHTML = list.map(function (i) {
+                        return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                            '<div style="font-weight:700">' + esc2(i.name || '') + '</div>' +
+                            '<div style="font-size:11px;color:#888">' + (i.price || 0) + ' কয়েন</div>' +
+                            '<button class="btn btn-danger" style="margin-top:6px" onclick="window.remove(ref(db,\'coin_shop/' + i.id + '\'))">ডিলিট</button>' +
+                        '</div>';
+                    }).join('');
+                });
+            }
+            const cEl = $a('coupon-admin-list'); if (cEl) {
+                onValue(ref(db, 'coupons'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ code: k }, d[k]); });
+                    if (!list.length) { cEl.innerHTML = '<div style="color:#888;font-size:13px">কোনো কুপন নেই</div>'; return; }
+                    cEl.innerHTML = list.map(function (c) {
+                        return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                            '<div style="font-weight:700">' + esc2(c.code || '') + '</div>' +
+                            '<div style="font-size:11px;color:#888">রিওয়ার্ড: ' + (c.reward || 0) + ' কয়েন</div>' +
+                            '<button class="btn btn-danger" style="margin-top:6px" onclick="window.remove(ref(db,\'coupons/' + c.code + '\'))">ডিলিট</button>' +
+                        '</div>';
+                    }).join('');
+                });
+            }
+        };
+        window.coinShopAdminAdd = function () {
+            const name = ($a('cs-name') && $a('cs-name').value || '').trim(); if (!name) return;
+            const price = Number(($a('cs-price') && $a('cs-price').value) || 0);
+            const desc = ($a('cs-desc') && $a('cs-desc').value || '').trim();
+            const key = push(ref(db, 'coin_shop')).key;
+            set(ref(db, 'coin_shop/' + key), { name, price, desc, createdAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'যোগ হয়েছে', timer: 900, showConfirmButton: false });
+            window.loadCoinShopAdmin();
+        };
+        window.couponAdminAdd = function () {
+            const code = ($a('cp-code') && $a('cp-code').value || '').trim(); if (!code) return;
+            const reward = Number(($a('cp-reward') && $a('cp-reward').value) || 0);
+            set(ref(db, 'coupons/' + code), { reward, createdAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'যোগ হয়েছে', timer: 900, showConfirmButton: false });
+            window.loadCoinShopAdmin();
+        };
+        // ===== END COINSHOP (admin) =====
+
+        // ===== SEASON (admin) =====
+        window.loadSeasonAdmin = function () {
+            const el = $a('season-admin-info'); if (el) {
+                onValue(ref(db, 'seasons/current'), function (s) {
+                    const c = s.val() || {};
+                    el.innerHTML = '<div style="font-size:13px">নাম: ' + esc2(c.name || '—') + ' · ' + (c.active ? 'চালু' : 'বন্ধ') + '</div>';
+                });
+            }
+        };
+        window.seasonAdminSave = function () {
+            const name = ($a('season-name') && $a('season-name').value || '').trim() || 'Season 1';
+            const active = !!($a('season-active') && $a('season-active').checked);
+            const endAt = Number(($a('season-end') && $a('season-end').value) || 0);
+            set(ref(db, 'seasons/current'), { name, active, endAt, updatedAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 900, showConfirmButton: false });
+            window.loadSeasonAdmin();
+        };
+        window.seasonAdminReset = function () {
+            remove(ref(db, 'season_points'));
+            Swal.fire({ icon: 'success', title: 'রিসেট হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        window.seasonRewardAdd = function () {
+            const title = ($a('sr-title') && $a('sr-title').value || '').trim(); if (!title) return;
+            const minPoints = Number(($a('sr-min') && $a('sr-min').value) || 0);
+            const key = push(ref(db, 'season_rewards')).key;
+            set(ref(db, 'season_rewards/' + key), { title, minPoints, createdAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'যোগ হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        // ===== END SEASON (admin) =====
 
         // ===== END DATA EXPORT (admin) =====
 
