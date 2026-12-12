@@ -1006,6 +1006,14 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 <div class="dash-icon-box" style="background: rgba(0,200,81,0.15); color:#00C851;"><i class="fas fa-trophy"></i></div>
                 <div class="dash-text">সিজন ও টিয়ার</div>
             </div>
+            <div class="dash-item" data-perm="playerreport" onclick="navTo('playerreport')">
+                <div class="dash-icon-box" style="background: rgba(255,68,68,0.15); color:#FF4444;"><i class="fas fa-flag"></i></div>
+                <div class="dash-text">প্লেয়ার রিপোর্ট ও পেনাল্টি</div>
+            </div>
+            <div class="dash-item" data-perm="eventticket" onclick="navTo('eventticket')">
+                <div class="dash-icon-box" style="background: rgba(255,187,51,0.15); color:#F2A900;"><i class="fas fa-ticket"></i></div>
+                <div class="dash-text">ইভেন্ট টিকিট ও এন্ট্রি ফি</div>
+            </div>
             <div class="dash-item" data-perm="analytics" onclick="navTo('analytics')">
                 <div class="dash-icon-box" style="background: rgba(31,91,255,0.15); color:#1F5BFF;"><i class="fas fa-chart-line"></i></div>
                 <div class="dash-text">অ্যানালিটিক্স প্রো</div>
@@ -2226,6 +2234,45 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         <div class="flat-card">
             <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">পেন্ডিং রেজাল্ট</div>
             <div id="mv-admin-list"></div>
+        </div>
+    </section>
+    <section id="sec-playerreport" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">রিপোর্ট তালিকা</div>
+            <div id="pr-admin-list"></div>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">পেনাল্টি যোগ</div>
+            <div class="form-group"><label class="form-label">UID</label><input type="text" id="pr-uid" class="form-input"></div>
+            <div class="form-group"><label class="form-label">পয়েন্ট</label><input type="number" id="pr-points" class="form-input" value="0"></div>
+            <div class="form-group"><label class="form-label">নোট</label><input type="text" id="pr-note" class="form-input"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.prAdminPenalty()">যোগ</button>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">সাসপেন্ড</div>
+            <div class="form-group"><label class="form-label">UID</label><input type="text" id="pr-susp-uid" class="form-input"></div>
+            <button class="btn btn-danger" style="width:100%" onclick="window.prAdminSuspend()">সাসপেন্ড</button>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">আপিল তালিকা</div>
+            <div id="pr-admin-appeals"></div>
+        </div>
+    </section>
+    <section id="sec-eventticket" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">নতুন পেইড ইভেন্ট</div>
+            <div class="form-group"><label class="form-label">শিরোনাম</label><input type="text" id="et-title" class="form-input"></div>
+            <div class="form-group"><label class="form-label">এন্ট্রি ফি</label><input type="number" id="et-fee" class="form-input" value="0"></div>
+            <div class="form-group"><label class="form-label">স্লট</label><input type="number" id="et-slots" class="form-input" value="0"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.etAdminAdd()">যোগ</button>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ইভেন্ট তালিকা</div>
+            <div id="et-admin-list"></div>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ওয়েটলিস্ট</div>
+            <div id="et-admin-wait"></div>
         </div>
     </section>
     <!-- FIREBASE SETUP (owner) -->
@@ -4531,6 +4578,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'settingsadv') { window.loadSettingsAdvAdmin(); }
             if (id === 'analytics') { window.loadAnalyticsAdmin(); }
             if (id === 'matchverify') { window.loadMatchVerifyAdmin(); }
+            if (id === 'playerreport') { window.loadPlayerReportAdmin(); }
+            if (id === 'eventticket') { window.loadEventTicketAdmin(); }
             if (id === 'support') { paintSupport(); }
             if (id === 'reports') { renderReports(); }
             if (id === 'shop') { paintShopAdmin(); }
@@ -6878,6 +6927,92 @@ APP KNOWLEDGE:
             }
         };
         // ===== END MATCH VERIFY (admin) =====
+
+        // ===== PLAYER REPORT (admin) =====
+        window.loadPlayerReportAdmin = function () {
+            const el = $a('pr-admin-list'); if (el) {
+                el.innerHTML = 'লোড হচ্ছে...';
+                onValue(ref(db, 'player_reports'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    if (!list.length) { el.innerHTML = '<div style="color:#888;font-size:13px">কোনো রিপোর্ট নেই</div>'; return; }
+                    el.innerHTML = list.map(function (r) {
+                        return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                            '<div style="font-weight:700">' + esc2(r.target || '') + ' · ' + esc2(r.reason || '') + '</div>' +
+                            '<div style="font-size:11px;color:#888">by ' + esc2(r.reporterName || r.reporterUid || '') + ' · ' + esc2(r.status || 'pending') + '</div>' +
+                            (r.detail ? '<div style="font-size:11px;margin:4px 0">' + esc2(r.detail) + '</div>' : '') +
+                            '<div style="display:flex;gap:6px;margin-top:6px">' +
+                            '<button class="sec-btn" style="flex:1;margin:0" onclick="window.update(ref(db,\'player_reports/' + r.id + '\'),{status:\'reviewed\'})">রিভিউ</button>' +
+                            '<button class="sec-btn danger" style="flex:1;margin:0" onclick="window.remove(ref(db,\'player_reports/' + r.id + '\'))">ডিলিট</button>' +
+                            '</div></div>';
+                    }).join('');
+                });
+            }
+            const apEl = $a('pr-admin-appeals'); if (apEl) {
+                onValue(ref(db, 'penalty_appeals'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    apEl.innerHTML = list.map(function (a) {
+                        return '<div style="padding:6px 0;border-bottom:1px solid #eee;font-size:12px">' + esc2(a.uid || '') + ' · ' + esc2(a.status || 'pending') + (a.reason ? ' · ' + esc2(a.reason) : '') +
+                            ' <button onclick="window.update(ref(db,\'penalty_appeals/' + a.id + '\'),{status:\'approved\'})" style="margin-left:6px">অনুমোদন</button></div>';
+                    }).join('') || '<div style="color:#888;font-size:12px">কোনো আপিল নেই</div>';
+                });
+            }
+        };
+        window.prAdminPenalty = function () {
+            const uid = ($a('pr-uid') && $a('pr-uid').value || '').trim(); if (!uid) return;
+            const pts = Number(($a('pr-points') && $a('pr-points').value) || 0);
+            const note = ($a('pr-note') && $a('pr-note').value || '').trim();
+            get(ref(db, 'penalties/' + uid)).then(function (s) {
+                const cur = s.val() || {};
+                set(ref(db, 'penalties/' + uid), { points: (cur.points || 0) + pts, note: note || cur.note || '', updatedAt: Date.now() });
+                Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 900, showConfirmButton: false });
+            });
+        };
+        window.prAdminSuspend = function () {
+            const uid = ($a('pr-susp-uid') && $a('pr-susp-uid').value || '').trim(); if (!uid) return;
+            update(ref(db, 'users/' + uid), { suspended: true });
+            Swal.fire({ icon: 'success', title: 'সাসপেন্ড হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        // ===== END PLAYER REPORT (admin) =====
+
+        // ===== EVENT TICKET (admin) =====
+        window.loadEventTicketAdmin = function () {
+            const el = $a('et-admin-list'); if (el) {
+                el.innerHTML = 'লোড হচ্ছে...';
+                onValue(ref(db, 'paid_events'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    if (!list.length) { el.innerHTML = '<div style="color:#888;font-size:13px">কোনো ইভেন্ট নেই</div>'; return; }
+                    el.innerHTML = list.map(function (e) {
+                        return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                            '<div style="font-weight:700">' + esc2(e.title || '') + '</div>' +
+                            '<div style="font-size:11px;color:#888">ফি: ' + (e.fee || 0) + ' · স্লট: ' + (e.slots || 0) + ' · বুকড: ' + (e.booked || 0) + '</div>' +
+                            '<button class="btn btn-danger" style="margin-top:6px" onclick="window.remove(ref(db,\'paid_events/' + e.id + '\'))">ডিলিট</button>' +
+                        '</div>';
+                    }).join('');
+                });
+            }
+            const wEl = $a('et-admin-wait'); if (wEl) {
+                onValue(ref(db, 'waitlist'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    wEl.innerHTML = list.map(function (w) {
+                        return '<div style="padding:4px 0;border-bottom:1px solid #eee;font-size:12px">' + esc2(w.name || w.uid || '') + ' → ' + esc2(w.eventId || '') + '</div>';
+                    }).join('') || '<div style="color:#888;font-size:12px">কোনো ওয়েটলিস্ট নেই</div>';
+                });
+            }
+        };
+        window.etAdminAdd = function () {
+            const title = ($a('et-title') && $a('et-title').value || '').trim(); if (!title) return;
+            const fee = Number(($a('et-fee') && $a('et-fee').value) || 0);
+            const slots = Number(($a('et-slots') && $a('et-slots').value) || 0);
+            const key = push(ref(db, 'paid_events')).key;
+            set(ref(db, 'paid_events/' + key), { title, fee, slots, booked: 0, createdAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'যোগ হয়েছে', timer: 900, showConfirmButton: false });
+            window.loadEventTicketAdmin();
+        };
+        // ===== END EVENT TICKET (admin) =====
 
         // ===== END DATA EXPORT (admin) =====
 
