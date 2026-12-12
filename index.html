@@ -237,8 +237,7 @@
             <div class="money-lead">অ্যাকাউন্টের তথ্য</div>
             <div class="prof-meta" id="prof-account"></div>
             <div style="display:flex;gap:8px;margin:8px 0;">
-                <button type="button" class="sec-btn" onclick="window.openEbdAi()" style="flex:1">Ask AI</button>
-                <button type="button" class="sec-btn" onclick="window.openHelpCenter()" style="flex:1">Support</button>
+                <button type="button" class="sec-btn" onclick="window.openEbdAi()" style="width:100%">Ask AI</button>
             </div>
             <div class="prof-settings">
                 <div onclick="window.openSubScreen('edit-profile')"><i class="fas fa-pen"></i> নাম বদলান</div>
@@ -294,6 +293,10 @@
                 </div><div class="account-menu-row" onclick="window.openPrefs()">
                     <i class="fas fa-gear account-menu-glyph" style="color:#41598A"></i>
                     <span>সেটিংস</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div><div class="account-menu-row" onclick="window.openSupportLinks()">
+                    <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="account-menu-glyph" style="width:36px;height:36px;border-radius:50%;object-fit:cover;" alt="logo">
+                    <span>Support</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>                <div class="account-menu-row" onclick="window.openSubScreen('allfeatures')">
                     <i class="fas fa-th-large account-menu-glyph" style="color:#1F5BFF"></i>
@@ -3316,6 +3319,34 @@
     }
     window.openHelpCenter = openHelpDesk;
     window.closeSupport = closeSupport;
+    window.openSupportLinks = function() {
+        try {
+            var modal = document.getElementById('support-links-sheet');
+            var body = document.getElementById('support-links-body');
+            var logo = document.getElementById('support-links-logo');
+            var em = document.getElementById('boot-emblem');
+            if (logo && em && em.src) logo.src = em.src;
+            if (body) body.innerHTML = 'লোড হচ্ছে...';
+            if (modal) modal.classList.add('active');
+            if (typeof db === 'undefined' || !db) { if (body) body.innerHTML = '<div style="text-align:center;padding:20px;color:#71819A;">লিংক এখনো দেওয়া হয়নি</div>'; return; }
+            get(ref(db, 'app_settings/support_links')).then(function(snap) {
+                var d = snap.val() || {};
+                var items = [
+                    { key: 'whatsapp', label: 'WhatsApp', icon: 'fab fa-whatsapp', color: '#25D366' },
+                    { key: 'imo', label: 'IMO', icon: 'fas fa-comment-dots', color: '#0088CC' },
+                    { key: 'facebook', label: 'Facebook', icon: 'fab fa-facebook', color: '#1877F2' },
+                    { key: 'instagram', label: 'Instagram', icon: 'fab fa-instagram', color: '#E4405F' },
+                    { key: 'youtube', label: 'YouTube', icon: 'fab fa-youtube', color: '#FF0000' }
+                ];
+                var links = items.filter(function(it) { return !!d[it.key]; });
+                if (!links.length) { body.innerHTML = '<div style="text-align:center;padding:20px;color:#71819A;">লিংক এখনো দেওয়া হয়নি</div>'; return; }
+                body.innerHTML = links.map(function(it) {
+                    return '<a href="' + d[it.key] + '" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:8px;border-radius:10px;background:#F2F6FD;text-decoration:none;color:#0B2E7A;font-weight:700;"><i class="' + it.icon + '" style="color:' + it.color + ';font-size:20px;width:24px;text-align:center;"></i><span>' + it.label + '</span><i class="fas fa-arrow-up-right-from-square" style="margin-left:auto;color:#94a3b8;"></i></a>';
+                }).join('');
+            }).catch(function() { body.innerHTML = '<div style="text-align:center;padding:20px;color:#71819A;">লিংক এখনো দেওয়া হয়নি</div>'; });
+        } catch (_) {}
+    };
+    window.closeSupportLinks = function() { var m = document.getElementById('support-links-sheet'); if (m) m.classList.remove('active'); };
     window.sptab = (t) => {
         spTab = t;
         document.querySelectorAll('[data-sptab]').forEach(e => e.classList.toggle('on', e.dataset.sptab === t));
@@ -8968,7 +8999,6 @@ async function retryLast() {
 }
 function boot() {
   mount();
-  profileEntry();
   subscribeConfig();
   if (auth && FB) {
     onAuthStateChanged(auth, (u) => {
@@ -9145,19 +9175,15 @@ window.EBD_AI_PLAYER = {
     </div>
 </div>
 <div id="site-bar"><i class="fas fa-bullhorn"></i><span id="site-bar-text"></span></div>
-<button type="button" class="ai-fab" id="ai-fab" onclick="window.openAiHelp()" title="AI সহায়ক"><i class="fas fa-wand-magic-sparkles"></i></button>
-<div class="ai-sheet" id="ai-sheet" onclick="if(event.target===this) window.closeAiHelp()">
-    <div class="ai-card">
-        <div class="ai-head">
-            <div class="ai-mark"><i class="fas fa-wand-magic-sparkles"></i></div>
-            <div class="ai-title">AI সহায়ক <small>শুধু প্রশ্নের উত্তর দেবে</small></div>
-            <button type="button" class="ai-close" onclick="window.closeAiHelp()"><i class="fas fa-xmark"></i></button>
+<div id="support-links-sheet" class="modal" onclick="if(event.target===this) window.closeSupportLinks()">
+    <div class="sheet-card" style="max-width:420px;margin:auto;overflow:hidden;">
+        <div style="padding:18px;text-align:center;border-bottom:1px solid #eee;">
+            <img id="support-links-logo" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" style="width:48px;height:48px;border-radius:50%;object-fit:cover;margin-bottom:8px;">
+            <div style="font-weight:800;font-size:18px;color:#0B2E7A;">Support</div>
         </div>
-        <div class="ai-msgs" id="ai-msgs"></div>
-        <div class="ai-chips" id="ai-chips"></div>
-        <div class="ai-in">
-            <input type="text" id="ai-input" placeholder="আপনার প্রশ্ন লিখুন" onkeydown="if(event.key==='Enter') window.askAiHelp()">
-            <button type="button" id="ai-send" onclick="window.askAiHelp()">পাঠান</button>
+        <div id="support-links-body" style="padding:16px;min-height:80px;"></div>
+        <div style="padding:0 16px 16px;">
+            <button type="button" class="sec-btn" style="width:100%" onclick="window.closeSupportLinks()">বন্ধ</button>
         </div>
     </div>
 </div>
