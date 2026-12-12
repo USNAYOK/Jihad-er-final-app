@@ -4545,7 +4545,7 @@
                 return `<div class="u-card">
                     <div class="u-head">
                         <div class="u-av">${eh(name.trim().charAt(0).toUpperCase() || '?')}</div>
-                        <div class="u-id"><div class="u-name">${eh(name)}</div><div class="u-sub">${eh(u.email || '')}</div><div class="u-sub">${eh(u.phone || '')}</div></div>
+                        <div class="u-id"><div class="u-name">${eh(name)}${u.vip === true ? ' <i class="fas fa-circle-check" style="color:#1D9BF0"></i>' : ''}</div><div class="u-sub">${eh(u.email || '')}</div><div class="u-sub">${eh(u.phone || '')}</div></div>
                         <button class="u-pin" onclick="copyText('${eh(u.support_pin || '')}')">SUPPORT PIN<b>${eh(u.support_pin || '······')}</b></button>
                     </div>
                     <div class="u-grid">
@@ -4562,11 +4562,23 @@
                         <button class="btn btn-primary" onclick="openPlayerPage('${eh(u.uid)}')"><i class="fas fa-id-card"></i> Player Page</button>
                         <button class="btn btn-primary" onclick="userHistory('${eh(u.uid)}')"><i class="fas fa-clock-rotate-left"></i> Full History</button>
                         ${canAccess('users') ? `<button class="btn btn-primary" onclick="editUserBalance('${eh(u.uid)}', ${u.deposit || 0}, ${u.winning || 0})"><i class="fas fa-wallet"></i> Edit Balance</button>` : `<button class="btn" disabled style="opacity:.45;cursor:not-allowed"><i class="fas fa-lock"></i> বন্ধ</button>`}
+                        ${canAccess('users') ? (u.vip === true ? `<button class="btn btn-danger" onclick="window.toggleUserBlueTick('${eh(u.uid)}')"><i class="fas fa-circle-check"></i> ব্লু টিক সরান</button>` : `<button class="btn btn-primary" onclick="window.toggleUserBlueTick('${eh(u.uid)}')"><i class="fas fa-circle-check"></i> ব্লু টিক দিন</button>`) : ''}
                     </div>
                 </div>`;
             }).join('') + (users.length > 50 ? `<div style="text-align:center;color:#71819A;padding:10px;font-size:13px">Showing 50 of ${users.length} — search to find others</div>` : '') +
                 (users.length === 0 ? '<div style="text-align:center;color:#71819A;padding:20px">No users found</div>' : '');
         }
+        window.toggleUserBlueTick = async (uid) => {
+            const u = allUsers.find(x => x.uid === uid) || {};
+            const has = u.vip === true;
+            const r = await Swal.fire({ title: has ? 'ব্লু টিক সরাবেন?' : 'ব্লু টিক দেবেন?', text: has ? 'এই ইউজারের ব্লু টিক সরানো হবে।' : 'এই ইউজারকে ব্লু টিক দেওয়া হবে।', icon: 'question', showCancelButton: true, confirmButtonText: has ? 'সরান' : 'দিন', cancelButtonText: 'না' });
+            if (!r.isConfirmed) return;
+            try {
+                await update(ref(db, 'users/' + uid), { vip: !has });
+                await update(ref(db, 'public_profiles/' + uid), { vip: !has });
+                Swal.fire({ icon: 'success', title: has ? 'ব্লু টিক সরানো হয়েছে' : 'ব্লু টিক দেওয়া হয়েছে', timer: 1200, showConfirmButton: false });
+            } catch (e) { Swal.fire('ব্যর্থ', e.message || 'সমস্যা হয়েছে', 'error'); }
+        };
         window.copyText = (t) => { if(!t) return; try { navigator.clipboard.writeText(t); } catch(e) {} Swal.fire({icon:'success', title:'Copied', text:t, timer:900, showConfirmButton:false}); };
         window.filterUsers = () => {
             const q = (document.getElementById('user-search').value || '').trim().toLowerCase();
