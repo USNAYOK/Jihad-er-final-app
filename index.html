@@ -236,6 +236,11 @@
                     <span>সব ফিচার</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openApkDownload()" style="background:linear-gradient(90deg,#0EA5E9,#22C55E); color:#fff; border-radius:10px; margin-top:6px;">
+                    <i class="fas fa-download account-menu-glyph" style="color:#fff"></i>
+                    <span style="font-size:13px; font-weight:700;">APK Download</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#fff;"></i>
+                </div>
 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -3838,94 +3843,185 @@
     async function confirmInstantTopup(method) {
         try { await _instantTopupJob(method); }
         catch (e) { console.error(e); showWait(false); Swal.fire({ icon: 'error', title: 'Error', text: 'Something went wrong. Check internet and try again.' }); }
+        finally {
+            window.__depBusy = false;
+            const btn = document.querySelector('.topup-verify');
+            if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+        }
     }
     async function _instantTopupJob(method) {
         if (!activePlayer) return;
-        const trxId = document.getElementById('channel-tx-' + method).value.trim();
-        if (!trxId) return Swal.fire({ icon: 'warning', title: 'Oops...', text: 'Please enter Transaction ID' });
+        const txEl = document.getElementById('channel-tx-' + method);
+        let trxId = (txEl ? txEl.value : '').trim().replace(/\s+/g, '');
+        if (!trxId) {
+            showWait(false);
+            return Swal.fire({ icon: 'warning', title: 'Oops...', text: 'ট্রানজেকশন আইডি লিখুন।' });
+        }
+        if (trxId.length < 6) {
+            showWait(false);
+            return Swal.fire({ icon: 'warning', title: 'Oops...', text: 'ট্রানজেকশন আইডি খুব ছোট। পুরো আইডি লিখুন।' });
+        }
+        if (!/^[A-Za-z0-9-]+$/.test(trxId)) {
+            showWait(false);
+            return Swal.fire({ icon: 'warning', title: 'Oops...', text: 'ট্রানজেকশন আইডিতে শুধু ইংরেজি অক্ষর, সংখ্যা আর হাইফেন থাকবে।' });
+        }
         showWait(true);
 
-        // 1) এই TrxID আগে ইউজ হয়েছে কিনা (sms_payments)
-        const usedSnap = await get(ref(db, `sms_payments/${trxId}`));
-        if (usedSnap.exists() && usedSnap.val() && usedSnap.val().status === 'used') {
-            showWait(false);
-            return Swal.fire({ icon: 'error', title: 'Failed', text: 'এই TrxID আগে ব্যবহার হয়েছে' });
-        }
-
-        // 1b) পুরনো Auto Pay পথে ব্যবহৃত কিনা
-        const usedOld = await get(ref(db, `Auto Pay/${trxId}`));
-        if (usedOld.exists()) {
-            showWait(false);
-            return Swal.fire({ icon: 'error', title: 'Failed', text: 'এই TrxID আগে ব্যবহার হয়েছে' });
-        }
+        const needle = String(trxId).trim().toLowerCase();
 
         // 2) অ্যাপ থেকে পাঠানো SMS-এ TrxID খোঁজো
-        const inboxSnap = await get(ref(db, 'sms_inbox'));
-        const inboxData = inboxSnap.exists() ? inboxSnap.val() : {};
         let matched = null;
-        const needle = String(trxId).trim().toLowerCase();
-        for (const [id, s] of Object.entries(inboxData)) {
-            const keyMatch = String(id).trim().toLowerCase() === needle;
-            const trxMatch = !!(s && s.trxId && String(s.trxId).trim().toLowerCase() === needle);
-            if (keyMatch || trxMatch) {
-                matched = { id, ...(s || {}) };
-                break;
+        try {
+            const inboxSnap = await get(ref(db, 'sms_inbox'));
+            const inboxData = inboxSnap.exists() ? inboxSnap.val() : {};
+            for (const [id, s] of Object.entries(inboxData || {})) {
+                const keyMatch = String(id).trim().toLowerCase() === needle;
+                const trxMatch = !!(s && s.trxId && String(s.trxId).trim().toLowerCase() === needle);
+                if (keyMatch || trxMatch) {
+                    matched = { id: String(id).trim(), ...(s || {}) };
+                    break;
+                }
             }
+        } catch (_) {
+            showWait(false);
+            return Swal.fire({ icon: 'error', title: 'Error', text: 'ইন্টারনেট সমস্যা। আবার চেষ্টা করুন।' });
         }
 
         // 3) পুরনো Auto Pay + XNXANIKPAY ফলব্যাক (কাস্টম TrxID)
         if (!matched) {
-            const apiSnap = await get(ref(db, 'XNXANIKPAY'));
-            if (apiSnap.exists()) {
-                Object.values(apiSnap.val()).forEach(p => {
-                    if (p && p.txid && String(p.txid).trim().toLowerCase() === needle) {
-                        matched = { amount: p.amount, legacy: true };
+            try {
+                const apiSnap = await get(ref(db, 'XNXANIKPAY'));
+                if (apiSnap.exists()) {
+                    const vals = Object.values(apiSnap.val() || {});
+                    for (const p of vals) {
+                        if (p && p.txid && String(p.txid).trim().toLowerCase() === needle) {
+                            matched = { amount: p.amount, legacy: true };
+                            break;
+                        }
                     }
-                });
+                }
+            } catch (_) {}
+        }
+
+        if (!matched) {
+            showWait(false);
+            return Swal.fire({ icon: 'error', title: 'Invalid', text: 'এই TrxID এখনো পাওয়া যায়নি — SMS আসার ১-২ মিনিট পর আবার চেষ্টা করুন' });
+        }
+
+        const amount = parseFloat(matched.amount) || 0;
+        if (!(amount > 0)) {
+            showWait(false);
+            return Swal.fire({ icon: 'error', title: 'Invalid', text: 'এই TrxID-এর পরিমাণ পাওয়া যায়নি। আবার চেষ্টা করুন।' });
+        }
+
+        // canonical TrxID (case-stable)
+        const canonical = (matched && matched.id) ? String(matched.id).trim() : trxId;
+
+        // 1) এই TrxID আগে ইউজ হয়েছে কিনা (case-insensitive scan)
+        let alreadyUsed = false;
+        try {
+            const paySnap = await get(ref(db, 'sms_payments'));
+            if (paySnap.exists()) {
+                const pd = paySnap.val() || {};
+                for (const [k, v] of Object.entries(pd)) {
+                    if (String(k).trim().toLowerCase() === canonical.toLowerCase()) { alreadyUsed = true; break; }
+                    if (v && v.status === 'used') {
+                        const vTrx = (v.trxId || v.txID || v.txid || '').toString().trim().toLowerCase();
+                        if (vTrx && vTrx === canonical.toLowerCase()) { alreadyUsed = true; break; }
+                    }
+                }
+            }
+        } catch (_) {}
+        if (!alreadyUsed) {
+            try {
+                const oldSnap = await get(ref(db, `Auto Pay/${canonical}`));
+                if (oldSnap.exists()) alreadyUsed = true;
+            } catch (_) {}
+        }
+        // also check raw user input variant in Auto Pay
+        if (!alreadyUsed && canonical.toLowerCase() !== trxId.toLowerCase()) {
+            try {
+                const oldSnap2 = await get(ref(db, `Auto Pay/${trxId}`));
+                if (oldSnap2.exists()) alreadyUsed = true;
+            } catch (_) {}
+        }
+        if (alreadyUsed) {
+            showWait(false);
+            return Swal.fire({ icon: 'error', title: 'Failed', text: 'এই TrxID আগে ব্যবহার হয়েছে' });
+        }
+
+        // Atomic claim: sms_payments/${canonical} শুধু তখনই লেখা হবে যখন আগে নেই/used নয়
+        let claimed = false;
+        try {
+            const claimTx = await runTransaction(ref(db, `sms_payments/${canonical}`), cur => {
+                if (cur && cur.status === 'used') return undefined;
+                return {
+                    amount, method, matchedSmsId: (matched && matched.id) ? matched.id : null,
+                    usedBy: activePlayer.uid, status: 'used', time: serverTimestamp(),
+                    trxId: canonical
+                };
+            });
+            if (!claimTx.committed) {
+                showWait(false);
+                return Swal.fire({ icon: 'error', title: 'Failed', text: 'এই TrxID আগে ব্যবহার হয়েছে' });
+            }
+            claimed = true;
+        } catch (e) {
+            showWait(false);
+            return Swal.fire({ icon: 'error', title: 'Error', text: 'যাচাই করা যায়নি। ইন্টারনেট চেক করে আবার চেষ্টা করুন।' });
+        }
+
+        // Balance add: fresh read + update only the deposit field (no full-object overwrite)
+        let newDeposit = 0;
+        let balOk = false;
+        for (let attempt = 0; attempt < 3 && !balOk; attempt++) {
+            try {
+                const uSnap = await get(ref(db, 'users/' + activePlayer.uid));
+                const cur = (uSnap && uSnap.val()) || {};
+                const prev = (cur.deposit === undefined || cur.deposit === null) ? 0 : (Number(cur.deposit) || 0);
+                newDeposit = prev + amount;
+                await update(ref(db, 'users/' + activePlayer.uid), { deposit: newDeposit });
+                balOk = true;
+            } catch (e) {
+                balOk = false;
             }
         }
 
-        if (matched) {
-            const amount = parseFloat(matched.amount) || 0;
-            let newDeposit = amount;
-            try {
-                await runTransaction(ref(db, 'users/' + activePlayer.uid), cur => {
-                    if (!cur) return;
-                    cur.deposit = (Number(cur.deposit) || 0) + amount;
-                    return cur;
-                });
-                const fresh = await get(ref(db, 'users/' + activePlayer.uid));
-                newDeposit = Number((fresh && fresh.val() && fresh.val().deposit) || amount);
-            } catch (_) {
-                try {
-                    const uSnap = await get(ref(db, 'users/' + activePlayer.uid));
-                    const cur = (uSnap && uSnap.val()) || {};
-                    newDeposit = (Number(cur.deposit) || 0) + amount;
-                    await update(ref(db, 'users/' + activePlayer.uid), { deposit: newDeposit });
-                } catch (_) {}
+        // ensure newDeposit reflects server (fresh read)
+        try {
+            const fresh = await get(ref(db, 'users/' + activePlayer.uid));
+            const fv = fresh && fresh.val();
+            if (fv && fv.deposit !== undefined && fv.deposit !== null) {
+                newDeposit = Number(fv.deposit) || newDeposit;
             }
-            topupTotal = newDeposit;
-            try { if (typeof paintWallet === 'function') paintWallet(); } catch (_) {}
-            try { if (typeof paintAccount === 'function') paintAccount(); } catch (_) {}
-            await set(ref(db, `sms_payments/${trxId}`), {
-                amount, method, matchedSmsId: matched.id || null,
-                usedBy: activePlayer.uid, status: 'used', time: serverTimestamp()
-            });
+        } catch (_) {}
+
+        if (!balOk) {
+            // rollback claim
+            try { await remove(ref(db, `sms_payments/${canonical}`)); } catch (_) {}
+            showWait(false);
+            return Swal.fire({ icon: 'error', title: 'Failed', text: 'DB থেকে ব্যালেন্স আপডেট হয়নি। আবার চেষ্টা করুন।' });
+        }
+
+        topupTotal = newDeposit;
+        try { if (typeof paintWallet === 'function') paintWallet(); } catch (_) {}
+        try { if (typeof paintAccount === 'function') paintAccount(); } catch (_) {}
+
+        // transaction record
+        try {
             const txKey = push(ref(db, 'transactions/' + activePlayer.uid)).key;
             await set(ref(db, 'transactions/' + activePlayer.uid + '/' + txKey), {
                 type: 'Deposit (Auto)', amount, method, status: 'Success',
-                txID: trxId, date: new Date().toLocaleString()
+                txID: canonical, date: new Date().toLocaleString()
             });
-            try { await addRankingPoint(activePlayer.uid, amount); } catch (_) {}
-            showWait(false);
-            try { stopDepClock(); depStatus('ok', '<i class="fas fa-circle-check"></i> অনুমোদিত — ৳' + amount + ' যোগ হয়েছে।'); } catch (_) {}
-            try { notifyUser('deposit', 'ডিপোজিট অনুমোদিত', '৳' + amount + ' আপনার ওয়ালেটে যোগ হয়েছে।'); } catch (_) {}
-            Swal.fire({ icon: 'success', title: 'Successful!', text: `Successfully added ${amount} TK!` })
-              .then(() => { document.getElementById('channel-tx-' + method).value = ""; window.openSubScreen('wallet'); });
-        } else {
-            showWait(false);
-            Swal.fire({ icon: 'error', title: 'Invalid', text: 'এই TrxID এখনো পাওয়া যায়নি — SMS আসার ১-২ মিনিট পর আবার চেষ্টা করুন' });
-        }
+        } catch (_) {}
+        try { await addRankingPoint(activePlayer.uid, amount); } catch (_) {}
+
+        showWait(false);
+        try { stopDepClock(); depStatus('ok', '<i class="fas fa-circle-check"></i> অনুমোদিত — ৳' + amount + ' যোগ হয়েছে।'); } catch (_) {}
+        try { notifyUser('deposit', 'ডিপোজিট অনুমোদিত', '৳' + amount + ' আপনার ওয়ালেটে যোগ হয়েছে।'); } catch (_) {}
+        Swal.fire({ icon: 'success', title: 'Successful!', text: `Successfully added ${amount} TK!` })
+          .then(() => { if (txEl) txEl.value = ""; window.openSubScreen('wallet'); });
     }
 
     const squadSize = t => { t = String(t || '').toLowerCase(); return t.includes('squad') ? 4 : (t.includes('duo') ? 2 : 1); };
@@ -4729,20 +4825,39 @@
     }
     window.stopDepClock = stopDepClock;
     function depositSubmit() {
+        if (window.__depBusy) return;
         if (!activePlayer) return Swal.fire('লগইন', 'আগে লগইন করুন।', 'info');
         if (!siteOpen('deposit')) return siteClosedMsg('deposit');
         const method = payoutChannel || 'bkash';
         const txEl = document.getElementById('channel-tx-' + method);
-        const tx = (txEl ? txEl.value : '').trim();
+        const tx = (txEl ? txEl.value : '').trim().replace(/\s+/g, '');
         if (!tx) return Swal.fire({ icon: 'warning', title: 'Oops...', text: 'ট্রানজেকশন আইডি লিখুন।' });
         if (tx.length < 6) return Swal.fire({ icon: 'warning', title: 'Oops...', text: 'ট্রানজেকশন আইডি খুব ছোট। পুরো আইডি লিখুন।' });
         if (!/^[A-Za-z0-9-]+$/.test(tx)) return Swal.fire({ icon: 'warning', title: 'Oops...', text: 'ট্রানজেকশন আইডিতে শুধু ইংরেজি অক্ষর, সংখ্যা আর হাইফেন থাকবে।' });
+        window.__depBusy = true;
+        const btn = document.querySelector('.topup-verify');
+        if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
         moneyError('dep-amount-error', '');
         depStatus('pending', '<i class="far fa-clock"></i> আবেদন জমা হয়েছে। ট্রানজেকশন যাচাই চলছে…');
         startDepClock();
         startTopupVerify();
     }
     window.depositSubmit = depositSubmit;
+    function openApkDownload() {
+        const url = 'https://github.com/USNAYOK/Jihad-er-final-app/raw/main/EBD-Tour.apk';
+        try {
+            const a = document.createElement('a');
+            a.href = url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.download = 'EBD-Tour.apk';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { try { document.body.removeChild(a); } catch (_) {} }, 100);
+        } catch (_) {}
+        try { window.open(url, '_blank'); } catch (_) {}
+    }
+    window.openApkDownload = openApkDownload;
     function moneyState(r) {
         const k = String((r && r.status) || 'success').toLowerCase();
         if (/pend|wait|process/.test(k)) return { key: 'pending', label: 'অপেক্ষায়' };
