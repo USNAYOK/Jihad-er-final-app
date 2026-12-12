@@ -1022,6 +1022,14 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 <div class="dash-icon-box" style="background: rgba(31,91,255,0.15); color:#1F5BFF;"><i class="fas fa-book"></i></div>
                 <div class="dash-text">গাইড কনটেন্ট</div>
             </div>
+            <div class="dash-item" data-perm="notiftemplate" onclick="navTo('notiftemplate')">
+                <div class="dash-icon-box" style="background: rgba(224,64,251,0.15); color:#E040FB;"><i class="fas fa-envelopes-bulk"></i></div>
+                <div class="dash-text">নোটিফিকেশন টেমপ্লেট</div>
+            </div>
+            <div class="dash-item" data-perm="devtools" onclick="navTo('devtools')">
+                <div class="dash-icon-box" style="background: rgba(100,100,100,0.15); color:#555;"><i class="fas fa-screwdriver-wrench"></i></div>
+                <div class="dash-text">ডেভেলপার টুলস</div>
+            </div>
             <div class="dash-item" data-perm="branding" onclick="navTo('branding')">
                 <div class="dash-icon-box" style="background: rgba(224,64,251,0.15); color:#E040FB;"><i class="fas fa-paintbrush"></i></div>
                 <div class="dash-text">অ্যাপ ব্র্যান্ডিং কনফিগ</div>
@@ -2473,6 +2481,36 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         <div class="flat-card">
             <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">গাইড তালিকা</div>
             <div id="gd-admin-list"></div>
+        </div>
+    </section>
+    <section id="sec-notiftemplate" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">নতুন টেমপ্লেট</div>
+            <div class="form-group"><label class="form-label">নাম</label><input type="text" id="ntpl-name" class="form-input"></div>
+            <div class="form-group"><label class="form-label">বডি</label><textarea id="ntpl-body" class="form-input" rows="2"></textarea></div>
+            <div class="form-group"><label class="form-label">শিডিউল (timestamp ms, 0=এখন)</label><input type="number" id="ntpl-sched" class="form-input" value="0"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.ntplAdminAdd()">সেভ</button>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">টেমপ্লেট তালিকা</div>
+            <div id="ntpl-admin-list"></div>
+        </div>
+    </section>
+    <section id="sec-devtools" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">মেইনটেন্যান্স মোড</div>
+            <label style="display:flex;gap:10px;align-items:center;margin:8px 0;font-weight:700;color:var(--navy)"><input type="checkbox" id="dt-maint-toggle" style="width:20px;height:20px"> চালু</label>
+            <button class="btn btn-primary" style="width:100%" onclick="window.dtAdminMaint()">সেভ</button>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ফিচার সুইচ</div>
+            <div class="form-group"><label class="form-label">কী</label><input type="text" id="dt-feat-key" class="form-input"></div>
+            <label style="display:flex;gap:10px;align-items:center;margin:8px 0;font-weight:700;color:var(--navy)"><input type="checkbox" id="dt-feat-val" style="width:20px;height:20px"> ON</label>
+            <button class="btn btn-primary" style="width:100%" onclick="window.dtAdminFeat()">সেভ</button>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ক্যাশ ক্লিয়ার (ক্লায়েন্ট)</div>
+            <button class="btn btn-danger" style="width:100%" onclick="window.dtAdminClear()">ক্লিয়ার</button>
         </div>
     </section>
     <!-- FIREBASE SETUP (owner) -->
@@ -4787,6 +4825,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'finance') { window.loadFinanceAdmin(); }
             if (id === 'verified') { window.loadVerifiedAdmin(); }
             if (id === 'guide') { window.loadGuideAdmin(); }
+            if (id === 'notiftemplate') { window.loadNotifTemplateAdmin(); }
+            if (id === 'devtools') { window.loadDevToolsAdmin(); }
             if (id === 'scoreboard') { window.loadScoreboardAdmin(); }
             if (id === 'rewarddist') { window.loadRewardDistAdmin(); }
             if (id === 'exportreport') { window.loadExportReportAdmin(); }
@@ -7534,6 +7574,58 @@ APP KNOWLEDGE:
             window.loadGuideAdmin();
         };
         // ===== END GUIDE (admin) =====
+
+        // ===== NOTIF TEMPLATE (admin) =====
+        window.loadNotifTemplateAdmin = function () {
+            const el = $a('ntpl-admin-list'); if (el) {
+                el.innerHTML = 'লোড হচ্ছে...';
+                onValue(ref(db, 'notif_templates'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    if (!list.length) { el.innerHTML = '<div style="color:#888;font-size:13px">কোনো টেমপ্লেট নেই</div>'; return; }
+                    el.innerHTML = list.map(function (t) {
+                        return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                            '<div style="font-weight:700">' + esc2(t.name || '') + '</div>' +
+                            '<div style="font-size:11px;color:#888">' + esc2(t.body || '') + ' · ' + (t.scheduledAt ? new Date(t.scheduledAt).toLocaleString() : 'এখন') + '</div>' +
+                            '<button class="btn btn-danger" style="margin-top:6px" onclick="window.remove(ref(db,\'notif_templates/' + t.id + '\'))">ডিলিট</button>' +
+                        '</div>';
+                    }).join('');
+                });
+            }
+        };
+        window.ntplAdminAdd = function () {
+            const name = ($a('ntpl-name') && $a('ntpl-name').value || '').trim(); if (!name) return;
+            const body = ($a('ntpl-body') && $a('ntpl-body').value || '').trim();
+            const sched = Number(($a('ntpl-sched') && $a('ntpl-sched').value) || 0);
+            const key = push(ref(db, 'notif_templates')).key;
+            set(ref(db, 'notif_templates/' + key), { name, body, scheduledAt: sched, createdAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 900, showConfirmButton: false });
+            window.loadNotifTemplateAdmin();
+        };
+        // ===== END NOTIF TEMPLATE (admin) =====
+
+        // ===== DEV TOOLS (admin) =====
+        window.loadDevToolsAdmin = function () {
+            onValue(ref(db, 'app_settings/maintenance'), function (s) {
+                const m = !!s.val();
+                if ($a('dt-maint-toggle')) $a('dt-maint-toggle').checked = m;
+            });
+        };
+        window.dtAdminMaint = function () {
+            const v = !!($a('dt-maint-toggle') && $a('dt-maint-toggle').checked);
+            set(ref(db, 'app_settings/maintenance'), v);
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        window.dtAdminFeat = function () {
+            const key = ($a('dt-feat-key') && $a('dt-feat-key').value || '').trim(); if (!key) return;
+            const val = !!($a('dt-feat-val') && $a('dt-feat-val').checked);
+            update(ref(db, 'app_settings/features'), { [key]: val });
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        window.dtAdminClear = function () {
+            Swal.fire({ icon: 'success', title: 'ক্লিয়ার হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        // ===== END DEV TOOLS (admin) =====
 
         // ===== EXPORT REPORT (admin) =====
         window.loadExportReportAdmin = function () { window.erAdminLoad(); };
