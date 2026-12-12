@@ -5477,6 +5477,16 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>প্রোফাইল অ্যাডভান্সড</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openSquad()">
+                    <i class="fas fa-people-group account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>স্কোয়াড টুর্নামেন্ট (৫v৫)</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openSkins()">
+                    <i class="fas fa-palette account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>স্কিন ও কসমেটিক্স</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5759,6 +5769,24 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             <div class="form-group"><label class="form-label">Discord</label><input type="text" id="pa-discord" class="form-input"></div>
             <button type="button" class="sec-btn" onclick="window.paSave()">সেভ</button>
             <button type="button" class="sec-btn" onclick="window.paShare()" style="margin-top:6px">প্রোফাইল শেয়ার</button>
+        </div>
+    </section>
+    <section id="squad-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> স্কোয়াড টুর্নামেন্ট</div>
+        <div style="padding:14px">
+            <button type="button" class="sec-btn" onclick="window.squadCreate()" style="width:100%;margin-bottom:10px">নতুন স্কোয়াড বানান</button>
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">স্কোয়াড তালিকা</div>
+            <div id="squad-list"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">জয়েন রিকোয়েস্ট</div>
+            <div id="squad-reqs"></div>
+        </div>
+    </section>
+    <section id="skins-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> স্কিন ও কসমেটিক্স</div>
+        <div style="padding:14px">
+            <div id="skins-equipped" style="margin-bottom:10px"></div>
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">কসমেটিক্স শপ</div>
+            <div id="skins-list"></div>
         </div>
     </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
@@ -7052,6 +7080,8 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'payments' ? 'payments-screen' :
                            t === 'tickets' ? 'tickets-screen' :
                            t === 'dashsummary' ? 'dashsummary-screen' :
+                           t === 'squad' ? 'squad-screen' :
+                           t === 'skins' ? 'skins-screen' :
                            t === 'profileadv' ? 'profileadv-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
@@ -12224,6 +12254,90 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         }, {onlyOnce:true});
     };
     // ===== END TRAINING (player) =====
+
+    // ===== SQUAD (player) =====
+    window.openSquad = function() { window.openSubScreen('squad'); window.squadRefresh(); window.squadLoadReqs(); };
+    window.squadCreate = function() {
+        const name = prompt('স্কোয়াডের নাম:'); if(!name) return;
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid){ Swal.fire('লগইন করুন'); return; }
+        const key = push(ref(db,'squads5')).key;
+        set(ref(db,'squads5/'+key), { name, ownerId:uid, ownerName: (activePlayer.name||activePlayer.displayName||'Player'), createdAt: Date.now(), members: { [uid]: true }, points: 0 });
+        Swal.fire({icon:'success',title:'স্কোয়াড তৈরি',timer:900,showConfirmButton:false});
+        window.squadRefresh();
+    };
+    window.squadRefresh = function() {
+        const el = document.getElementById('squad-list'); if(!el) return;
+        el.innerHTML='লোড হচ্ছে...';
+        onValue(ref(db,'squads5'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+            if(!list.length){ el.innerHTML='<div style="color:#888">কোনো স্কোয়াড নেই</div>'; return; }
+            el.innerHTML = list.map(s => `<div style="border:1px solid #E6EEFA;border-radius:12px;padding:10px;margin-bottom:8px">
+                <div style="display:flex;align-items:center;gap:8px">
+                    <b style="color:#0B2E7A">${(s.name||'').replace(/</g,'&lt;')}</b>
+                    <span style="margin-left:auto;font-size:11px;color:#888">${Object.keys(s.members||{}).length} সদস্য</span>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:6px">
+                    <button class="sec-btn" style="flex:1;margin:0" onclick="window.squadJoin('${s.id}')">জয়েন</button>
+                    <button class="sec-btn" style="flex:1;margin:0" onclick="window.squadRegister('${s.id}')">রেজিস্ট্রেশন</button>
+                </div>
+            </div>`).join('');
+        }, {onlyOnce:true});
+    };
+    window.squadJoin = function(id) {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid){ Swal.fire('লগইন করুন'); return; }
+        const name = activePlayer.name||activePlayer.displayName||'Player';
+        update(ref(db,'squads5/'+id+'/members'), {[uid]:true});
+        const key = push(ref(db,'squad_requests')).key;
+        set(ref(db,'squad_requests/'+key), { squadId:id, uid, name, status:'pending', createdAt: Date.now() });
+        Swal.fire({icon:'success',title:'রিকোয়েস্ট পাঠানো হয়েছে',timer:900,showConfirmButton:false});
+    };
+    window.squadRegister = function(id) {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const key = push(ref(db,'squad_registrations')).key;
+        set(ref(db,'squad_registrations/'+key), { squadId:id, uid, status:'pending', createdAt: Date.now() });
+        Swal.fire({icon:'success',title:'রেজিস্ট্রেশন পাঠানো হয়েছে',timer:900,showConfirmButton:false});
+    };
+    window.squadLoadReqs = function() {
+        const el = document.getElementById('squad-reqs'); if(!el) return;
+        onValue(ref(db,'squad_requests'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+            el.innerHTML = list.map(r=>`<div style="padding:4px 0;border-bottom:1px solid #eee;font-size:12px">${(r.name||'').replace(/</g,'&lt;')} → ${r.squadId} (${r.status||'pending'})</div>`).join('') || '<div style="color:#888;font-size:12px">কোনো রিকোয়েস্ট নেই</div>';
+        }, {onlyOnce:true});
+    };
+    // ===== END SQUAD (player) =====
+
+    // ===== SKINS (player) =====
+    window.openSkins = function() { window.openSubScreen('skins'); window.skinsRefresh(); };
+    window.skinsRefresh = function() {
+        const el = document.getElementById('skins-list'); if(!el) return;
+        el.innerHTML='লোড হচ্ছে...';
+        onValue(ref(db,'cosmetics'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+            const uid = activePlayer && (activePlayer.uid||activePlayer.id);
+            el.innerHTML = list.map(c => `<div style="border:1px solid #E6EEFA;border-radius:12px;padding:10px;margin-bottom:8px">
+                <div style="font-weight:700;color:#0B2E7A">${(c.name||'').replace(/</g,'&lt;')}</div>
+                <div style="font-size:12px;color:#555">${c.type||''} · ${c.price||0} কয়েন</div>
+                <button class="sec-btn" style="margin-top:6px;width:100%" onclick="window.skinsBuy('${c.id}','${(c.name||'').replace(/'/g,'')}','${c.type||''}',${c.price||0})">কিনুন</button>
+            </div>`).join('') || '<div style="color:#888">কোনো কসমেটিক্স নেই</div>';
+        }, {onlyOnce:true});
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id);
+        if(uid) get(ref(db,'user_cosmetics/'+uid)).then(s=>{ const d=s.val()||{}; const el2=document.getElementById('skins-equipped'); if(el2) el2.innerHTML = '<div style="font-size:12px;color:#888">ফ্রেম: '+(d.frame||'—')+' · থিম: '+(d.theme||'—')+' · ব্যাজ: '+(d.badge||'—')+'</div>'; });
+    };
+    window.skinsBuy = function(id,name,type,price) {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid){ Swal.fire('লগইন করুন'); return; }
+        get(ref(db,'users/'+uid+'/coins')).then(s=>{
+            const coins = Number(s.val()||0);
+            if(coins < price){ Swal.fire('পর্যাপ্ত কয়েন নেই'); return; }
+            update(ref(db,'users/'+uid), { coins: coins - price });
+            update(ref(db,'user_cosmetics/'+uid), { [type]: name, updatedAt: Date.now() });
+            Swal.fire({icon:'success',title:'কেনা হয়েছে',timer:900,showConfirmButton:false});
+            window.skinsRefresh();
+        });
+    };
+    // ===== END SKINS (player) =====
 
     // ===== END SECURITY (player) =====
 
