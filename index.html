@@ -5447,6 +5447,11 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>ভাষা ও থিম</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openReferral()">
+                    <i class="fas fa-link account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>রেফারেল ও ইনভাইট</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5653,6 +5658,25 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <button type="button" class="sec-btn" onclick="window.setTheme('dark')" style="flex:1">ডার্ক</button>
                 </div>
                 <div id="theme-cur" style="font-size:12px;color:#888;margin-top:6px"></div>
+            </div>
+        </div>
+    </section>
+    <section id="referral-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> রেফারেল ও ইনভাইট</div>
+        <div style="padding:14px">
+            <div class="sec-card" style="margin:0 0 10px">
+                <h4>আপনার রেফারেল লিংক</h4>
+                <div id="ref-link" style="font-size:12px;word-break:break-all;background:#F2F6FD;padding:8px;border-radius:8px;margin:6px 0"></div>
+                <button type="button" class="sec-btn" onclick="window.copyRefLink()">কপি করুন</button>
+            </div>
+            <div class="sec-card" style="margin:0 0 10px">
+                <h4>আমার ইনভাইট</h4>
+                <div id="ref-list"></div>
+            </div>
+            <div class="sec-card" style="margin:0">
+                <h4>রেফারেল কোড দিয়ে জয়েন</h4>
+                <input id="ref-code" class="sp-field" placeholder="রেফারেল কোড">
+                <button type="button" class="sec-btn" onclick="window.refJoin()">জমা দিন</button>
             </div>
         </div>
     </section>
@@ -6941,7 +6965,8 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'gift' ? 'gift-screen' :
                            t === 'training' ? 'training-screen' :
                            t === 'notifcenter' ? 'notifcenter-screen' :
-                           t === 'langtheme' ? 'langtheme-screen' : '';
+                           t === 'langtheme' ? 'langtheme-screen' :
+                           t === 'referral' ? 'referral-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
                 document.getElementById('payout-open-box').innerText = prizeTotal;
@@ -11869,6 +11894,44 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
     };
     // apply saved prefs on load
     (function(){ try { const t = localStorage.getItem('ebd_theme'); if(t) document.documentElement.setAttribute('data-ebd-theme', t); const l = localStorage.getItem('ebd_lang'); if(l) document.documentElement.lang = l; } catch(_) {} })();
+    // ===== REFERRAL (player) =====
+    window.openReferral = function() { window.openSubScreen('referral'); window.refRefresh(); };
+    window.refCodeFor = function(uid) { return 'REF-' + String(uid||'').slice(-6).toUpperCase(); };
+    window.refRefresh = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const linkEl = document.getElementById('ref-link'); if(linkEl) linkEl.textContent = window.refCodeFor(uid);
+        const listEl = document.getElementById('ref-list'); if(listEl) {
+            onValue(ref(db,'referrals'), snap => {
+                const d = snap.val()||{};
+                const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).filter(r=>r.referrerUid===uid);
+                listEl.innerHTML = list.map(r => `<div style="padding:4px 0;border-bottom:1px solid #eee;font-size:12px">${r.inviteeUid||r.inviteeName||'—'} · ${r.createdAt?new Date(r.createdAt).toLocaleString():''}</div>`).join('') || '<div style="color:#888;font-size:12px">কোনো ইনভাইট নেই</div>';
+            }, {onlyOnce:true});
+        }
+    };
+    window.copyRefLink = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const code = window.refCodeFor(uid);
+        if(navigator.clipboard) navigator.clipboard.writeText(code).then(()=>Swal.fire({icon:'success',title:'কপি হয়েছে',timer:900,showConfirmButton:false}));
+        else Swal.fire('কোড: '+code);
+    };
+    window.refJoin = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const code = (document.getElementById('ref-code')||{}).value||'';
+        if(!code.trim()){ Swal.fire('কোড লিখুন'); return; }
+        // find referrer by code match in users
+        get(ref(db,'players')).then(s => {
+            const d = s.val()||{};
+            let refUid = null;
+            Object.keys(d).forEach(k => { if(window.refCodeFor(k)===code.trim().toUpperCase()) refUid = k; });
+            if(!refUid || refUid===uid){ Swal.fire('অবৈধ কোড'); return; }
+            const key = push(ref(db,'referrals')).key;
+            set(ref(db,'referrals/'+key), { referrerUid: refUid, inviteeUid: uid, inviteeName: (activePlayer.name||activePlayer.displayName||'Player'), createdAt: Date.now() });
+            Swal.fire({icon:'success',title:'ধন্যবাদ!',timer:1200,showConfirmButton:false});
+            if(document.getElementById('ref-code')) document.getElementById('ref-code').value='';
+        });
+    };
+    // ===== END REFERRAL (player) =====
+
     // ===== END LANG & THEME (player) =====
 
     // ===== END GIFT (player) =====
