@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ইন্টারনেট নেই</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0B0B0F; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: -apple-system, Roboto, "Noto Sans Bengali", sans-serif;
+    color: #F5F5F7; text-align: center; padding: 24px; box-sizing: border-box;
+  }
+  .card {
+    background: #141420; border: 1px solid #26263a; border-radius: 18px;
+    padding: 28px 22px; max-width: 380px; width: 100%; box-sizing: border-box;
+  }
+  h1 { font-size: 22px; margin: 0 0 10px; font-weight: 700; }
+  p { font-size: 15px; color: #9A9AB0; margin: 0 0 22px; line-height: 1.6; }
+  button {
+    background: #F59E0B; color: #0B0B0F; border: 0; border-radius: 12px;
+    padding: 14px 26px; font-size: 16px; font-weight: 700; width: 100%;
+  }
+  button:active { opacity: .8; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>ইন্টারনেট নেই</h1>
+    <p>ইন্টারনেট সংযোগ চালু করে আবার চেষ্টা করুন।</p>
+    <button onclick="location.href='ebdapp://retry'">আবার চেষ্টা করুন</button>
+  </div>
+</body>
+</html>
