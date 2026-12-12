@@ -1430,7 +1430,7 @@
                     <li>প্রাপক নম্বর হিসেবে নিচের এই নম্বরটি লিখুন</li>
                 </ul>
                 <div class="topup-number-row">
-                    <span id="channel-bkash-number">Loading...</span>
+                    <span id="channel-bkash-number">01700000000</span>
                     <span style="font-weight:400; color:white; font-size:12px;">(Send Money)</span>
                     <button class="am-copy-btn" onclick="window.copyValue('channel-bkash-number')"><i class="far fa-copy"></i> Copy</button>
                 </div>
@@ -1448,7 +1448,7 @@
                     <li>প্রাপক নম্বর হিসেবে নিচের এই নম্বরটি লিখুন</li>
                 </ul>
                 <div class="topup-number-row">
-                    <span id="channel-rocket-number">Loading...</span>
+                    <span id="channel-rocket-number">01700000000</span>
                     <span style="font-weight:400; color:white; font-size:12px;">(Send Money)</span>
                     <button class="am-copy-btn" onclick="window.copyValue('channel-rocket-number')"><i class="far fa-copy"></i> Copy</button>
                 </div>
@@ -1466,7 +1466,7 @@
                     <li>প্রাপক নম্বর হিসেবে নিচের এই নম্বরটি লিখুন</li>
                 </ul>
                 <div class="topup-number-row">
-                    <span id="channel-nagad-number">Loading...</span>
+                    <span id="channel-nagad-number">01700000000</span>
                     <span style="font-weight:400; color:white; font-size:12px;">(Send Money)</span>
                     <button class="am-copy-btn" onclick="window.copyValue('channel-nagad-number')"><i class="far fa-copy"></i> Copy</button>
                 </div>
@@ -1890,9 +1890,11 @@
                 if(d.app_name){ document.getElementById('boot-brand').innerText = d.app_name; document.getElementById('purse-brand').innerText = d.app_name; document.title = d.app_name; }
                 if(d.app_logo) document.getElementById('boot-emblem').src = d.app_logo;
                 if(d.notice) document.getElementById('notice-line').innerText = d.notice;
-                if(d.bkash_number) document.getElementById('channel-bkash-number').innerText = d.bkash_number;
-                if(d.nagad_number) document.getElementById('channel-nagad-number').innerText = d.nagad_number;
-                if(d.rocket_number) document.getElementById('channel-rocket-number').innerText = d.rocket_number;
+                const __fbNum = '01700000000';
+                const __setPayNum = (id, v) => { const el = document.getElementById(id); if (!el) return; const s = (v == null ? '' : String(v)).trim(); el.innerText = s || __fbNum; };
+                __setPayNum('channel-bkash-number', d.bkash_number);
+                __setPayNum('channel-nagad-number', d.nagad_number);
+                __setPayNum('channel-rocket-number', d.rocket_number);
                 if(d.min_deposit) moneyCfg.depMin = Number(d.min_deposit) || moneyCfg.depMin;
                 if(d.max_deposit) moneyCfg.depMax = Number(d.max_deposit) || moneyCfg.depMax;
                 if(d.min_withdraw) moneyCfg.wdMin = Number(d.min_withdraw) || moneyCfg.wdMin;
@@ -2731,6 +2733,7 @@
         if(flowStage === 1) btn.textContent = pickedSeats.length ? `Next  •  ${pickedSeats.length} slot  •  ৳${bookingFee * pickedSeats.length}` : 'Select a position';
         else if(flowStage === 2) btn.textContent = 'Next: Rules';
         else btn.textContent = `Book Slot  •  ৳${total}`;
+        btn.style.whiteSpace = 'nowrap';
         paintBookingBalance(total);
     }
     const seatLabel = n => squadCap === 1 ? `Slot ${n}` : `Team ${Math.ceil(n / squadCap)} • Position ${((n - 1) % squadCap) + 1}`;
@@ -2750,6 +2753,10 @@
         const live = fixtureIndex.find(x => x.dbKey === bookingKey) || bookingFixture || {};
         const iJoined = mine.size > 0;
         const remaining = isElite ? Infinity : Math.max(0, size - mine.size);
+        const teamOf = n => size === 1 ? 0 : Math.floor((n - 1) / size);
+        let ownTeam = null;
+        if (mine.size) ownTeam = teamOf([...mine][0]);
+        else if (pickedSeats.length) ownTeam = teamOf(pickedSeats[0]);
         seatAllowance = remaining;
         const open = (live.status || 'Upcoming') === 'Upcoming' && occupied.size < total;
         const canPick = open && remaining > 0;
@@ -2769,10 +2776,11 @@
         else roomEl.textContent = 'বুকিংয়ের পর';
         const cell = (n, inTeam) => {
             const tk = occupied.has(n), me = mine.has(n), sl = pickedSeats.includes(n);
+            const inOwnTeam = ownTeam === null || teamOf(n) === ownTeam;
             const nm = tk ? ((iJoined || me) ? safeText(names[n] || 'Booked') : '(----)') : (sl ? 'Selected' : 'Available');
             const tickMark = (tk && vips[n] && (iJoined || me)) ? '<i class="fas fa-circle-check vtick" title="এই ইউজার অ্যাডমিন-ভেরিফাইড"></i>' : '';
             const pos = size === 1 ? n : ((n - 1) % size) + 1;
-            return `<button type="button" class="lobby-seat${tk ? ' taken' : ''}${me ? ' mine' : ''}${sl ? ' sel' : ''}${inTeam ? ' in-squad' : ''}" data-n="${n}" ${(tk || !canPick) ? 'disabled' : ''}><b>${inTeam ? 'P' + pos : n}</b><span>${nm}${tickMark}</span>${me ? '<i class="you">YOU</i>' : ''}</button>`;
+            return `<button type="button" class="lobby-seat${tk ? ' taken' : ''}${me ? ' mine' : ''}${sl ? ' sel' : ''}${inTeam ? ' in-squad' : ''}${!inOwnTeam ? ' locked' : ''}" data-n="${n}" ${(tk || !canPick || !inOwnTeam) ? 'disabled' : ''}><b>${inTeam ? 'P' + pos : n}</b><span>${nm}${tickMark}</span>${me ? '<i class="you">YOU</i>' : ''}</button>`;
         };
         let h = '';
         if(size === 1) { for(let n = 1; n <= total; n++) h += cell(n, false); }
@@ -2785,6 +2793,7 @@
         }
         const chooseSeat = (n) => {
             if(!canPick || occupied.has(n)) return;
+            if(ownTeam !== null && teamOf(n) !== ownTeam) return;
             if(pickedSeats.includes(n)) pickedSeats = pickedSeats.filter(x => x !== n);
             else if(pickedSeats.length < remaining) pickedSeats.push(n);
             else return Swal.fire({ icon:'info', title:'স্লট লিমিট', text: `এই ম্যাচে আপনি সর্বোচ্চ ${size}টি স্লট নিতে পারবেন। VIP USER হলে কোনো লিমিট থাকে না।` });
@@ -3840,7 +3849,14 @@
         }
         if (matched) {
             const amount = parseFloat(matched.amount) || 0;
-            await update(ref(db, 'users/' + activePlayer.uid), { deposit: topupTotal + amount });
+            let newDeposit = amount;
+            try {
+                const uSnap = await get(ref(db, 'users/' + activePlayer.uid));
+                const cur = (uSnap && uSnap.val()) || {};
+                newDeposit = (Number(cur.deposit) || 0) + amount;
+            } catch (_) {}
+            await update(ref(db, 'users/' + activePlayer.uid), { deposit: newDeposit });
+            topupTotal = newDeposit;
             await set(ref(db, `sms_payments/${trxId}`), {
                 amount, method, matchedSmsId: matched.id || null,
                 usedBy: activePlayer.uid, status: 'used', time: serverTimestamp()
