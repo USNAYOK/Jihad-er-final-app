@@ -390,7 +390,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
 </style>
 <style>
 /* ===== AI MODE ===== */
-.ai-wrap{display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:420px;background:#fff;border:1px solid #DFE9F7;border-radius:11px;box-shadow:0 7px 22px rgba(24,67,130,.08);overflow:hidden}
+.ai-wrap{display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:420px;background:#fff;border:1px solid #DFE9F7;border-radius:16px;box-shadow:0 10px 28px rgba(24,67,130,.10);overflow:hidden}
 .ai-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#0B2E7A,#1F5BFF);color:#fff}
 .ai-head b{display:block;font-size:15px}.ai-head small{opacity:.85;font-size:11px}
 .ai-tools{margin-left:auto;display:flex;gap:6px}
@@ -402,7 +402,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
 .ai-row{display:flex;gap:8px;align-items:flex-end;max-width:92%;animation:aiIn .25s ease}
 .ai-row.u{flex-direction:row-reverse;align-self:flex-end}
 .ai-row.u .ai-av{background:#0B2E7A;color:#fff}
-.ai-b{padding:10px 13px;border-radius:10px;font-size:14px;line-height:1.65;background:#fff;color:#17345F;border:1px solid #DFE9F7;word-break:break-word}
+.ai-b{padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.65;background:#fff;color:#17345F;border:1px solid #DFE9F7;word-break:break-word}
 .ai-row.u .ai-b{background:#1F5BFF;color:#fff;border-color:#1F5BFF;border-bottom-right-radius:5px}
 .ai-row.a .ai-b{border-bottom-left-radius:5px}.ai-row.e .ai-b{background:#FFF1F1;border-color:#FFC9C9;color:#B42318}
 .ai-b code{background:rgba(0,0,0,.07);padding:1px 5px;border-radius:5px}
@@ -414,7 +414,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
 .ai-in{display:flex;gap:8px;padding:10px;border-top:1px solid #DFE9F7;background:#fff}
 .ai-in textarea{flex:1;border:1px solid #DFE9F7;border-radius:8px;padding:10px 14px;font-family:inherit;font-size:14px;resize:none;max-height:110px;outline:none}
 .ai-in textarea:focus{border-color:#1F5BFF}
-.ai-in button{width:44px;height:44px;border:0;border-radius:50%;background:linear-gradient(135deg,#8DB8FF,#5B8CFF);color:#0B2E7A;font-size:16px;cursor:pointer}
+.ai-in button{width:44px;height:44px;border:0;border-radius:14px;background:linear-gradient(135deg,#8DB8FF,#5B8CFF);color:#0B2E7A;font-size:16px;cursor:pointer}
 .ai-in button:disabled{opacity:.5}
 .ai-hist{max-height:190px;overflow-y:auto;background:#fff;border-bottom:1px solid #DFE9F7}
 .ai-hist div{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #EEF3FB;font-size:13px;color:#17345F;cursor:pointer}
@@ -996,6 +996,12 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                     <i class="fas fa-file-export"></i>
                 </div>
                 <div class="dash-text">ডেটা এক্সপোর্ট</div>
+            </div>
+            <div class="dash-item" data-perm="featureswitch" onclick="navTo('featureswitch')">
+                <div class="dash-icon-box" style="background: rgba(239, 68, 68, 0.12); color: #EF4444;">
+                    <i class="fas fa-toggle-on"></i>
+                </div>
+                <div class="dash-text">Feature Switch</div>
             </div>
             <!-- SMS Payments Icon -->
             <div class="dash-item" data-perm="coinshop" onclick="navTo('coinshop')">
@@ -2017,6 +2023,13 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 ২. রেস্টোর করতে Import JSON ব্যবহার করুন।<br>
                 ৩. বড় ডেটা রেস্টোরের আগে rules চেক করুন।
             </div>
+        </div>
+    </section>
+    <section id="sec-featureswitch" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <b style="font-size:14px">বন্ধ ফিচার (Feature Switch)</b>
+            <div style="font-size:11px;color:var(--text-muted);margin:4px 0 8px;line-height:1.6">ইউজার অ্যাপ থেকে সরানো ফিচারগুলো এখান থেকে চালু/বন্ধ করা যাবে। এখন সব বন্ধ।</div>
+            <div id="feature-switch-list"></div>
         </div>
     </section>
     <section id="sec-team-admin" class="section">
@@ -3052,8 +3065,41 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             const st = adminStatus(a), perms = a.perms || {};
             $a('perm-title').textContent = a.label;
             $a('perm-meta').innerHTML = `<span class="aa-chip ${st.k}">${st.t}</span> &nbsp; ${a.expires ? fmtLeft(a.expires - nowMs()) + ' বাকি' : 'Permanent'} • ${Object.keys(perms).length} টি বাটন`;
-            g.innerHTML = modulesFromDash().map(m => `<div class="dash-item perm-item ${perms[m.id] ? 'on' : ''}" onclick="togglePerm('${m.id}')">${m.icon}<div class="dash-text">${esc2(m.name)}</div><div class="tick"><i class="fas fa-check"></i></div></div>`).join('');
+            const PERM_DESC = { users:'ইউজার ব্যান/আনব্যান ও তথ্য দেখা', withdraw:'উইথড্র অ্যাপ্রুভ/রিজেক্ট', matches:'স্লট যোগ/বাদ ও রেজাল্ট আপডেট', notice:'নোটিস পাঠানো', notify:'নোটিফিকেশন পাঠানো', support:'সাপোর্ট টিকিট হ্যান্ডল', settings:'অ্যাপ সেটিংস বদলানো', sliders:'স্লাইডার বদলানো', screenshot:'স্ক্রিনশট ভেরিফিকেশন', users:'ইউজার ব্যান/আনব্যান' };
+            g.innerHTML = modulesFromDash().map(m => `<div class="dash-item perm-item ${perms[m.id] ? 'on' : ''}" onclick="togglePerm('${m.id}')">${m.icon}<div class="dash-text">${esc2(m.name)}</div><div style="font-size:11px;color:var(--text-muted);margin-top:2px;line-height:1.3">${PERM_DESC[m.id] || 'এই মেনু খুলে কাজ করার অনুমতি'}</div><div class="tick"><i class="fas fa-check"></i></div></div>`).join('');
         }
+
+        const FEATURE_SWITCH_ITEMS = [
+            {key:'coins', label:'কয়েন/কসমেটিক্স/গিফট'},
+            {key:'cosmetics', label:'কসমেটিক্স'},
+            {key:'gift', label:'গিফট'},
+            {key:'spin', label:'স্পিন'},
+            {key:'auto_penalty', label:'অটো পেনাল্টি'},
+            {key:'auto_ban', label:'অটো ব্যান'},
+            {key:'language_theme', label:'ভাষা/থিম'},
+            {key:'analytics_csv_export', label:'অ্যানালিটিক্স + CSV'},
+            {key:'audit_log', label:'অডিট লগ'},
+            {key:'notif_template_editor', label:'নোটিফিকেশন টেমপ্লেট এডিটর'},
+            {key:'screenshot_verification', label:'স্ক্রিনশট ভেরিফিকেশন'}
+        ];
+        window.renderFeatureSwitch = function() {
+            const box = $a('feature-switch-list'); if(!box) return;
+            get(ref(db, 'app_settings/features')).then(snap => {
+                const d = snap.val() || {};
+                box.innerHTML = FEATURE_SWITCH_ITEMS.map(f => {
+                    const on = !!d[f.key];
+                    const badge = on ? '<span style="background:#16A34A;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px">চালু</span>'
+                                     : '<span style="background:#EF4444;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px">বন্ধ</span>';
+                    return `<div class="flat-card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+                        <div><b style="font-size:13px">${f.label}</b><br><small style="color:var(--text-muted)">app_settings/features/${f.key}</small></div>
+                        <div style="display:flex;align-items:center;gap:8px">${badge}<button class="aa-btn" onclick="window.toggleFeatureSwitch('${f.key}', ${on ? 'false' : 'true'})">${on ? 'বন্ধ করুন' : 'চালু করুন'}</button></div>
+                    </div>`;
+                }).join('');
+            }).catch(() => { box.innerHTML = ''; });
+        };
+        window.toggleFeatureSwitch = function(key, on) {
+            set(ref(db, 'app_settings/features/' + key), !!on).then(() => window.renderFeatureSwitch()).catch(e => Swal.fire('ব্যর্থ', e.message, 'error'));
+        };
 
         // ================= ADMIN AI (data answers only, never writes) =================
         window.aiSavePrompt = async () => {
@@ -4797,6 +4843,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'tickets') { window.loadTicketsAdmin(); }
             if (id === 'dashsummary') { window.loadDashSummaryAdmin(); }
             if (id === 'dataexport') { window.loadDataExportAdmin(); }
+            if (id === 'featureswitch') { window.renderFeatureSwitch(); }
             if (id === 'squad') { window.loadSquadAdmin(); }
             if (id === 'skins') { window.loadSkinsAdmin(); }
             if (id === 'coinshop') { window.loadCoinShopAdmin(); }
