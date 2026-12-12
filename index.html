@@ -5527,6 +5527,16 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>ইভেন্ট টিকিট ও এন্ট্রি ফি</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openNotice()">
+                    <i class="fas fa-bullhorn account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>নোটিশ ও পুশ</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openExportReport()">
+                    <i class="fas fa-file-export account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>এক্সপোর্ট রিপোর্ট প্রো</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5923,6 +5933,21 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             <div id="et-list"></div>
             <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">আমার টিকিট</div>
             <div id="et-mine"></div>
+        </div>
+    </section>
+    <section id="notice-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> নোটিশ ও পুশ</div>
+        <div style="padding:14px">
+            <div id="notice-pinned" style="margin-bottom:10px"></div>
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">নোটিশ তালিকা</div>
+            <div id="notice-list"></div>
+        </div>
+    </section>
+    <section id="exportreport-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> এক্সপোর্ট রিপোর্ট প্রো</div>
+        <div style="padding:14px">
+            <button type="button" class="sec-btn" onclick="window.print()" style="width:100%;margin-bottom:10px">প্রিন্ট ভিউ</button>
+            <div id="er-summary"></div>
         </div>
     </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
@@ -7226,6 +7251,8 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'matchverify' ? 'matchverify-screen' :
                            t === 'playerreport' ? 'playerreport-screen' :
                            t === 'eventticket' ? 'eventticket-screen' :
+                           t === 'notice' ? 'notice-screen' :
+                           t === 'exportreport' ? 'exportreport-screen' :
                            t === 'profileadv' ? 'profileadv-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
@@ -12756,6 +12783,43 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         });
     };
     // ===== END EVENT TICKET (player) =====
+
+    // ===== NOTICE (player) =====
+    window.openNotice = function() { window.openSubScreen('notice'); window.noticeRefresh(); };
+    window.noticeRefresh = function() {
+        const pinned = document.getElementById('notice-pinned');
+        if(pinned) {
+            get(ref(db,'pinned_notice')).then(s=>{
+                const n = s.val();
+                if(n) pinned.innerHTML = `<div style="padding:10px;border-radius:10px;background:#FFF3CD;border:1px solid #FFE69C;font-weight:700;color:#856404">📌 ${(n.title||'').replace(/</g,'&lt;')}<div style="font-weight:400;font-size:12px;margin-top:4px">${(n.body||'').replace(/</g,'&lt;')}</div></div>`;
+                else pinned.innerHTML = '';
+            });
+        }
+        const el = document.getElementById('notice-list'); if(!el) return;
+        onValue(ref(db,'notices'), snap => {
+            const d = snap.val()||{};
+            const now = Date.now();
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).filter(n => (!n.startAt || n.startAt<=now) && (!n.endAt || n.endAt>=now));
+            el.innerHTML = list.map(n=>`<div style="border:1px solid #E6EEFA;border-radius:12px;padding:10px;margin-bottom:8px">
+                <div style="font-weight:700;color:#0B2E7A">${(n.title||'').replace(/</g,'&lt;')}</div>
+                <div style="font-size:12px;color:#555">${(n.body||'').replace(/</g,'&lt;')}</div>
+            </div>`).join('') || '<div style="color:#888">কোনো নোটিশ নেই</div>';
+        }, {onlyOnce:true});
+    };
+    // ===== END NOTICE (player) =====
+
+    // ===== EXPORT REPORT (player) =====
+    window.openExportReport = function() { window.openSubScreen('exportreport'); window.erRefresh(); };
+    window.erRefresh = function() {
+        const el = document.getElementById('er-summary'); if(!el) return;
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id);
+        if(!uid) return;
+        get(ref(db,'users/'+uid)).then(s=>{
+            const u = s.val()||{};
+            el.innerHTML = `<div style="font-size:13px;color:#0B2E7A;font-weight:700">আপনার সারসংক্ষেপ</div><div style="font-size:12px;color:#555">নাম: ${(u.name||u.displayName||'').replace(/</g,'&lt;')}<br>কয়েন: ${u.coins||0}<br>ম্যাচ: ${u.matches||0} · জয়: ${u.wins||0}</div>`;
+        });
+    };
+    // ===== END EXPORT REPORT (player) =====
 
     // ===== END SKINS (player) =====
 

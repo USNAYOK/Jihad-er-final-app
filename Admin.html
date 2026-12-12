@@ -1006,6 +1006,14 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 <div class="dash-icon-box" style="background: rgba(0,200,81,0.15); color:#00C851;"><i class="fas fa-trophy"></i></div>
                 <div class="dash-text">সিজন ও টিয়ার</div>
             </div>
+            <div class="dash-item" data-perm="notice" onclick="navTo('notice')">
+                <div class="dash-icon-box" style="background: rgba(224,64,251,0.15); color:#E040FB;"><i class="fas fa-bullhorn"></i></div>
+                <div class="dash-text">নোটিশ ও পুশ</div>
+            </div>
+            <div class="dash-item" data-perm="exportreport" onclick="navTo('exportreport')">
+                <div class="dash-icon-box" style="background: rgba(100,100,100,0.15); color:#555;"><i class="fas fa-file-export"></i></div>
+                <div class="dash-text">এক্সপোর্ট রিপোর্ট প্রো</div>
+            </div>
             <div class="dash-item" data-perm="playerreport" onclick="navTo('playerreport')">
                 <div class="dash-icon-box" style="background: rgba(255,68,68,0.15); color:#FF4444;"><i class="fas fa-flag"></i></div>
                 <div class="dash-text">প্লেয়ার রিপোর্ট ও পেনাল্টি</div>
@@ -2273,6 +2281,34 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         <div class="flat-card">
             <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ওয়েটলিস্ট</div>
             <div id="et-admin-wait"></div>
+        </div>
+    </section>
+    <section id="sec-notice" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">নতুন নোটিশ</div>
+            <div class="form-group"><label class="form-label">শিরোনাম</label><input type="text" id="nt-title" class="form-input"></div>
+            <div class="form-group"><label class="form-label">বিবরণ</label><textarea id="nt-body" class="form-input" rows="2"></textarea></div>
+            <div class="form-group"><label class="form-label">শুরু (timestamp ms, 0=এখন)</label><input type="number" id="nt-start" class="form-input" value="0"></div>
+            <div class="form-group"><label class="form-label">শেষ (timestamp ms, 0=সবসময়)</label><input type="number" id="nt-end" class="form-input" value="0"></div>
+            <label style="display:flex;gap:10px;align-items:center;margin:10px 0;font-weight:700;color:var(--navy)"><input type="checkbox" id="nt-pin" style="width:20px;height:20px"> পিন করুন</label>
+            <button class="btn btn-primary" style="width:100%" onclick="window.ntAdminAdd()">প্রকাশ</button>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">নোটিশ তালিকা</div>
+            <div id="nt-admin-list"></div>
+        </div>
+    </section>
+    <section id="sec-exportreport" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">রিপোর্ট ফিল্টার</div>
+            <div class="form-group"><label class="form-label">শুরু (timestamp ms)</label><input type="number" id="er-from" class="form-input" value="0"></div>
+            <div class="form-group"><label class="form-label">শেষ (timestamp ms)</label><input type="number" id="er-to" class="form-input" value="0"></div>
+            <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="window.erAdminLoad()">লোড</button>
+            <button class="btn btn-primary" style="width:100%" onclick="window.print()">প্রিন্ট</button>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ফলাফল</div>
+            <div id="er-admin-result"></div>
         </div>
     </section>
     <!-- FIREBASE SETUP (owner) -->
@@ -4578,6 +4614,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'settingsadv') { window.loadSettingsAdvAdmin(); }
             if (id === 'analytics') { window.loadAnalyticsAdmin(); }
             if (id === 'matchverify') { window.loadMatchVerifyAdmin(); }
+            if (id === 'notice') { window.loadNoticeAdmin(); }
+            if (id === 'exportreport') { window.loadExportReportAdmin(); }
             if (id === 'playerreport') { window.loadPlayerReportAdmin(); }
             if (id === 'eventticket') { window.loadEventTicketAdmin(); }
             if (id === 'support') { paintSupport(); }
@@ -7013,6 +7051,59 @@ APP KNOWLEDGE:
             window.loadEventTicketAdmin();
         };
         // ===== END EVENT TICKET (admin) =====
+
+        // ===== NOTICE (admin) =====
+        window.loadNoticeAdmin = function () {
+            const el = $a('nt-admin-list'); if (el) {
+                el.innerHTML = 'লোড হচ্ছে...';
+                onValue(ref(db, 'notices'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    if (!list.length) { el.innerHTML = '<div style="color:#888;font-size:13px">কোনো নোটিশ নেই</div>'; return; }
+                    el.innerHTML = list.map(function (n) {
+                        return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                            '<div style="font-weight:700">' + esc2(n.title || '') + '</div>' +
+                            '<div style="font-size:11px;color:#888">' + esc2(n.body || '') + '</div>' +
+                            '<button class="btn btn-danger" style="margin-top:6px" onclick="window.remove(ref(db,\'notices/' + n.id + '\'))">ডিলিট</button>' +
+                        '</div>';
+                    }).join('');
+                });
+            }
+        };
+        window.ntAdminAdd = function () {
+            const title = ($a('nt-title') && $a('nt-title').value || '').trim(); if (!title) return;
+            const body = ($a('nt-body') && $a('nt-body').value || '').trim();
+            const startAt = Number(($a('nt-start') && $a('nt-start').value) || 0);
+            const endAt = Number(($a('nt-end') && $a('nt-end').value) || 0);
+            const pin = !!($a('nt-pin') && $a('nt-pin').checked);
+            const key = push(ref(db, 'notices')).key;
+            set(ref(db, 'notices/' + key), { title, body, startAt, endAt, createdAt: Date.now() });
+            if (pin) set(ref(db, 'pinned_notice'), { title, body });
+            Swal.fire({ icon: 'success', title: 'প্রকাশ হয়েছে', timer: 900, showConfirmButton: false });
+            window.loadNoticeAdmin();
+        };
+        // ===== END NOTICE (admin) =====
+
+        // ===== EXPORT REPORT (admin) =====
+        window.loadExportReportAdmin = function () { window.erAdminLoad(); };
+        window.erAdminLoad = function () {
+            const el = $a('er-admin-result'); if (!el) return;
+            const from = Number(($a('er-from') && $a('er-from').value) || 0);
+            const to = Number(($a('er-to') && $a('er-to').value) || 0);
+            onValue(ref(db, 'payments'), function (s) {
+                const d = s.val() || {};
+                const list = Object.keys(d).map(function (k) { return d[k]; }).filter(function (p) {
+                    const t = p.createdAt || 0;
+                    if (from && t < from) return false;
+                    if (to && t > to) return false;
+                    return true;
+                });
+                const total = list.reduce(function (a, b) { return a + Number(b.amount || 0); }, 0);
+                el.innerHTML = '<div style="font-size:13px;font-weight:700;color:#0B2E7A">মোট ট্রান্সাকশন: ' + list.length + ' · মোট পরিমাণ: ' + total + '</div>' +
+                    list.map(function (p) { return '<div style="padding:4px 0;border-bottom:1px solid #eee;font-size:12px">' + (p.method || '') + ' · ' + (p.amount || 0) + ' · ' + (p.status || '') + '</div>'; }).join('');
+            });
+        };
+        // ===== END EXPORT REPORT (admin) =====
 
         // ===== END DATA EXPORT (admin) =====
 
