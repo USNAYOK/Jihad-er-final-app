@@ -2302,14 +2302,15 @@
             {key:'analytics_csv_export', label:'অ্যানালিটিক্স + CSV'},
             {key:'audit_log', label:'অডিট লগ'},
             {key:'notif_template_editor', label:'নোটিফিকেশন টেমপ্লেট এডিটর'},
-            {key:'screenshot_verification', label:'স্ক্রিনশট ভেরিফিকেশন'}
+            {key:'screenshot_verification', label:'স্ক্রিনশট ভেরিফিকেশন'},
+            {key:'blue_tick', label:'ব্লু টিক কেনা'}
         ];
         window.renderFeatureSwitch = function() {
             const box = $a('feature-switch-list'); if(!box) return;
             get(ref(db, 'app_settings/features')).then(snap => {
                 const d = snap.val() || {};
                 box.innerHTML = FEATURE_SWITCH_ITEMS.map(f => {
-                    const on = !!d[f.key];
+                    const on = (f.key === 'blue_tick') ? (d[f.key] === undefined ? true : (d[f.key] !== false && d[f.key] !== 'false' && d[f.key] !== 0)) : !!d[f.key];
                     const badge = on ? '<span style="background:#16A34A;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px">চালু</span>'
                                      : '<span style="background:#EF4444;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px">বন্ধ</span>';
                     return `<div class="flat-card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px">

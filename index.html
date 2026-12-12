@@ -423,7 +423,7 @@
                     <i class="fas fa-trophy" style="width:24px;color:#1769E0;font-size:20px;text-align:center"></i>
                     <span>Match History</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
-                </div><div class="account-menu-row" onclick="window.openEliteSheet()">
+                </div><div class="account-menu-row" id="elite-purchase-row" onclick="window.openEliteSheet()">
                     <i class="fas fa-circle-check account-menu-glyph" style="color:#1D9BF0"></i>
                     <span>VIP USER</span>
                     <span id="elite-state" style="margin-left:auto;font-size:12px;color:#1F5BFF;font-weight:800"></span>
@@ -1457,83 +1457,66 @@
                 <span>Nagad</span>
             </div>
         </div>
-        <div class="money-limits">
-            <i class="fas fa-circle-info"></i> সর্বনিম্ন ৳<b id="dep-min">50</b> · সর্বোচ্চ ৳<b id="dep-max">50000</b>
-        </div>
-        <div class="money-amount-block">
-            <div class="money-lead">টাকার পরিমাণ</div>
-            <div class="money-chips">
-                <button type="button" class="money-chip" onclick="window.pickDepAmount(50)">৳50</button>
-                <button type="button" class="money-chip" onclick="window.pickDepAmount(100)">৳100</button>
-                <button type="button" class="money-chip" onclick="window.pickDepAmount(200)">৳200</button>
-                <button type="button" class="money-chip" onclick="window.pickDepAmount(500)">৳500</button>
-            </div>
-            <input type="number" id="dep-amount" class="money-input" inputmode="numeric" placeholder="নিজের ইচ্ছেমতো লিখুন" oninput="window.checkDepAmount()">
-            <div class="money-error" id="dep-amount-error"></div>
-        </div>
-        <div class="dep-clock" id="dep-clock" style="display:none">
-            <i class="far fa-clock"></i> আবেদনের সময় বাকি <b id="dep-clock-left">10:00</b>
-        </div>
-        <div class="dep-status" id="dep-status" style="display:none"></div>
+        <input type="hidden" id="dep-amount" value="50">
         <div class="topup-body">
             <div id="channel-body-bkash" class="topup-method bkash">
                 <div class="topup-title">ট্রানজেকশন আইডি দিন</div>
                 <input type="text" id="channel-tx-bkash" class="topup-field" placeholder="ট্রানজেকশন আইডি দিন">
                 <ul class="topup-list">
-                    <li>*247# ডায়াল করে আপনার BKASH মোবাইল মেনুতে যান অথবা BKASH অ্যাপে যান ।</li>
+                    <li>*247# ডায়াল করে আপনার BKASH মোবাইল মেনুতে যান অথবা BKASH অ্যাপে যান ।</li>
                     <li style="color:#FFEB3B; font-weight:bold;">Send Money/Make Payment - এ ক্লিক করুন ।</li>
                     <li>প্রাপক নম্বর হিসেবে নিচের এই নম্বরটি লিখুন</li>
                 </ul>
                 <div class="topup-number-row">
-                    <span id="channel-bkash-number">01700000000</span>
+                    <span id="channel-bkash-number">Loading...</span>
                     <span style="font-weight:400; color:white; font-size:12px;">(Send Money)</span>
                     <button class="am-copy-btn" onclick="window.copyValue('channel-bkash-number')"><i class="far fa-copy"></i> Copy</button>
                 </div>
+                <ul class="topup-list" style="margin-top:10px;">
+                    <li>নিশ্চিত করতে এখন আপনার BKASH মোবাইল মেনু পিন লিখুন।</li>
+                    <li>এখন উপরের বক্সে আপনার Transaction ID এবং Amount দিন আর নিচের VERIFY বাটনে ক্লিক করুন।</li>
+                </ul>
             </div>
             <div id="channel-body-rocket" class="topup-method rocket" style="display:none;">
                 <div class="topup-title">ট্রানজেকশন আইডি দিন</div>
                 <input type="text" id="channel-tx-rocket" class="topup-field" placeholder="ট্রানজেকশন আইডি দিন">
                 <ul class="topup-list">
-                    <li>*322# ডায়াল করে আপনার Rocket মোবাইল মেনুতে যান অথবা Rocket অ্যাপে যান ।</li>
+                    <li>*322# ডায়াল করে আপনার Rocket মোবাইল মেনুতে যান অথবা Rocket অ্যাপে যান ।</li>
                     <li style="color:#FFEB3B; font-weight:bold;">Send Money - এ ক্লিক করুন ।</li>
                     <li>প্রাপক নম্বর হিসেবে নিচের এই নম্বরটি লিখুন</li>
                 </ul>
                 <div class="topup-number-row">
-                    <span id="channel-rocket-number">01700000000</span>
+                    <span id="channel-rocket-number">Loading...</span>
                     <span style="font-weight:400; color:white; font-size:12px;">(Send Money)</span>
                     <button class="am-copy-btn" onclick="window.copyValue('channel-rocket-number')"><i class="far fa-copy"></i> Copy</button>
                 </div>
+                <ul class="topup-list" style="margin-top:10px;">
+                    <li>নিশ্চিত করতে এখন আপনার Rocket মোবাইল মেনু পিন লিখুন।</li>
+                    <li>এখন উপরের বক্সে আপনার Transaction ID এবং Amount দিন আর নিচের VERIFY বাটনে ক্লিক করুন।</li>
+                </ul>
             </div>
             <div id="channel-body-nagad" class="topup-method nagad" style="display:none;">
                 <div class="topup-title">ট্রানজেকশন আইডি দিন</div>
                 <input type="text" id="channel-tx-nagad" class="topup-field" placeholder="ট্রানজেকশন আইডি দিন">
                 <ul class="topup-list">
-                    <li>*167# ডায়াল করে আপনার NAGAD মোবাইল মেনুতে যান অথবা NAGAD অ্যাপে যান ।</li>
+                    <li>*167# ডায়াল করে আপনার NAGAD মোবাইল মেনুতে যান অথবা NAGAD অ্যাপে যান ।</li>
                     <li style="color:#FFEB3B; font-weight:bold;">Send Money - এ ক্লিক করুন ।</li>
                     <li>প্রাপক নম্বর হিসেবে নিচের এই নম্বরটি লিখুন</li>
                 </ul>
                 <div class="topup-number-row">
-                    <span id="channel-nagad-number">01700000000</span>
+                    <span id="channel-nagad-number">Loading...</span>
                     <span style="font-weight:400; color:white; font-size:12px;">(Send Money)</span>
                     <button class="am-copy-btn" onclick="window.copyValue('channel-nagad-number')"><i class="far fa-copy"></i> Copy</button>
                 </div>
+                <ul class="topup-list" style="margin-top:10px;">
+                    <li>নিশ্চিত করতে এখন আপনার NAGAD মোবাইল মেনু পিন লিখুন।</li>
+                    <li>এখন উপরের বক্সে আপনার Transaction ID এবং Amount দিন আর নিচের VERIFY বাটনে ক্লিক করুন।</li>
+                </ul>
             </div>
             <button class="topup-verify" onclick="window.depositSubmit()">VERIFY</button>
         </div>
-        <div class="money-history">
-            <div class="money-lead">আগের ডিপোজিট</div>
-            <div id="dep-history"><div class="blank-note">এখনো কোনো ডিপোজিট নেই</div></div>
-            <div class="money-help">
-                <b>কীভাবে টাকা পাঠাবেন</b>
-                <ol>
-                    <li>উপরের নম্বরে Send Money করুন।</li>
-                    <li>SMS-এ যে টাকা আসবে, ঠিক সেই টাকাই যোগ হবে।</li>
-                    <li>ট্রানজেকশন আইডি লিখে VERIFY দিন।</li>
-                    <li>একই ট্রানজেকশন আইডি দুইবার ব্যবহার করা যাবে না।</li>
-                </ol>
-            </div>
-        </div>
     </section>
+
     <section id="payout-screen" class="page-screen">
         <div class="screen-back dark-mode" onclick="window.openSubScreen('wallet')"><i class="fas fa-arrow-left"></i> Withdraw Money</div>
         <div class="payout-body">
@@ -4200,6 +4183,7 @@
     }
     async function openEliteSheet() {
         if(!activePlayer) return;
+        if(!blueTickEnabled) return Swal.fire({ icon:'info', title:'ব্লু টিক কেনা বন্ধ', text:'ব্লু টিক কেনা আপাতত বন্ধ আছে।' });
         if(isElite) return Swal.fire({ icon:'success', title:'আপনি VIP USER ✓', html:'আপনার নামের পাশে সবসময় <i class="fas fa-circle-check vtick"></i> থাকবে এবং স্লট কেনার কোনো লিমিট নেই।' });
         if(!eliteFee) return Swal.fire({ icon:'info', title:'VIP USER', text:'VIP এখনো চালু হয়নি। কিছুদিনের মধ্যেই আসছে।' });
         const r = await Swal.fire({ title:'VIP USER হোন', html:`<div style="text-align:left;line-height:1.9">✔ নামের পাশে সবসময় <i class="fas fa-circle-check vtick"></i> ব্লু টিক<br>✔ সারাজীবন যত ইচ্ছা স্লট কিনতে পারবেন, কোনো লিমিট নেই<br>✔ একবারের পেমেন্ট: <b>৳${eliteFee}</b></div>`, showCancelButton:true, confirmButtonText:`৳${eliteFee} দিয়ে কিনুন`, cancelButtonText:'না' });
@@ -6084,6 +6068,7 @@
     window.closePublicCard = closePublicCard;
     let siteSwitches = {};
     let siteAnn = {};
+    let blueTickEnabled = true;
     function siteOpen(kind) {
         const v = siteSwitches[kind];
         return v !== false && v !== 'false';
@@ -6110,9 +6095,15 @@
         try {
             onValue(ref(db, 'app_settings/switches'), swSnap => { siteSwitches = swSnap.val() || {}; });
             onValue(ref(db, 'app_settings/announcement'), anSnap => { siteAnn = anSnap.val() || {}; paintSiteBar(); });
+            onValue(ref(db, 'app_settings/features'), fSnap => { const d = fSnap.val() || {}; blueTickEnabled = (d.blue_tick !== false && d.blue_tick !== 'false' && d.blue_tick !== 0); paintBlueTickPurchase(); });
             setInterval(paintSiteBar, 30000);
         } catch (_) {}
     }
+    function paintBlueTickPurchase() {
+        const row = document.getElementById('elite-purchase-row');
+        if (row) row.style.display = blueTickEnabled ? '' : 'none';
+    }
+    window.paintBlueTickPurchase = paintBlueTickPurchase;
     window.siteListen = siteListen;
     let paCfg = {}, paKey = '';
     const PA_SUGGEST = ['আজকের ম্যাচ কখন?', 'এন্ট্রি ফি কত?', 'কীভাবে ডিপোজিট করব?'];
