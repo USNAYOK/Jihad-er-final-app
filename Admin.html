@@ -1014,6 +1014,14 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 <div class="dash-icon-box" style="background: rgba(255,187,51,0.15); color:#F2A900;"><i class="fas fa-gift"></i></div>
                 <div class="dash-text">রিওয়ার্ড বিতরণ</div>
             </div>
+            <div class="dash-item" data-perm="auditlog" onclick="navTo('auditlog')">
+                <div class="dash-icon-box" style="background: rgba(100,100,100,0.15); color:#555;"><i class="fas fa-clipboard-list"></i></div>
+                <div class="dash-text">অডিট লগ</div>
+            </div>
+            <div class="dash-item" data-perm="onboarding" onclick="navTo('onboarding')">
+                <div class="dash-icon-box" style="background: rgba(31,91,255,0.15); color:#1F5BFF;"><i class="fas fa-graduation-cap"></i></div>
+                <div class="dash-text">অনবোর্ডিং ও টিউটোরিয়াল</div>
+            </div>
             <div class="dash-item" data-perm="teammgmt" onclick="navTo('teammgmt')">
                 <div class="dash-icon-box" style="background: rgba(31,91,255,0.15); color:#1F5BFF;"><i class="fas fa-users-gear"></i></div>
                 <div class="dash-text">টিম ম্যানেজমেন্ট প্রো</div>
@@ -2388,6 +2396,25 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         <div class="flat-card">
             <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">বিতরণ লগ</div>
             <div id="rd-admin-log"></div>
+        </div>
+    </section>
+    <section id="sec-auditlog" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">অ্যাকশন লগ</div>
+            <input id="al-q" class="form-input" placeholder="অ্যাকশন/UID সার্চ" oninput="window.loadAuditLogAdmin()" style="margin-bottom:8px">
+            <div id="al-admin-list"></div>
+        </div>
+    </section>
+    <section id="sec-onboarding" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">FAQ যোগ</div>
+            <div class="form-group"><label class="form-label">প্রশ্ন</label><input type="text" id="ob-q" class="form-input"></div>
+            <div class="form-group"><label class="form-label">উত্তর</label><textarea id="ob-a" class="form-input" rows="2"></textarea></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.obAdminAdd()">যোগ</button>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">FAQ তালিকা</div>
+            <div id="ob-admin-list"></div>
         </div>
     </section>
     <!-- FIREBASE SETUP (owner) -->
@@ -4696,6 +4723,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'notice') { window.loadNoticeAdmin(); }
             if (id === 'teammgmt') { window.loadTeamMgmtAdmin(); }
             if (id === 'tournbracket') { window.loadTournBracketAdmin(); }
+            if (id === 'auditlog') { window.loadAuditLogAdmin(); }
+            if (id === 'onboarding') { window.loadOnboardingAdmin(); }
             if (id === 'scoreboard') { window.loadScoreboardAdmin(); }
             if (id === 'rewarddist') { window.loadRewardDistAdmin(); }
             if (id === 'exportreport') { window.loadExportReportAdmin(); }
@@ -7298,6 +7327,53 @@ APP KNOWLEDGE:
             window.loadRewardDistAdmin();
         };
         // ===== END REWARD DIST (admin) =====
+
+        // ===== AUDIT LOG (admin) =====
+        window.loadAuditLogAdmin = function () {
+            const el = $a('al-admin-list'); if (el) {
+                el.innerHTML = 'লোড হচ্ছে...';
+                const q = (($a('al-q') && $a('al-q').value) || '').toLowerCase();
+                onValue(ref(db, 'audit_log'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); })
+                        .filter(function (l) { return !q || (String(l.action || '') + ' ' + String(l.uid || '') + ' ' + String(l.detail || '')).toLowerCase().indexOf(q) >= 0; })
+                        .slice(-50).reverse();
+                    if (!list.length) { el.innerHTML = '<div style="color:#888;font-size:13px">কোনো লগ নেই</div>'; return; }
+                    el.innerHTML = list.map(function (l) {
+                        return '<div style="padding:6px 0;border-bottom:1px solid #eee;font-size:12px">' + new Date(l.ts || 0).toLocaleString() + ' · ' + esc2(l.uid || '') + ' · ' + esc2(l.action || '') + (l.detail ? ' · ' + esc2(l.detail) : '') + '</div>';
+                    }).join('');
+                });
+            }
+        };
+        // ===== END AUDIT LOG (admin) =====
+
+        // ===== ONBOARDING (admin) =====
+        window.loadOnboardingAdmin = function () {
+            const el = $a('ob-admin-list'); if (el) {
+                el.innerHTML = 'লোড হচ্ছে...';
+                onValue(ref(db, 'faq'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    if (!list.length) { el.innerHTML = '<div style="color:#888;font-size:13px">কোনো FAQ নেই</div>'; return; }
+                    el.innerHTML = list.map(function (f) {
+                        return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                            '<div style="font-weight:700">' + esc2(f.q || '') + '</div>' +
+                            '<div style="font-size:11px;color:#888">' + esc2(f.a || '') + '</div>' +
+                            '<button class="btn btn-danger" style="margin-top:6px" onclick="window.remove(ref(db,\'faq/' + f.id + '\'))">ডিলিট</button>' +
+                        '</div>';
+                    }).join('');
+                });
+            }
+        };
+        window.obAdminAdd = function () {
+            const q = ($a('ob-q') && $a('ob-q').value || '').trim(); if (!q) return;
+            const a = ($a('ob-a') && $a('ob-a').value || '').trim();
+            const key = push(ref(db, 'faq')).key;
+            set(ref(db, 'faq/' + key), { q, a, createdAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'যোগ হয়েছে', timer: 900, showConfirmButton: false });
+            window.loadOnboardingAdmin();
+        };
+        // ===== END ONBOARDING (admin) =====
 
         // ===== EXPORT REPORT (admin) =====
         window.loadExportReportAdmin = function () { window.erAdminLoad(); };

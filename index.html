@@ -5557,6 +5557,16 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>রিওয়ার্ড বিতরণ</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openAuditLog()">
+                    <i class="fas fa-clipboard-list account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>অডিট লগ</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openOnboarding()">
+                    <i class="fas fa-graduation-cap account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>অনবোর্ডিং ও টিউটোরিয়াল</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -6007,6 +6017,25 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             <div id="rd-mine"></div>
             <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">বিতরণ লগ</div>
             <div id="rd-log"></div>
+        </div>
+    </section>
+    <section id="auditlog-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> অডিট লগ</div>
+        <div style="padding:14px">
+            <div id="al-list"></div>
+        </div>
+    </section>
+    <section id="onboarding-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> অনবোর্ডিং ও টিউটোরিয়াল</div>
+        <div style="padding:14px">
+            <div id="ob-step" style="font-weight:700;color:#0B2E7A;margin-bottom:8px"></div>
+            <div id="ob-body" style="font-size:13px;color:#555;margin-bottom:12px"></div>
+            <div style="display:flex;gap:8px">
+                <button type="button" class="sec-btn" onclick="window.obPrev()" style="flex:1">আগে</button>
+                <button type="button" class="sec-btn" onclick="window.obNext()" style="flex:1">পরে</button>
+            </div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">FAQ</div>
+            <div id="ob-faq"></div>
         </div>
     </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
@@ -7316,6 +7345,8 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'tournbracket' ? 'tournbracket-screen' :
                            t === 'scoreboard' ? 'scoreboard-screen' :
                            t === 'rewarddist' ? 'rewarddist-screen' :
+                           t === 'auditlog' ? 'auditlog-screen' :
+                           t === 'onboarding' ? 'onboarding-screen' :
                            t === 'profileadv' ? 'profileadv-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
@@ -12998,6 +13029,45 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         }
     };
     // ===== END REWARD DIST (player) =====
+
+    let _obStep = 0;
+    const _obSteps = [
+        { t:'স্বাগতম', b:'এই অ্যাপে আপনার অ্যাকাউন্ট তৈরি হয়েছে। প্রোফাইল সম্পূর্ণ করুন।' },
+        { t:'ওয়ালেট', b:'ডিপোজিট ও উইথড্র ট্যাব থেকে টাকা পরিচালনা করুন।' },
+        { t:'ম্যাচ', b:'লাইভ ও আপকামিং ম্যাচে অংশ নিন।' },
+        { t:'সাপোর্ট', b:'সমস্যা হলে টিকিট খুলুন।' }
+    ];
+    // ===== AUDIT LOG (player) =====
+    window.openAuditLog = function() { window.openSubScreen('auditlog'); window.alRefresh(); };
+    window.alRefresh = function() {
+        const el = document.getElementById('al-list'); if(!el) return;
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id);
+        onValue(ref(db,'audit_log'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).filter(l => !uid || l.uid===uid).slice(-20).reverse();
+            el.innerHTML = list.map(l=>`<div style="padding:4px 0;border-bottom:1px solid #eee;font-size:12px">${new Date(l.ts||0).toLocaleString()} · ${(l.action||'').replace(/</g,'&lt;')} · ${(l.detail||'').replace(/</g,'&lt;')}</div>`).join('') || '<div style="color:#888;font-size:12px">কোনো লগ নেই</div>';
+        }, {onlyOnce:true});
+    };
+    // ===== END AUDIT LOG (player) =====
+
+    // ===== ONBOARDING (player) =====
+    window.openOnboarding = function() { window.openSubScreen('onboarding'); window.obRender(); };
+    window.obRender = function() {
+        const s = _obSteps[_obStep] || _obSteps[0];
+        const t = document.getElementById('ob-step'); if(t) t.innerText = `ধাপ ${_obStep+1}/${_obSteps.length}: ${s.t}`;
+        const b = document.getElementById('ob-body'); if(b) b.innerText = s.b;
+        const f = document.getElementById('ob-faq');
+        if(f) {
+            onValue(ref(db,'faq'), snap => {
+                const d = snap.val()||{};
+                const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+                f.innerHTML = list.map(q=>`<div style="padding:6px 0;border-bottom:1px solid #eee;font-size:12px"><b>${(q.q||'').replace(/</g,'&lt;')}</b><div style="color:#555">${(q.a||'').replace(/</g,'&lt;')}</div></div>`).join('') || '<div style="color:#888;font-size:12px">কোনো FAQ নেই</div>';
+            }, {onlyOnce:true});
+        }
+    };
+    window.obNext = function() { if(_obStep < _obSteps.length-1) _obStep++; window.obRender(); };
+    window.obPrev = function() { if(_obStep > 0) _obStep--; window.obRender(); };
+    // ===== END ONBOARDING (player) =====
 
     // ===== END SKINS (player) =====
 
