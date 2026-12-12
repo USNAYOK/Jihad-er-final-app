@@ -1274,9 +1274,6 @@
                     <span><i class="seat-swatch taken"></i>বুক করা</span>
                     <span><i class="seat-swatch mine"></i>আমার</span>
                 </div>
-                <div class="seat-map-head"><span>স্লট ম্যাপ</span><b id="seat-map-note">0/0</b></div>
-                <div id="seat-map" class="seat-map"></div>
-                <div class="seat-map-note">নীল ঘরগুলো খালি। ঘরে ট্যাপ করে স্লট বাছুন।</div>
                 <div id="booking-seat-help" class="lobby-help-line">একটি খালি পজিশন বেছে নিন</div>
                 <div id="booking-seats" class="lobby-deck"></div>
             </div>
@@ -1886,12 +1883,12 @@
             if(document.getElementById('screen-ranking').classList.contains('active')) { try { loadPlayerBoard(lbRange); } catch(_) {} }
             try { scanBellEvents(); } catch(_) {}
             try { scanRewardTasks(); } catch(_) {}
-            if(bookingKey && document.getElementById('booking-screen').classList.contains('active')) drawLobbySeats();
+            if(bookingKey && document.getElementById('booking-screen').classList.contains('active')) renderJoinSlots();
         });
         onValue(ref(db, 'match_results'), s => { scoreIndex = s.val() || {}; planRefresh(); });
         onValue(ref(db, 'match_slots'), s => {
             heldSeats = s.val() || {};
-            if(bookingKey && document.getElementById('booking-screen').classList.contains('active')) drawLobbySeats();
+            if(bookingKey && document.getElementById('booking-screen').classList.contains('active')) renderJoinSlots();
         });
         onValue(ref(db, 'app_settings'), s => {
             const d = s.val();
@@ -2593,7 +2590,7 @@
         if(left <= 0) {
             stopHoldClock();
             if(pickedSeats.length) { pickedSeats = []; seatDraft = {}; }
-            drawLobbySeats(); refreshFlowButton(); setFlowStep(1);
+            renderJoinSlots(); refreshFlowButton(); setFlowStep(1);
             Swal.fire({ icon:'warning', title:'সময় শেষ', text:'১০ মিনিটে পেমেন্ট হয়নি, তাই আপনার বাছাই করা স্লটগুলো ছেড়ে দেওয়া হয়েছে। আবার বেছে নিতে পারবেন।' });
         }
     }
@@ -2646,7 +2643,7 @@
                 cancelRequest: true, cancelRequestAt: Date.now()
             })));
             showWait(false);
-            drawLobbySeats();
+            renderJoinSlots();
             Swal.fire({ icon:'success', title:'আবেদন জমা হয়েছে', text:'অ্যাডমিন প্যানেলের Matches পেজে আপনার আবেদন দেখা যাবে।' });
         } catch(e) {
             showWait(false);
@@ -2662,7 +2659,7 @@
                 name: activePlayer.displayName || activePlayer.email || 'Player',
                 title: m.title || ''
             });
-            drawLobbySeats();
+            renderJoinSlots();
             Swal.fire({ icon:'success', title:'তালিকায় যোগ হয়েছে', text:'কেউ বাতিল করলে আপনার ম্যাচ লিস্টে খালি স্লটের খবর দেখাবে।' });
         } catch(e) {
             Swal.fire('যোগ হয়নি', e.message || 'আবার চেষ্টা করুন।', 'error');
@@ -2709,7 +2706,7 @@
          paintBookingBalance(bookingFee * Math.max(1, pickedSeats.length));
          document.getElementById('booking-mode').innerText = type || bookingFixture.type || 'Solo';
          document.getElementById('flow-consent').checked = false;
-         drawLobbySeats();
+         renderJoinSlots();
          if(lobbyViewOnly) stopHoldClock(); else startHoldClock();
          document.getElementById('flow-steps').style.display = lobbyViewOnly ? 'none' : '';
          setFlowStep(1);
@@ -2743,7 +2740,8 @@
         paintBookingBalance(total);
     }
     const seatLabel = n => squadCap === 1 ? `Slot ${n}` : `Team ${Math.ceil(n / squadCap)} • Position ${((n - 1) % squadCap) + 1}`;
-    function drawLobbySeats() {
+    const slotLabel = seatLabel;
+    function renderJoinSlots() {
         const container = document.getElementById('booking-seats');
         const help = document.getElementById('booking-seat-help');
         if(!container) return;
@@ -2754,11 +2752,6 @@
         participants.filter(p => Number(p.slotNo) > 0).forEach(p => { const n = Number(p.slotNo); occupied.add(n); names[n] = p.ign; vips[n] = !!p.vip; if(uid && p.joinedBy === uid) mine.add(n); });
         Object.entries(reservations).forEach(([k, r]) => { const n = Number(k); occupied.add(n); if(!names[n]) names[n] = r && r.ign; if(r && r.vip) vips[n] = true; if(uid && r && r.uid === uid) mine.add(n); });
         participants.filter(p => !p.slotNo).forEach((p, i) => { occupied.add(i + 1); if(!names[i + 1]) names[i + 1] = p.ign; });
-        let lockedTeam = null;
-        if (mine.size > 0 && squadCap > 1) {
-            const firstMine = [...mine][0];
-            lockedTeam = Math.ceil(firstMine / squadCap);
-        }
         const size = squadCap, total = seatCap;
         const live = fixtureIndex.find(x => x.dbKey === bookingKey) || bookingFixture || {};
         const iJoined = mine.size > 0;
@@ -2785,8 +2778,7 @@
             const nm = tk ? ((iJoined || me) ? safeText(names[n] || 'Booked') : '(----)') : (sl ? 'Selected' : 'Available');
             const tickMark = (tk && vips[n] && (iJoined || me)) ? '<i class="fas fa-circle-check vtick"></i>' : '';
             const pos = size === 1 ? n : ((n - 1) % size) + 1;
-            const teamLocked = !!(lockedTeam && Math.ceil(n / squadCap) !== lockedTeam);
-            return `<button type="button" class="lobby-seat${tk ? ' taken' : ''}${me ? ' mine' : ''}${sl ? ' sel' : ''}${inTeam ? ' in-squad' : ''}${teamLocked ? ' locked' : ''}" data-n="${n}" ${(tk || !canPick || teamLocked) ? 'disabled' : ''}><b>${inTeam ? 'P' + pos : n}</b><span>${nm}${tickMark}</span>${me ? '<i class="you">YOU</i>' : ''}</button>`;
+            return `<button type="button" class="lobby-seat${tk ? ' taken' : ''}${me ? ' mine' : ''}${sl ? ' sel' : ''}${inTeam ? ' in-squad' : ''}" data-n="${n}" ${(tk || !canPick) ? 'disabled' : ''}><b>${inTeam ? 'P' + pos : n}</b><span>${nm}${tickMark}</span>${me ? '<i class="you">YOU</i>' : ''}</button>`;
         };
         let h = '';
         if(size === 1) { for(let n = 1; n <= total; n++) h += cell(n, false); }
@@ -2798,12 +2790,11 @@
             h += `<div class="lobby-squad ${size === 4 ? 'squad' : 'duo'}${full ? ' full' : ''}${hasMe ? ' mine' : ''}"><div class="lobby-squad-head"><span>TEAM ${t + 1}</span>${full ? '<em class="fullbadge">FULL</em>' : `<em>${cnt}/${cap}</em>`}</div>${inner}</div>`;
         }
         const chooseSeat = (n) => {
-            if (lockedTeam && Math.ceil(n / squadCap) !== lockedTeam) return Swal.fire('লক', 'আপনি যে টিমে স্লট নিয়েছেন, শুধু সেই টিমে আরও স্লট নিতে পারবেন।', 'warning');
             if(!canPick || occupied.has(n)) return;
             if(pickedSeats.includes(n)) pickedSeats = pickedSeats.filter(x => x !== n);
             else if(pickedSeats.length < remaining) pickedSeats.push(n);
             else return Swal.fire({ icon:'info', title:'স্লট লিমিট', text: `এই ম্যাচে আপনি সর্বোচ্চ ${size}টি স্লট নিতে পারবেন। VIP USER হলে কোনো লিমিট থাকে না।` });
-            pickedSeats.sort((x, y) => x - y); drawLobbySeats(); refreshFlowButton();
+            pickedSeats.sort((x, y) => x - y); renderJoinSlots(); refreshFlowButton();
         };
         container.innerHTML = h;
         container.onclick = e => {
@@ -2811,7 +2802,6 @@
             const b = e.target.closest('.lobby-seat'); if(!b || b.disabled) return;
             chooseSeat(Number(b.dataset.n));
         };
-        drawSeatMap(occupied, mine, total, canPick, chooseSeat);
         const limitTxt = isElite ? 'VIP: স্লটের কোনো লিমিট নেই' : `আপনি সর্বোচ্চ ${size}টি স্লট নিতে পারবেন`;
         let msg;
         if(!open) msg = (live.status || 'Upcoming') !== 'Upcoming' ? 'এই ম্যাচের বুকিং বন্ধ।' : 'সব স্লট ভর্তি হয়ে গেছে। নতুন বুকিং বন্ধ।';
@@ -2839,24 +2829,6 @@
                 : `<br><button type="button" class="wait-join" onclick="window.joinWaitlist()">অপেক্ষায় থাকুন</button>`;
         }
         help.innerHTML = msg;
-    }
-    function drawSeatMap(occupied, mine, total, canPick, choose) {
-        const map = document.getElementById('seat-map');
-        const note = document.getElementById('seat-map-note');
-        if(!map) return;
-        let cells = '';
-        for(let n = 1; n <= total; n++) {
-            const st = mine.has(n) ? 'mine' : occupied.has(n) ? 'booked' : (pickedSeats.includes(n) ? 'picked' : 'free');
-            const lock = (occupied.has(n) || !canPick) ? 'disabled' : '';
-            cells += `<button type="button" class="seat-map-cell ${st}" data-n="${n}" ${lock}>${n}</button>`;
-        }
-        map.innerHTML = cells;
-        if(note) note.textContent = Math.min(occupied.size, total) + '/' + total + ' বুকড · ' + Math.max(0, total - occupied.size) + ' খালি';
-        map.onclick = ev => {
-            const cell = ev.target.closest ? ev.target.closest('.seat-map-cell') : null;
-            if(!cell || cell.disabled) return;
-            choose(Number(cell.dataset.n));
-        };
     }
     function saveSeatFields() {
         document.querySelectorAll('#seat-inputs-box .seat-row').forEach(r => {
@@ -7538,7 +7510,7 @@
         coins:false, cosmetics:false, gift:false, spin:false,
         auto_penalty:false, auto_ban:false, language_theme:false,
         analytics_csv_export:false, audit_log:false, notif_template_editor:false,
-        screenshot_verification:false
+        screenshot_verification:true
     };
     window.REMOVED_USER_FEATURES = REMOVED_USER_FEATURES;
     let _teamMembers = [];
