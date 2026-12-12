@@ -1006,6 +1006,14 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 <div class="dash-icon-box" style="background: rgba(0,200,81,0.15); color:#00C851;"><i class="fas fa-trophy"></i></div>
                 <div class="dash-text">সিজন ও টিয়ার</div>
             </div>
+            <div class="dash-item" data-perm="leaderboard" onclick="navTo('leaderboard')">
+                <div class="dash-icon-box" style="background: rgba(255,68,68,0.15); color:#FF4444;"><i class="fas fa-ranking-star"></i></div>
+                <div class="dash-text">লিডারবোর্ড অ্যাডভান্সড</div>
+            </div>
+            <div class="dash-item" data-perm="settingsadv" onclick="navTo('settingsadv')">
+                <div class="dash-icon-box" style="background: rgba(100,100,100,0.15); color:#555;"><i class="fas fa-sliders"></i></div>
+                <div class="dash-text">সেটিংস অ্যাডভান্সড</div>
+            </div>
             <div class="dash-item" data-perm="squad" onclick="navTo('squad')">
                 <div class="dash-icon-box" style="background: rgba(31,91,255,0.15); color:#1F5BFF;"><i class="fas fa-people-group"></i></div>
                 <div class="dash-text">স্কোয়াড টুর্নামেন্ট</div>
@@ -2162,6 +2170,30 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             <div class="form-group"><label class="form-label">শিরোনাম</label><input type="text" id="sr-title" class="form-input"></div>
             <div class="form-group"><label class="form-label">মিন পয়েন্ট</label><input type="number" id="sr-min" class="form-input" value="0"></div>
             <button class="btn btn-primary" style="width:100%" onclick="window.seasonRewardAdd()">যোগ</button>
+        </div>
+    </section>
+    <section id="sec-leaderboard" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">লিডারবোর্ড এন্ট্রি যোগ</div>
+            <div class="form-group"><label class="form-label">নাম</label><input type="text" id="lb-name" class="form-input"></div>
+            <div class="form-group"><label class="form-label">UID</label><input type="text" id="lb-uid" class="form-input"></div>
+            <div class="form-group"><label class="form-label">পয়েন্ট</label><input type="number" id="lb-pts" class="form-input" value="0"></div>
+            <div class="form-group"><label class="form-label">পিরিয়ড</label><select id="lb-period-sel" class="form-input"><option value="daily">daily</option><option value="weekly">weekly</option><option value="monthly">monthly</option></select></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.lbAdminAdd()">যোগ</button>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">এন্ট্রি তালিকা</div>
+            <div id="lb-admin-list"></div>
+        </div>
+    </section>
+    <section id="sec-settingsadv" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ডিলিট রিকোয়েস্ট</div>
+            <div id="sa-admin-deletes"></div>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">লগআউট রিকোয়েস্ট</div>
+            <div id="sa-admin-logouts"></div>
         </div>
     </section>
     <!-- FIREBASE SETUP (owner) -->
@@ -4463,6 +4495,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'skins') { window.loadSkinsAdmin(); }
             if (id === 'coinshop') { window.loadCoinShopAdmin(); }
             if (id === 'season') { window.loadSeasonAdmin(); }
+            if (id === 'leaderboard') { window.loadLeaderboardAdmin(); }
+            if (id === 'settingsadv') { window.loadSettingsAdvAdmin(); }
             if (id === 'support') { paintSupport(); }
             if (id === 'reports') { renderReports(); }
             if (id === 'shop') { paintShopAdmin(); }
@@ -6696,6 +6730,62 @@ APP KNOWLEDGE:
             Swal.fire({ icon: 'success', title: 'যোগ হয়েছে', timer: 900, showConfirmButton: false });
         };
         // ===== END SEASON (admin) =====
+
+        // ===== LEADERBOARD (admin) =====
+        window.loadLeaderboardAdmin = function () {
+            const el = $a('lb-admin-list'); if (el) {
+                el.innerHTML = 'লোড হচ্ছে...';
+                onValue(ref(db, 'leaderboard_entries'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    if (!list.length) { el.innerHTML = '<div style="color:#888;font-size:13px">কোনো এন্ট্রি নেই</div>'; return; }
+                    el.innerHTML = list.map(function (r) {
+                        return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                            '<div style="font-weight:700">' + esc2(r.name || r.uid || '') + '</div>' +
+                            '<div style="font-size:11px;color:#888">' + (r.period || 'daily') + ' · ' + (r.points || 0) + ' pts</div>' +
+                            '<button class="btn btn-danger" style="margin-top:6px" onclick="window.remove(ref(db,\'leaderboard_entries/' + r.id + '\'))">ডিলিট</button>' +
+                        '</div>';
+                    }).join('');
+                });
+            }
+        };
+        window.lbAdminAdd = function () {
+            const name = ($a('lb-name') && $a('lb-name').value || '').trim();
+            const uid = ($a('lb-uid') && $a('lb-uid').value || '').trim();
+            const pts = Number(($a('lb-pts') && $a('lb-pts').value) || 0);
+            const period = ($a('lb-period-sel') && $a('lb-period-sel').value) || 'daily';
+            const key = push(ref(db, 'leaderboard_entries')).key;
+            set(ref(db, 'leaderboard_entries/' + key), { name: name || uid, uid, points: pts, period, createdAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'যোগ হয়েছে', timer: 900, showConfirmButton: false });
+            window.loadLeaderboardAdmin();
+        };
+        // ===== END LEADERBOARD (admin) =====
+
+        // ===== SETTINGS ADV (admin) =====
+        window.loadSettingsAdvAdmin = function () {
+            const delEl = $a('sa-admin-deletes'); if (delEl) {
+                onValue(ref(db, 'delete_requests'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    delEl.innerHTML = list.map(function (r) {
+                        return '<div style="padding:6px 0;border-bottom:1px solid #eee;font-size:12px">' + esc2(r.uid || '') + ' (' + esc2(r.status || 'pending') + ')' +
+                            (r.reason ? ' · ' + esc2(r.reason) : '') +
+                            ' <button onclick="window.update(ref(db,\'delete_requests/' + r.id + '\'),{status:\'approved\'})" style="margin-left:6px">অনুমোদন</button>' +
+                            ' <button onclick="window.remove(ref(db,\'delete_requests/' + r.id + '\'))" style="margin-left:4px;color:#B3261E;border:none;background:none;cursor:pointer">বাতিল</button></div>';
+                    }).join('') || '<div style="color:#888;font-size:12px">কোনো রিকোয়েস্ট নেই</div>';
+                });
+            }
+            const loEl = $a('sa-admin-logouts'); if (loEl) {
+                onValue(ref(db, 'logout_requests'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    loEl.innerHTML = list.map(function (r) {
+                        return '<div style="padding:6px 0;border-bottom:1px solid #eee;font-size:12px">' + esc2(r.uid || '') + ' · ' + new Date(r.createdAt || 0).toLocaleString() + '</div>';
+                    }).join('') || '<div style="color:#888;font-size:12px">কোনো রিকোয়েস্ট নেই</div>';
+                });
+            }
+        };
+        // ===== END SETTINGS ADV (admin) =====
 
         // ===== END DATA EXPORT (admin) =====
 

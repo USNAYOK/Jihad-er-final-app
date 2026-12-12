@@ -5497,6 +5497,16 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>সিজন ও টিয়ার</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openLeaderboard()">
+                    <i class="fas fa-ranking-star account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>লিডারবোর্ড অ্যাডভান্সড</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openSettingsAdv()">
+                    <i class="fas fa-sliders account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>সেটিংস অ্যাডভান্সড</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5818,6 +5828,37 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             <div id="season-lb"></div>
             <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">সিজন রিওয়ার্ড</div>
             <div id="season-rewards"></div>
+        </div>
+    </section>
+    <section id="leaderboard-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> লিডারবোর্ড অ্যাডভান্সড</div>
+        <div style="padding:14px">
+            <div style="display:flex;gap:6px;margin-bottom:10px">
+                <button class="sec-btn" style="flex:1" onclick="window.lbSetPeriod('daily')">দৈনিক</button>
+                <button class="sec-btn" style="flex:1" onclick="window.lbSetPeriod('weekly')">সাপ্তাহিক</button>
+                <button class="sec-btn" style="flex:1" onclick="window.lbSetPeriod('monthly')">মাসিক</button>
+            </div>
+            <div id="lb-period" style="font-size:12px;color:#888;margin-bottom:8px"></div>
+            <div id="lb-list"></div>
+            <div id="lb-own" style="margin-top:10px;font-weight:700;color:#0B2E7A"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">টিম লিডারবোর্ড</div>
+            <div id="lb-team"></div>
+        </div>
+    </section>
+    <section id="settingsadv-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> সেটিংস অ্যাডভান্সড</div>
+        <div style="padding:14px">
+            <div class="sec-card" style="margin:0 0 10px">
+                <h4>নোটিফিকেশন</h4>
+                <label style="display:flex;gap:10px;align-items:center;font-weight:700;color:#0B2E7A"><input type="checkbox" id="sa-notif" style="width:20px;height:20px"> পুশ নোটিফিকেশন চালু</label>
+            </div>
+            <div class="sec-card" style="margin:0 0 10px">
+                <h4>ডেটা সেভার</h4>
+                <label style="display:flex;gap:10px;align-items:center;font-weight:700;color:#0B2E7A"><input type="checkbox" id="sa-datasaver" style="width:20px;height:20px"> ডেটা সেভার মোড</label>
+            </div>
+            <button type="button" class="sec-btn" onclick="window.saSave()" style="width:100%;margin-bottom:10px">সেভ</button>
+            <button type="button" class="sec-btn danger" onclick="window.saLogoutAll()" style="width:100%;margin-bottom:10px">সব ডিভাইস থেকে লগআউট</button>
+            <button type="button" class="sec-btn danger" onclick="window.saDeleteReq()" style="width:100%">অ্যাকাউন্ট ডিলিট রিকোয়েস্ট</button>
         </div>
     </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
@@ -7115,6 +7156,8 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'skins' ? 'skins-screen' :
                            t === 'coinshop' ? 'coinshop-screen' :
                            t === 'season' ? 'season-screen' :
+                           t === 'leaderboard' ? 'leaderboard-screen' :
+                           t === 'settingsadv' ? 'settingsadv-screen' :
                            t === 'profileadv' ? 'profileadv-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
@@ -12448,6 +12491,66 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         }
     };
     // ===== END SEASON (player) =====
+
+    let _lbPeriod = 'daily';
+    // ===== LEADERBOARD ADV (player) =====
+    window.openLeaderboard = function() { window.openSubScreen('leaderboard'); window.lbSetPeriod('daily'); };
+    window.lbSetPeriod = function(p) { _lbPeriod = p; const el=document.getElementById('lb-period'); if(el) el.innerText = 'পিরিয়ড: '+p; window.lbRefresh(); };
+    window.lbRefresh = function() {
+        const el = document.getElementById('lb-list'); if(!el) return;
+        el.innerHTML='লোড হচ্ছে...';
+        get(ref(db,'leaderboard_entries')).then(s=>{
+            const d = s.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).filter(x=> (x.period||'daily')===_lbPeriod).sort((a,b)=>(b.points||0)-(a.points||0));
+            el.innerHTML = list.map((r,i)=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>${i+1}. ${(r.name||r.uid||'').replace(/</g,'&lt;')}</span><b>${r.points||0}</b></div>`).join('') || '<div style="color:#888;font-size:12px">কোনো ডেটা নেই</div>';
+            const uid = activePlayer && (activePlayer.uid||activePlayer.id);
+            const own = document.getElementById('lb-own');
+            const idx = list.findIndex(r=> r.uid===uid);
+            if(own) own.innerText = idx>=0 ? ('আপনার র‍্যাংক: '+(idx+1)+' ('+(list[idx].points||0)+' pts)') : 'আপনি এখনো লিস্টে নেই';
+        });
+        const tEl = document.getElementById('lb-team');
+        if(tEl) {
+            get(ref(db,'teams')).then(s=>{
+                const d=s.val()||{};
+                const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).sort((a,b)=>(b.ranking||0)-(a.ranking||0));
+                tEl.innerHTML = list.map((t,i)=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>${i+1}. ${(t.name||'').replace(/</g,'&lt;')}</span><b>${t.ranking||0}</b></div>`).join('') || '<div style="color:#888;font-size:12px">কোনো টিম নেই</div>';
+            });
+        }
+    };
+    // ===== END LEADERBOARD ADV (player) =====
+
+    // ===== SETTINGS ADV (player) =====
+    window.openSettingsAdv = function() { window.openSubScreen('settingsadv'); window.saLoad(); };
+    window.saLoad = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        get(ref(db,'user_settings/'+uid)).then(s=>{
+            const d=s.val()||{};
+            const n=document.getElementById('sa-notif'); if(n) n.checked = !!d.notif;
+            const ds=document.getElementById('sa-datasaver'); if(ds) ds.checked = !!d.dataSaver;
+        });
+    };
+    window.saSave = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid){ Swal.fire('লগইন করুন'); return; }
+        const notif = !!(document.getElementById('sa-notif') && document.getElementById('sa-notif').checked);
+        const dataSaver = !!(document.getElementById('sa-datasaver') && document.getElementById('sa-datasaver').checked);
+        set(ref(db,'user_settings/'+uid), { notif, dataSaver, updatedAt: Date.now() });
+        if(dataSaver) document.body.classList.add('data-saver'); else document.body.classList.remove('data-saver');
+        Swal.fire({icon:'success',title:'সেভ হয়েছে',timer:900,showConfirmButton:false});
+    };
+    window.saLogoutAll = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const key = push(ref(db,'logout_requests')).key;
+        set(ref(db,'logout_requests/'+key), { uid, createdAt: Date.now() });
+        Swal.fire({icon:'success',title:'রিকোয়েস্ট পাঠানো হয়েছে',timer:1200,showConfirmButton:false});
+    };
+    window.saDeleteReq = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const reason = prompt('কারণ (ঐচ্ছিক):') || '';
+        const key = push(ref(db,'delete_requests')).key;
+        set(ref(db,'delete_requests/'+key), { uid, reason, status:'pending', createdAt: Date.now() });
+        Swal.fire({icon:'success',title:'রিকোয়েস্ট পাঠানো হয়েছে',timer:1200,showConfirmButton:false});
+    };
+    // ===== END SETTINGS ADV (player) =====
 
     // ===== END SKINS (player) =====
 
