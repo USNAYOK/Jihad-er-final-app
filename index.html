@@ -1264,9 +1264,6 @@
                         <div><span>PER TEAM</span><b id="lobby-squad-size">1</b></div>
                     </div>
                 </div>
-                <div class="booking-hold" id="booking-hold" style="display:none">
-                    <i class="far fa-clock"></i> পেমেন্টের সময় বাকি <b id="hold-left">10:00</b>
-                </div>
                 <div class="booking-balance-note" id="booking-balance-note" style="display:none"></div>
                 <div id="booking-seat-help" class="lobby-help-line">একটি খালি পজিশন বেছে নিন</div>
                 <div id="booking-seats" class="lobby-deck"></div>
@@ -1434,10 +1431,6 @@
                     <span style="font-weight:400; color:white; font-size:12px;">(Send Money)</span>
                     <button class="am-copy-btn" onclick="window.copyValue('channel-bkash-number')"><i class="far fa-copy"></i> Copy</button>
                 </div>
-                <ul class="topup-list" style="margin-top:10px;">
-                    <li>নিশ্চিত করতে এখন আপনার BKASH মোবাইল মেনু পিন লিখুন।</li>
-                    <li>এখন উপরের বক্সে আপনার Transaction ID এবং Amount দিন আর নিচের VERIFY বাটনে ক্লিক করুন।</li>
-                </ul>
             </div>
             <div id="channel-body-rocket" class="topup-method rocket" style="display:none;">
                 <div class="topup-title">ট্রানজেকশন আইডি দিন</div>
@@ -1452,10 +1445,6 @@
                     <span style="font-weight:400; color:white; font-size:12px;">(Send Money)</span>
                     <button class="am-copy-btn" onclick="window.copyValue('channel-rocket-number')"><i class="far fa-copy"></i> Copy</button>
                 </div>
-                <ul class="topup-list" style="margin-top:10px;">
-                    <li>নিশ্চিত করতে এখন আপনার Rocket মোবাইল মেনু পিন লিখুন।</li>
-                    <li>এখন উপরের বক্সে আপনার Transaction ID এবং Amount দিন আর নিচের VERIFY বাটনে ক্লিক করুন।</li>
-                </ul>
             </div>
             <div id="channel-body-nagad" class="topup-method nagad" style="display:none;">
                 <div class="topup-title">ট্রানজেকশন আইডি দিন</div>
@@ -1470,10 +1459,6 @@
                     <span style="font-weight:400; color:white; font-size:12px;">(Send Money)</span>
                     <button class="am-copy-btn" onclick="window.copyValue('channel-nagad-number')"><i class="far fa-copy"></i> Copy</button>
                 </div>
-                <ul class="topup-list" style="margin-top:10px;">
-                    <li>নিশ্চিত করতে এখন আপনার NAGAD মোবাইল মেনু পিন লিখুন।</li>
-                    <li>এখন উপরের বক্সে আপনার Transaction ID এবং Amount দিন আর নিচের VERIFY বাটনে ক্লিক করুন।</li>
-                </ul>
             </div>
             <button class="topup-verify" onclick="window.depositSubmit()">VERIFY</button>
         </div>
@@ -2703,7 +2688,6 @@
          document.getElementById('booking-mode').innerText = type || bookingFixture.type || 'Solo';
          document.getElementById('flow-consent').checked = false;
          renderJoinSlots();
-         if(lobbyViewOnly) stopHoldClock(); else startHoldClock();
          document.getElementById('flow-steps').style.display = lobbyViewOnly ? 'none' : '';
          setFlowStep(1);
          document.querySelector('.booking-submit').dataset.key = key || id;
