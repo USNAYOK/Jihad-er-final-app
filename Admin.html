@@ -5518,6 +5518,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                     <div class="u-grid">
                         <div class="u-cell"><small>Deposit Wallet</small><b>৳${u.deposit || 0}</b></div>
                         <div class="u-cell"><small>Winning</small><b>৳${u.winning || 0}</b></div>
+                        <div class="u-cell"><small>ব্যালেন্স</small><b>৳${(u.deposit || 0) + (u.winning || 0)}</b></div>
                         <div class="u-cell"><small>Total Deposited</small><b>৳${st.dep}</b></div>
                         <div class="u-cell"><small>Spent (Matches)</small><b>৳${st.spent}</b></div>
                         <div class="u-cell"><small>Withdrawn</small><b>৳${st.wd}</b></div>
@@ -5527,7 +5528,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                     <div class="u-actions">
                         <button class="btn btn-primary" onclick="openPlayerPage('${eh(u.uid)}')"><i class="fas fa-id-card"></i> Player Page</button>
                         <button class="btn btn-primary" onclick="userHistory('${eh(u.uid)}')"><i class="fas fa-clock-rotate-left"></i> Full History</button>
-                        <button class="btn btn-primary" onclick="editUserBalance('${eh(u.uid)}', ${u.deposit || 0}, ${u.winning || 0})"><i class="fas fa-wallet"></i> Edit Balance</button>
+                        ${canAccess('users') ? `<button class="btn btn-primary" onclick="editUserBalance('${eh(u.uid)}', ${u.deposit || 0}, ${u.winning || 0})"><i class="fas fa-wallet"></i> Edit Balance</button>` : `<button class="btn" disabled style="opacity:.45;cursor:not-allowed"><i class="fas fa-lock"></i> বন্ধ</button>`}
                     </div>
                 </div>`;
             }).join('') + (users.length > 50 ? `<div style="text-align:center;color:#71819A;padding:10px;font-size:13px">Showing 50 of ${users.length} — search to find others</div>` : '') +
@@ -5568,6 +5569,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 html: `<div style="text-align:left;max-height:64vh;overflow:auto">
                     <div class="u-sub" style="margin-bottom:4px">${eh(u.email || '')} • ${eh(u.phone || '')}</div>
                     <div class="u-sub" style="margin-bottom:10px">Support PIN: <b style="color:#0B2E7A">${eh(u.support_pin || '—')}</b> • UID: ${eh(uid)}</div>
+                    <div style="font:800 18px 'Rajdhani',sans-serif;color:#1F5BFF;margin:0 0 8px">ব্যালেন্স: ৳${(u.deposit || 0) + (u.winning || 0)}</div>
                     <div class="u-grid" style="margin-bottom:12px">
                         <div class="u-cell"><small>Deposit Wallet</small><b>৳${u.deposit || 0}</b></div>
                         <div class="u-cell"><small>Winning</small><b>৳${u.winning || 0}</b></div>
@@ -5583,29 +5585,70 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         };
 
         window.editUserBalance = async (uid, dep, win) => {
-            const { value: formValues } = await Swal.fire({
-                title: 'Adjust Balance',
+            if (!canAccess('users')) { Swal.fire('পারমিশন নেই','ব্যালেন্স বদলানোর অনুমতি নেই।','warning'); return; }
+            const cur = (Number(dep) || 0) + (Number(win) || 0);
+            const { value } = await Swal.fire({
+                title: 'ব্যালেন্স বদলান',
                 html: `
-                    <label class="form-label" style="text-align:left">Deposit Wallet</label>
-                    <input id="bal-dep" type="number" class="swal2-input" value="${dep}">
-                    <label class="form-label" style="text-align:left; margin-top:15px">Winning Wallet</label>
-                    <input id="bal-win" type="number" class="swal2-input" value="${win}">
+                    <div style="text-align:left;margin-bottom:8px;font-weight:700">বর্তমান ব্যালেন্স: ৳${cur}</div>
+                    <label class="form-label" style="text-align:left">অ্যাড করতে চান কত (টাকা)</label>
+                    <input id="bal-add" type="number" class="swal2-input" value="0" min="0">
+                    <label class="form-label" style="text-align:left;margin-top:8px">মাইনাস করতে চান কত (টাকা)</label>
+                    <input id="bal-sub" type="number" class="swal2-input" value="0" min="0">
+                    <label class="form-label" style="text-align:left;margin-top:8px">কারণ/নোট</label>
+                    <input id="bal-note" class="swal2-input" placeholder="কারণ">
+                    <div id="bal-preview" style="margin-top:10px;font-weight:700"></div>
                 `,
-                confirmButtonText: 'Save',
-                confirmButtonColor: '#00E676',
+                showCancelButton: true,
+                confirmButtonText: 'সেভ',
+                didOpen: () => {
+                    const upd = () => {
+                        const add = Number(document.getElementById('bal-add').value || 0);
+                        const sub = Number(document.getElementById('bal-sub').value || 0);
+                        const next = cur + add - sub;
+                        const el = document.getElementById('bal-preview');
+                        el.textContent = `এখন ৳${cur} → হবে ৳${next}`;
+                        el.style.color = next < 0 ? '#D32F2F' : '#2E9E4F';
+                    };
+                    document.getElementById('bal-add').addEventListener('input', upd);
+                    document.getElementById('bal-sub').addEventListener('input', upd);
+                    upd();
+                },
                 preConfirm: () => {
-                    return {
-                        deposit: parseInt(document.getElementById('bal-dep').value),
-                        winning: parseInt(document.getElementById('bal-win').value)
-                    }
+                    const add = Number(document.getElementById('bal-add').value || 0);
+                    const sub = Number(document.getElementById('bal-sub').value || 0);
+                    const note = document.getElementById('bal-note').value.trim();
+                    if (add < 0 || sub < 0) { Swal.showValidationMessage('নেগেটিভ টাকা হতে পারবে না।'); return false; }
+                    if (add === 0 && sub === 0) { Swal.showValidationMessage('অ্যাড বা মাইনাস কোনোটাই দেওয়া হয়নি।'); return false; }
+                    const next = cur + add - sub;
+                    if (next < 0) { Swal.showValidationMessage('ব্যালেন্স শূন্যের নিচে যেতে পারবে না।'); return false; }
+                    return { add, sub, note, next };
                 }
             });
-
-            if (formValues) {
-                update(ref(db, `users/${uid}`), formValues);
-                Swal.fire({icon:'success', title:'Updated', showConfirmButton:false, timer:1000});
+            if (!value) return;
+            const { add, sub, note, next } = value;
+            const delta = next - cur;
+            let newDep = Number(dep) || 0, newWin = Number(win) || 0;
+            if (delta >= 0) newDep += delta;
+            else {
+                let rem = -delta;
+                if (newDep >= rem) newDep -= rem;
+                else { rem -= newDep; newDep = 0; newWin -= rem; if (newWin < 0) newWin = 0; }
             }
-        }
+            await update(ref(db, 'users/' + uid), { deposit: newDep, winning: newWin });
+            const who = (session && (session.username || session.label)) || 'অ্যাডমিন';
+            const ttype = delta >= 0 ? 'Admin Balance Add' : 'Admin Balance Minus';
+            const tid = push(ref(db, 'transactions/' + uid)).key;
+            await set(ref(db, 'transactions/' + uid + '/' + tid), {
+                type: ttype, amount: Math.abs(delta), method: 'Admin', status: 'Success',
+                admin: who, adminId: session.id, note: note || '', add: add, minus: sub,
+                before: cur, after: next, date: new Date().toLocaleString()
+            });
+            const idx = allUsers.findIndex(x => x.uid === uid);
+            if (idx >= 0) { allUsers[idx].deposit = newDep; allUsers[idx].winning = newWin; }
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', text: `৳${cur} → ৳${next}`, timer: 1200, showConfirmButton: false });
+            filterUsers();
+        };
 
         // --- LEADERBOARD / RESULTS EDITOR ---
         function boardFor(size, parts, teams) {
