@@ -979,6 +979,18 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 </div>
                 <div class="dash-text">পেমেন্ট</div>
             </div>
+            <div class="dash-item" data-perm="tickets" onclick="navTo('tickets')">
+                <div class="dash-icon-box" style="background: rgba(156, 39, 176, 0.15); color: #9C27B0;">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <div class="dash-text">টিকিট</div>
+            </div>
+            <div class="dash-item" data-perm="dashsummary" onclick="navTo('dashsummary')">
+                <div class="dash-icon-box" style="background: rgba(0, 150, 136, 0.15); color: #009688;">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <div class="dash-text">ড্যাশবোর্ড সামারি</div>
+            </div>
             <!-- SMS Payments Icon -->
             <div class="dash-item" data-perm="sms" onclick="navTo('sms')">
                 <div class="dash-icon-box" style="background: rgba(76, 175, 80, 0.15); color: #4CAF50;">
@@ -1873,6 +1885,18 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             <div class="form-group"><label class="form-label">নম্বর</label><input type="text" id="inv-num" class="form-input"></div>
             <div class="form-group"><label class="form-label">পরিমাণ</label><input type="number" id="inv-amt" class="form-input"></div>
             <button class="btn btn-primary" style="width:100%" onclick="window.invSave()">তৈরি</button>
+        </div>
+    </section>
+    <section id="sec-tickets" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">টিকিট তালিকা</div>
+            <div id="tkt-admin-list"></div>
+        </div>
+    </section>
+    <section id="sec-dashsummary" class="section">
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">আজকের সারসংক্ষেপ</div>
+            <div id="ds-admin"></div>
         </div>
     </section>
     <section id="sec-team" class="section">
@@ -4329,6 +4353,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'referral') { window.loadReferralAdmin(); }
             if (id === 'tournroom') { window.loadTournRoomAdmin(); }
             if (id === 'payments') { window.loadPaymentsAdmin(); }
+            if (id === 'tickets') { window.loadTicketsAdmin(); }
+            if (id === 'dashsummary') { window.loadDashSummaryAdmin(); }
             if (id === 'support') { paintSupport(); }
             if (id === 'reports') { renderReports(); }
             if (id === 'shop') { paintShopAdmin(); }
@@ -6347,6 +6373,56 @@ APP KNOWLEDGE:
             Swal.fire({ icon: 'success', title: 'তৈরি হয়েছে', timer: 900, showConfirmButton: false });
         };
         // ===== END PAYMENTS (admin) =====
+
+        // ===== TICKETS (admin) =====
+        window.loadTicketsAdmin = function () {
+            const el = $a('tkt-admin-list'); if (el) {
+                onValue(ref(db, 'tickets'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+                    el.innerHTML = list.map(function (t) {
+                        return '<div style="border:1px solid #E6EEFA;border-radius:10px;padding:8px;margin-bottom:6px;font-size:12px">' +
+                            '<div><b>' + esc2(t.subject || '') + '</b> · ' + esc2(t.name || t.uid || '') + ' · <b>' + esc2(t.status || 'open') + '</b></div>' +
+                            '<div style="color:#555;margin:2px 0">' + esc2(t.message || '') + '</div>' +
+                            '<div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">' +
+                            '<button class="sec-btn" style="width:auto;padding:3px 8px" onclick="window.update(ref(db,\'tickets/' + t.id + '\'),{status:\'in_progress\'})">প্রগ্রেস</button>' +
+                            '<button class="sec-btn" style="width:auto;padding:3px 8px" onclick="window.update(ref(db,\'tickets/' + t.id + '\'),{status:\'closed\'})">ক্লোজ</button>' +
+                            '<button class="sec-btn" style="width:auto;padding:3px 8px" onclick="window.update(ref(db,\'tickets/' + t.id + '\'),{assignedTo:\'admin\'})">অ্যাসাইন</button>' +
+                            '<button class="sec-btn" style="width:auto;padding:3px 8px" onclick="window.remove(ref(db,\'tickets/' + t.id + '\'))">ডিলিট</button></div></div>';
+                    }).join('') || '<div style="color:#888;font-size:12px">কোনো টিকিট নেই</div>';
+                });
+            }
+        };
+        // ===== END TICKETS (admin) =====
+
+        // ===== DASH SUMMARY (admin) =====
+        window.loadDashSummaryAdmin = function () {
+            const el = $a('ds-admin'); if (!el) return;
+            get(ref(db, 'players')).then(function (ps) {
+                const players = ps.val() || {};
+                const pCount = Object.keys(players).length;
+                get(ref(db, 'bookings')).then(function (bs) {
+                    const bookings = bs.val() || {};
+                    const bCount = Object.keys(bookings).length;
+                    get(ref(db, 'payments')).then(function (pys) {
+                        const pays = pys.val() || {};
+                        const payCount = Object.keys(pays).length;
+                        const pending = Object.keys(pays).filter(function (k) { return (pays[k].status || '') === 'pending'; }).length;
+                        get(ref(db, 'tickets')).then(function (ts) {
+                            const tickets = ts.val() || {};
+                            const openT = Object.keys(tickets).filter(function (k) { return (tickets[k].status || 'open') !== 'closed'; }).length;
+                            el.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+                                '<div style="background:#F2F6FD;border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:#0B2E7A">' + pCount + '</div><div style="font-size:11px;color:#555">প্লেয়ার</div></div>' +
+                                '<div style="background:#F2F6FD;border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:#0B2E7A">' + bCount + '</div><div style="font-size:11px;color:#555">বুকিং</div></div>' +
+                                '<div style="background:#F2F6FD;border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:#0B2E7A">' + payCount + '</div><div style="font-size:11px;color:#555">পেমেন্ট (পেন্ডিং ' + pending + ')</div></div>' +
+                                '<div style="background:#F2F6FD;border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:#0B2E7A">' + openT + '</div><div style="font-size:11px;color:#555">ওপেন টিকিট</div></div>' +
+                                '</div>';
+                        });
+                    });
+                });
+            });
+        };
+        // ===== END DASH SUMMARY (admin) =====
 
         // ---- hook navigation (keeps original navTo intact) ----
 

@@ -5462,6 +5462,16 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>পেমেন্ট ও ইনভয়েস</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openTickets()">
+                    <i class="fas fa-headset account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>টিকিট ও সাপোর্ট</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openDashSummary()">
+                    <i class="fas fa-chart-pie account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>ড্যাশবোর্ড সামারি</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5712,6 +5722,23 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             <div id="pay-list"></div>
             <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">ইনভয়েস</div>
             <div id="inv-list"></div>
+        </div>
+    </section>
+    <section id="tickets-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> টিকিট ও সাপোর্ট</div>
+        <div style="padding:14px">
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">নতুন টিকিট</div>
+            <input id="tkt-subject" class="sp-field" placeholder="বিষয়">
+            <textarea id="tkt-msg" class="sp-field" rows="3" placeholder="বার্তা"></textarea>
+            <button type="button" class="sec-btn" onclick="window.tktCreate()">জমা দিন</button>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">আমার টিকিট</div>
+            <div id="tkt-list"></div>
+        </div>
+    </section>
+    <section id="dashsummary-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> ড্যাশবোর্ড সামারি</div>
+        <div style="padding:14px">
+            <div id="ds-cards"></div>
         </div>
     </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
@@ -7002,7 +7029,9 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'langtheme' ? 'langtheme-screen' :
                            t === 'referral' ? 'referral-screen' :
                            t === 'tournroom' ? 'tournroom-screen' :
-                           t === 'payments' ? 'payments-screen' : '';
+                           t === 'payments' ? 'payments-screen' :
+                           t === 'tickets' ? 'tickets-screen' :
+                           t === 'dashsummary' ? 'dashsummary-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
                 document.getElementById('payout-open-box').innerText = prizeTotal;
@@ -12024,6 +12053,83 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         if(document.getElementById('pay-note')) document.getElementById('pay-note').value='';
         window.payRefresh();
     };
+    // ===== TICKETS (player) =====
+    window.openTickets = function() { window.openSubScreen('tickets'); window.tktRefresh(); };
+    window.tktRefresh = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const el = document.getElementById('tkt-list'); if(!el) return;
+        onValue(ref(db,'tickets'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).filter(t=>t.uid===uid);
+            el.innerHTML = list.map(t => `<div style="border:1px solid #E6EEFA;border-radius:12px;padding:10px;margin-bottom:8px">
+                <div style="font-weight:800">${(t.subject||'').replace(/</g,'&lt;')} <span style="font-size:11px;color:#fff;background:${t.status==='closed'?'#999':'#1F5BFF'};padding:1px 6px;border-radius:6px;margin-left:6px">${t.status||'open'}</span></div>
+                <div style="font-size:12px;color:#555;margin:2px 0">${(t.message||'').replace(/</g,'&lt;')}</div>
+                <div style="font-size:10px;color:#aaa">${t.createdAt?new Date(t.createdAt).toLocaleString():''} ${t.sla?'· SLA: '+t.sla:''}</div>
+                <div id="thr-${t.id}" style="margin-top:6px"></div>
+                <input class="sp-field" id="treply-${t.id}" placeholder="রিপ্লাই" style="margin-top:4px">
+                <button class="sec-btn" style="width:auto;padding:4px 10px;margin-top:4px" onclick="window.tktReply('${t.id}')">পাঠান</button>
+            </div>`).join('') || '<div style="color:#888;font-size:12px">কোনো টিকিট নেই</div>';
+            // load threads
+            list.forEach(t => {
+                const thr = document.getElementById('thr-'+t.id);
+                if(thr && t.thread) {
+                    thr.innerHTML = Object.keys(t.thread).map(k=>`<div style="font-size:11px;padding:2px 0;border-top:1px solid #eee"><b>${t.thread[k].by||'—'}:</b> ${(t.thread[k].text||'').replace(/</g,'&lt;')}</div>`).join('');
+                }
+            });
+        }, {onlyOnce:true});
+    };
+    window.tktCreate = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const subject = (document.getElementById('tkt-subject')||{}).value||'';
+        const msg = (document.getElementById('tkt-msg')||{}).value||'';
+        if(!subject.trim()||!msg.trim()){ Swal.fire('বিষয় ও বার্তা দিন'); return; }
+        const key = push(ref(db,'tickets')).key;
+        set(ref(db,'tickets/'+key), { uid: uid, name: (activePlayer.name||activePlayer.displayName||'Player'), subject: subject.trim(), message: msg.trim(), status: 'open', sla: '24h', createdAt: Date.now() });
+        Swal.fire({icon:'success',title:'জমা হয়েছে',timer:1200,showConfirmButton:false});
+        if(document.getElementById('tkt-subject')) document.getElementById('tkt-subject').value='';
+        if(document.getElementById('tkt-msg')) document.getElementById('tkt-msg').value='';
+        window.tktRefresh();
+    };
+    window.tktReply = function(id) {
+        const txt = (document.getElementById('treply-'+id)||{}).value||'';
+        if(!txt.trim()) return;
+        const key = push(ref(db,'tickets/'+id+'/thread')).key;
+        set(ref(db,'tickets/'+id+'/thread/'+key), { by: (activePlayer.name||activePlayer.displayName||'Player'), text: txt.trim(), createdAt: Date.now() });
+        if(document.getElementById('treply-'+id)) document.getElementById('treply-'+id).value='';
+        window.tktRefresh();
+    };
+    // ===== END TICKETS (player) =====
+
+    // ===== DASH SUMMARY (player) =====
+    window.openDashSummary = function() { window.openSubScreen('dashsummary'); window.dsRefresh(); };
+    window.dsRefresh = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const el = document.getElementById('ds-cards'); if(!el) return;
+        let balance = 0;
+        get(ref(db,'wallets/'+uid)).then(s => { const d = s.val()||{}; balance = d.balance||d.coins||0; }).finally(() => {});
+        // balance from players
+        get(ref(db,'players/'+uid)).then(s => {
+            const d = s.val()||{};
+            const bal = d.balance||d.coins||0;
+            get(ref(db,'bookings')).then(bs => {
+                const bd = bs.val()||{};
+                const myBookings = Object.keys(bd).map(k=>Object.assign({id:k},bd[k])).filter(b=>b.uid===uid);
+                get(ref(db,'notifications')).then(ns => {
+                    const nd = ns.val()||{};
+                    const nCount = Object.keys(nd).length;
+                    el.innerHTML = `
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                            <div style="background:#F2F6FD;border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:#0B2E7A">${bal}</div><div style="font-size:11px;color:#555">ব্যালেন্স</div></div>
+                            <div style="background:#F2F6FD;border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:#0B2E7A">${myBookings.length}</div><div style="font-size:11px;color:#555">বুকিং</div></div>
+                            <div style="background:#F2F6FD;border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:#0B2E7A">${nCount}</div><div style="font-size:11px;color:#555">নোটিফিকেশন</div></div>
+                            <div style="background:#F2F6FD;border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:#0B2E7A">${activePlayer && (activePlayer.name||activePlayer.displayName||'Player')}</div><div style="font-size:11px;color:#555">প্লেয়ার</div></div>
+                        </div>`;
+                });
+            });
+        });
+    };
+    // ===== END DASH SUMMARY (player) =====
+
     // ===== END PAYMENTS (player) =====
 
     // ===== END REFERRAL (player) =====
