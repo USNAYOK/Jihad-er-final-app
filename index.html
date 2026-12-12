@@ -5427,6 +5427,26 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>নিরাপত্তা ও ভেরিফিকেশন</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openGift()">
+                    <i class="fas fa-gift account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>গিফট ও টিপস</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openTraining()">
+                    <i class="fas fa-dumbbell account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>ট্রেনিং ও প্র্যাকটিস</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openNotifCenter()">
+                    <i class="fas fa-bell account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>নোটিফিকেশন সেন্টার</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openLangTheme()">
+                    <i class="fas fa-palette account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>ভাষা ও থিম</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5577,6 +5597,62 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             <div class="sec-card" style="margin:0">
                 <h4>লগইন হিস্ট্রি</h4>
                 <div id="sec-login-history"></div>
+            </div>
+        </div>
+    </section>
+    <section id="gift-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> গিফট ও টিপস</div>
+        <div style="padding:14px">
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">গিফট আইটেম</div>
+            <div id="gift-items"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">প্লেয়ারকে গিফট পাঠান</div>
+            <input id="gift-to" class="sp-field" placeholder="প্লেয়ার UID/নাম">
+            <input id="gift-item" class="sp-field" placeholder="আইটেম নাম (উদা: Rose)">
+            <input id="gift-msg" class="sp-field" placeholder="মেসেজ (ঐচ্ছিক)">
+            <button type="button" class="sec-btn" onclick="window.giftSend()">পাঠান</button>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">আমি পেয়েছি</div>
+            <div id="gift-inbox"></div>
+        </div>
+    </section>
+    <section id="training-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> ট্রেনিং ও প্র্যাকটিস</div>
+        <div style="padding:14px">
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">প্র্যাকটিস ম্যাচ</div>
+            <div id="tr-practice"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">কাস্টম রুম</div>
+            <div id="tr-rooms"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">স্ক্রিম শিডিউল</div>
+            <div id="tr-scrims"></div>
+        </div>
+    </section>
+    <section id="notifcenter-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> নোটিফিকেশন সেন্টার</div>
+        <div style="padding:14px">
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+                <button type="button" class="sec-btn" onclick="window.notifMarkAll()" style="flex:1">সব পড়া হয়েছে</button>
+                <button type="button" class="sec-btn" onclick="window.notifRefresh()" style="flex:1">রিফ্রেশ</button>
+            </div>
+            <div id="notifcenter-list"></div>
+        </div>
+    </section>
+    <section id="langtheme-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> ভাষা ও থিম</div>
+        <div style="padding:14px">
+            <div class="sec-card" style="margin:0 0 10px">
+                <h4>ভাষা</h4>
+                <div style="display:flex;gap:8px">
+                    <button type="button" class="sec-btn" onclick="window.setLang('bn')" style="flex:1">বাংলা</button>
+                    <button type="button" class="sec-btn" onclick="window.setLang('en')" style="flex:1">English</button>
+                </div>
+                <div id="lang-cur" style="font-size:12px;color:#888;margin-top:6px"></div>
+            </div>
+            <div class="sec-card" style="margin:0">
+                <h4>থিম</h4>
+                <div style="display:flex;gap:8px">
+                    <button type="button" class="sec-btn" onclick="window.setTheme('light')" style="flex:1">লাইট</button>
+                    <button type="button" class="sec-btn" onclick="window.setTheme('dark')" style="flex:1">ডার্ক</button>
+                </div>
+                <div id="theme-cur" style="font-size:12px;color:#888;margin-top:6px"></div>
             </div>
         </div>
     </section>
@@ -6861,7 +6937,11 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'achievements' ? 'achievements-screen' :
                            t === 'stats' ? 'stats-screen' :
                            t === 'events' ? 'events-screen' :
-                           t === 'security' ? 'security-screen' : '';
+                           t === 'security' ? 'security-screen' :
+                           t === 'gift' ? 'gift-screen' :
+                           t === 'training' ? 'training-screen' :
+                           t === 'notifcenter' ? 'notifcenter-screen' :
+                           t === 'langtheme' ? 'langtheme-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
                 document.getElementById('payout-open-box').innerText = prizeTotal;
@@ -11701,6 +11781,123 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         set(ref(db,'ban_appeals/'+key), { uid, text, status:'pending', createdAt: Date.now() });
         Swal.fire({icon:'success',title:'আপিল পাঠানো হয়েছে',timer:1200,showConfirmButton:false});
     };
+    // ===== GIFT (player) =====
+    window.openGift = function() { window.openSubScreen('gift'); window.giftRefresh(); };
+    window.giftRefresh = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const itemsEl = document.getElementById('gift-items');
+        onValue(ref(db,'gift_items'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+            if(itemsEl) itemsEl.innerHTML = list.map(g => `<div style="display:inline-block;padding:6px 10px;margin:2px;border-radius:8px;background:#F2F6FD;font-size:12px">${g.name||g.id} (${g.price||0}🪙)</div>`).join('') || '<div style="color:#888;font-size:12px">কোনো আইটেম নেই</div>';
+        }, {onlyOnce:true});
+        const inbox = document.getElementById('gift-inbox');
+        onValue(ref(db,'gifts'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).filter(g=>g.toUid===uid);
+            if(inbox) inbox.innerHTML = list.map(g => `<div style="padding:6px 0;border-bottom:1px solid #eee;font-size:12px"><b>${g.fromName||g.fromUid}</b> → ${g.item||''} ${g.message?'· '+g.message:''} <span style="color:#aaa;font-size:10px">${g.createdAt?new Date(g.createdAt).toLocaleString():''}</span></div>`).join('') || '<div style="color:#888;font-size:12px">কোনো গিফট নেই</div>';
+        }, {onlyOnce:true});
+    };
+    window.giftSend = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const to = (document.getElementById('gift-to')||{}).value||'';
+        const item = (document.getElementById('gift-item')||{}).value||'';
+        const msg = (document.getElementById('gift-msg')||{}).value||'';
+        if(!to||!item){ Swal.fire('তথ্য পূরণ করুন'); return; }
+        const key = push(ref(db,'gifts')).key;
+        set(ref(db,'gifts/'+key), { fromUid: uid, fromName: (activePlayer.name||activePlayer.displayName||'Player'), toUid: to.trim(), item: item.trim(), message: msg.trim(), createdAt: Date.now() });
+        Swal.fire({icon:'success',title:'গিফট পাঠানো হয়েছে',timer:1200,showConfirmButton:false});
+    };
+    // ===== NOTIF CENTER (player) =====
+    window.openNotifCenter = function() { window.openSubScreen('notifcenter'); window.notifRefresh(); };
+    window.notifRefresh = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const el = document.getElementById('notifcenter-list'); if(!el) return;
+        el.innerHTML = 'লোড হচ্ছে...';
+        onValue(ref(db,'notifications'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+            // read state from user_notifs
+            get(ref(db,'user_notifs/'+uid)).then(s => {
+                const read = s.val()||{};
+                el.innerHTML = list.map(n => {
+                    const isRead = !!read[n.id];
+                    return `<div style="border:1px solid #E6EEFA;border-radius:12px;padding:10px;margin-bottom:8px;background:${isRead?'#fff':'#F2F6FD'}">
+                        <div style="font-weight:800;color:#0B2E7A">${(n.title||'').replace(/</g,'&lt;')}</div>
+                        <div style="font-size:12px;color:#555;margin:2px 0">${(n.body||'').replace(/</g,'&lt;')}</div>
+                        <div style="font-size:10px;color:#aaa">${n.createdAt?new Date(n.createdAt).toLocaleString():''}</div>
+                        ${!isRead ? `<button class="sec-btn" style="margin-top:6px;width:auto;padding:4px 10px" onclick="window.notifMarkRead('${n.id}')">পড়া হয়েছে</button>` : ''}
+                    </div>`;
+                }).join('') || '<div style="color:#888;font-size:12px">কোনো নোটিফিকেশন নেই</div>';
+            });
+        }, {onlyOnce:true});
+    };
+    window.notifMarkRead = function(id) {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        set(ref(db,'user_notifs/'+uid+'/'+id), { readAt: Date.now() });
+        window.notifRefresh();
+    };
+    window.notifMarkAll = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        get(ref(db,'notifications')).then(s => {
+            const d = s.val()||{};
+            Object.keys(d).forEach(k => set(ref(db,'user_notifs/'+uid+'/'+k), { readAt: Date.now() }));
+            window.notifRefresh();
+        });
+    };
+    // ===== END NOTIF CENTER (player) =====
+
+    // ===== LANG & THEME (player) =====
+    window.openLangTheme = function() { window.openSubScreen('langtheme'); window.langThemeRefresh(); };
+    window.langThemeRefresh = function() {
+        const lang = localStorage.getItem('ebd_lang') || 'bn';
+        const theme = localStorage.getItem('ebd_theme') || document.documentElement.getAttribute('data-ebd-theme') || 'light';
+        const lc = document.getElementById('lang-cur'); if(lc) lc.textContent = 'বর্তমান: ' + (lang==='bn'?'বাংলা':'English');
+        const tc = document.getElementById('theme-cur'); if(tc) tc.textContent = 'বর্তমান: ' + (theme==='dark'?'ডার্ক':'লাইট');
+    };
+    window.setLang = function(l) {
+        localStorage.setItem('ebd_lang', l);
+        document.documentElement.lang = l;
+        Swal.fire({icon:'success',title: l==='bn'?'বাংলা সেট হয়েছে':'English set',timer:900,showConfirmButton:false});
+        window.langThemeRefresh();
+    };
+    window.setTheme = function(t) {
+        localStorage.setItem('ebd_theme', t);
+        document.documentElement.setAttribute('data-ebd-theme', t);
+        Swal.fire({icon:'success',title: t==='dark'?'ডার্ক মোড':'লাইট মোড',timer:900,showConfirmButton:false});
+        window.langThemeRefresh();
+    };
+    // apply saved prefs on load
+    (function(){ try { const t = localStorage.getItem('ebd_theme'); if(t) document.documentElement.setAttribute('data-ebd-theme', t); const l = localStorage.getItem('ebd_lang'); if(l) document.documentElement.lang = l; } catch(_) {} })();
+    // ===== END LANG & THEME (player) =====
+
+    // ===== END GIFT (player) =====
+
+    // ===== TRAINING (player) =====
+    window.openTraining = function() { window.openSubScreen('training'); window.trainingRefresh(); };
+    window.trainingRefresh = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id);
+        const pr = document.getElementById('tr-practice');
+        onValue(ref(db,'practice_matches'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+            if(pr) pr.innerHTML = list.map(p => `<div style="border:1px solid #E6EEFA;border-radius:12px;padding:10px;margin-bottom:8px"><div style="font-weight:700">${(p.title||'').replace(/</g,'&lt;')}</div><div style="font-size:12px;color:#555">${p.description||''}</div><div style="font-size:11px;color:#888">${p.startAt?new Date(p.startAt).toLocaleString():''}</div></div>`).join('') || '<div style="color:#888;font-size:12px">কোনো প্র্যাকটিস ম্যাচ নেই</div>';
+        }, {onlyOnce:true});
+        const rooms = document.getElementById('tr-rooms');
+        onValue(ref(db,'custom_rooms'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+            if(rooms) rooms.innerHTML = list.map(r => `<div style="border:1px solid #E6EEFA;border-radius:12px;padding:10px;margin-bottom:8px"><div style="font-weight:700">${(r.title||'').replace(/</g,'&lt;')}</div><div style="font-size:12px;color:#555">Room ID: ${r.roomId||'—'} · Pass: ${r.password||'—'}</div><div style="font-size:11px;color:#888">${r.note||''}</div></div>`).join('') || '<div style="color:#888;font-size:12px">কোনো কাস্টম রুম নেই</div>';
+        }, {onlyOnce:true});
+        const scrims = document.getElementById('tr-scrims');
+        onValue(ref(db,'scrims'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+            if(scrims) scrims.innerHTML = list.map(s => `<div style="border:1px solid #E6EEFA;border-radius:12px;padding:10px;margin-bottom:8px"><div style="font-weight:700">${(s.title||'').replace(/</g,'&lt;')}</div><div style="font-size:12px;color:#555">${s.format||''}</div><div style="font-size:11px;color:#888">${s.startAt?new Date(s.startAt).toLocaleString():''}</div></div>`).join('') || '<div style="color:#888;font-size:12px">কোনো স্ক্রিম নেই</div>';
+        }, {onlyOnce:true});
+    };
+    // ===== END TRAINING (player) =====
+
     // ===== END SECURITY (player) =====
 
 

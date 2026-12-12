@@ -931,6 +931,30 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 </div>
                 <div class="dash-text">নিরাপত্তা</div>
             </div>
+            <div class="dash-item" data-perm="gift" onclick="navTo('gift')">
+                <div class="dash-icon-box" style="background: rgba(233, 30, 99, 0.15); color: #C2185B;">
+                    <i class="fas fa-gift"></i>
+                </div>
+                <div class="dash-text">গিফট ও টিপস</div>
+            </div>
+            <div class="dash-item" data-perm="training" onclick="navTo('training')">
+                <div class="dash-icon-box" style="background: rgba(124, 77, 255, 0.15); color: #5E35B1;">
+                    <i class="fas fa-dumbbell"></i>
+                </div>
+                <div class="dash-text">ট্রেনিং</div>
+            </div>
+            <div class="dash-item" data-perm="notifcenter" onclick="navTo('notifcenter')">
+                <div class="dash-icon-box" style="background: rgba(224, 64, 251, 0.15); color: #E040FB;">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <div class="dash-text">নোটিফিকেশন</div>
+            </div>
+            <div class="dash-item" data-perm="langtheme" onclick="navTo('langtheme')">
+                <div class="dash-icon-box" style="background: rgba(68, 138, 255, 0.15); color: #448AFF;">
+                    <i class="fas fa-palette"></i>
+                </div>
+                <div class="dash-text">ভাষা ও থিম</div>
+            </div>
             <!-- SMS Payments Icon -->
             <div class="dash-item" data-perm="sms" onclick="navTo('sms')">
                 <div class="dash-icon-box" style="background: rgba(76, 175, 80, 0.15); color: #4CAF50;">
@@ -1717,6 +1741,68 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         <div class="flat-card">
             <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ভেরিফিকেশন স্ট্যাটস</div>
             <div id="sec-admin-verify"></div>
+        </div>
+    </section>
+    <section id="sec-gift" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">গিফট আইটেম যোগ</div>
+            <div class="form-group"><label class="form-label">নাম</label><input type="text" id="gift-item-name" class="form-input"></div>
+            <div class="form-group"><label class="form-label">দাম (কয়েন)</label><input type="number" id="gift-item-price" class="form-input" value="0"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.giftItemSave()">সেভ</button>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">গিফট আইটেম তালিকা</div>
+            <div id="gift-admin-items"></div>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">গিফট লগ</div>
+            <div id="gift-admin-log"></div>
+        </div>
+    </section>
+    <section id="sec-training" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">প্র্যাকটিস ম্যাচ যোগ</div>
+            <div class="form-group"><label class="form-label">শিরোনাম</label><input type="text" id="tr-prac-title" class="form-input"></div>
+            <div class="form-group"><label class="form-label">বিবরণ</label><input type="text" id="tr-prac-desc" class="form-input"></div>
+            <div class="form-group"><label class="form-label">শুরু (timestamp ms)</label><input type="number" id="tr-prac-start" class="form-input" value="0"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.trPracSave()">সেভ</button>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">কাস্টম রুম যোগ</div>
+            <div class="form-group"><label class="form-label">শিরোনাম</label><input type="text" id="tr-room-title" class="form-input"></div>
+            <div class="form-group"><label class="form-label">Room ID</label><input type="text" id="tr-room-id" class="form-input"></div>
+            <div class="form-group"><label class="form-label">Password</label><input type="text" id="tr-room-pass" class="form-input"></div>
+            <div class="form-group"><label class="form-label">নোট</label><input type="text" id="tr-room-note" class="form-input"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.trRoomSave()">সেভ</button>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">স্ক্রিম যোগ</div>
+            <div class="form-group"><label class="form-label">শিরোনাম</label><input type="text" id="tr-scrim-title" class="form-input"></div>
+            <div class="form-group"><label class="form-label">ফরম্যাট</label><input type="text" id="tr-scrim-format" class="form-input"></div>
+            <div class="form-group"><label class="form-label">শুরু (timestamp ms)</label><input type="number" id="tr-scrim-start" class="form-input" value="0"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.trScrimSave()">সেভ</button>
+        </div>
+    </section>
+    <section id="sec-notifcenter" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">সবাইকে নোটিফিকেশন পাঠান</div>
+            <div class="form-group"><label class="form-label">শিরোনাম</label><input type="text" id="notif-title" class="form-input"></div>
+            <div class="form-group"><label class="form-label">বার্তা</label><textarea id="notif-body" class="form-input" rows="3"></textarea></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.notifSendAll()">পাঠান</button>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">পাঠানো নোটিফিকেশন</div>
+            <div id="notif-admin-list"></div>
+        </div>
+    </section>
+    <section id="sec-langtheme" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ডিফল্ট সেটিংস</div>
+            <div class="form-group"><label class="form-label">ডিফল্ট ভাষা</label>
+                <select id="lt-lang" class="form-input"><option value="bn">বাংলা</option><option value="en">English</option></select></div>
+            <div class="form-group"><label class="form-label">ডিফল্ট থিম</label>
+                <select id="lt-theme" class="form-input"><option value="light">লাইট</option><option value="dark">ডার্ক</option></select></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.ltSave()">সেভ</button>
         </div>
     </section>
     <section id="sec-team" class="section">
@@ -4165,6 +4251,10 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'stats') { window.loadStatsAdmin(); }
             if (id === 'events') { window.loadEventsAdmin(); }
             if (id === 'security') { window.loadSecurityAdmin(); }
+            if (id === 'gift') { window.loadGiftAdmin(); }
+            if (id === 'training') { window.loadTrainingAdmin(); }
+            if (id === 'notifcenter') { window.loadNotifAdmin(); }
+            if (id === 'langtheme') { window.loadLangThemeAdmin(); }
             if (id === 'support') { paintSupport(); }
             if (id === 'reports') { renderReports(); }
             if (id === 'shop') { paintShopAdmin(); }
@@ -5970,6 +6060,108 @@ APP KNOWLEDGE:
             }
         };
         // ===== END SECURITY (admin) =====
+
+        // ===== GIFT (admin) =====
+        window.loadGiftAdmin = function () {
+            const itemsEl = $a('gift-admin-items'); if (itemsEl) {
+                onValue(ref(db, 'gift_items'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    itemsEl.innerHTML = list.map(function (g) {
+                        return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee;font-size:12px"><span>' + esc2(g.name || g.id) + ' (' + (g.price || 0) + '🪙)</span><button onclick="window.remove(ref(db,\'gift_items/' + g.id + '\'))" style="border:none;background:none;color:#B3261E;cursor:pointer"><i class="fas fa-times"></i></button></div>';
+                    }).join('') || '<div style="color:#888;font-size:12px">কোনো আইটেম নেই</div>';
+                });
+            }
+            const logEl = $a('gift-admin-log'); if (logEl) {
+                onValue(ref(db, 'gifts'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); }).slice(0, 50);
+                    logEl.innerHTML = list.map(function (g) {
+                        return '<div style="padding:4px 0;border-bottom:1px solid #eee;font-size:12px">' + esc2(g.fromName || g.fromUid || '') + ' → ' + esc2(g.toUid || '') + ' · ' + esc2(g.item || '') + '</div>';
+                    }).join('') || '<div style="color:#888;font-size:12px">কোনো লগ নেই</div>';
+                });
+            }
+        };
+        window.giftItemSave = function () {
+            const name = ($a('gift-item-name') && $a('gift-item-name').value || '').trim(); if (!name) return;
+            const price = Number(($a('gift-item-price') && $a('gift-item-price').value) || 0);
+            const key = push(ref(db, 'gift_items')).key;
+            set(ref(db, 'gift_items/' + key), { name: name, price: price, createdAt: Date.now() });
+            if ($a('gift-item-name')) $a('gift-item-name').value = '';
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 900, showConfirmButton: false });
+            window.loadGiftAdmin();
+        };
+        // ===== END GIFT (admin) =====
+
+        // ===== TRAINING (admin) =====
+        window.loadTrainingAdmin = function () { /* data loads on demand */ };
+        window.trPracSave = function () {
+            const title = ($a('tr-prac-title') && $a('tr-prac-title').value || '').trim(); if (!title) return;
+            const desc = ($a('tr-prac-desc') && $a('tr-prac-desc').value) || '';
+            const start = Number(($a('tr-prac-start') && $a('tr-prac-start').value) || 0);
+            const key = push(ref(db, 'practice_matches')).key;
+            set(ref(db, 'practice_matches/' + key), { title: title, description: desc, startAt: start, createdAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        window.trRoomSave = function () {
+            const title = ($a('tr-room-title') && $a('tr-room-title').value || '').trim(); if (!title) return;
+            const roomId = ($a('tr-room-id') && $a('tr-room-id').value) || '';
+            const password = ($a('tr-room-pass') && $a('tr-room-pass').value) || '';
+            const note = ($a('tr-room-note') && $a('tr-room-note').value) || '';
+            const key = push(ref(db, 'custom_rooms')).key;
+            set(ref(db, 'custom_rooms/' + key), { title: title, roomId: roomId, password: password, note: note, createdAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        window.trScrimSave = function () {
+            const title = ($a('tr-scrim-title') && $a('tr-scrim-title').value || '').trim(); if (!title) return;
+            const format = ($a('tr-scrim-format') && $a('tr-scrim-format').value) || '';
+            const start = Number(($a('tr-scrim-start') && $a('tr-scrim-start').value) || 0);
+            const key = push(ref(db, 'scrims')).key;
+            set(ref(db, 'scrims/' + key), { title: title, format: format, startAt: start, createdAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        // ===== END TRAINING (admin) =====
+
+        // ===== NOTIF CENTER (admin) =====
+        window.loadNotifAdmin = function () {
+            const el = $a('notif-admin-list'); if (el) {
+                onValue(ref(db, 'notifications'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+                    el.innerHTML = list.map(function (n) {
+                        return '<div style="padding:6px 0;border-bottom:1px solid #eee;font-size:12px"><b>' + esc2(n.title || '') + '</b> · ' + esc2((n.body || '').slice(0, 60)) + '</div>';
+                    }).join('') || '<div style="color:#888;font-size:12px">কোনো নোটিফিকেশন নেই</div>';
+                });
+            }
+        };
+        window.notifSendAll = function () {
+            const title = ($a('notif-title') && $a('notif-title').value || '').trim(); if (!title) return;
+            const body = ($a('notif-body') && $a('notif-body').value) || '';
+            const key = push(ref(db, 'notifications')).key;
+            set(ref(db, 'notifications/' + key), { title: title, body: body, createdAt: Date.now() });
+            if ($a('notif-title')) $a('notif-title').value = '';
+            if ($a('notif-body')) $a('notif-body').value = '';
+            Swal.fire({ icon: 'success', title: 'পাঠানো হয়েছে', timer: 900, showConfirmButton: false });
+            window.loadNotifAdmin();
+        };
+        // ===== END NOTIF CENTER (admin) =====
+
+        // ===== LANG & THEME (admin) =====
+        window.loadLangThemeAdmin = function () {
+            get(ref(db, 'app_settings/langtheme')).then(function (s) {
+                const d = s.val() || {};
+                if ($a('lt-lang')) $a('lt-lang').value = d.lang || 'bn';
+                if ($a('lt-theme')) $a('lt-theme').value = d.theme || 'light';
+            }).catch(function () {});
+        };
+        window.ltSave = function () {
+            set(ref(db, 'app_settings/langtheme'), {
+                lang: ($a('lt-lang') && $a('lt-lang').value) || 'bn',
+                theme: ($a('lt-theme') && $a('lt-theme').value) || 'light'
+            });
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        // ===== END LANG & THEME (admin) =====
 
         // ---- hook navigation (keeps original navTo intact) ----
 
