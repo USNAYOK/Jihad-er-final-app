@@ -1014,6 +1014,14 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 <div class="dash-icon-box" style="background: rgba(255,187,51,0.15); color:#F2A900;"><i class="fas fa-gift"></i></div>
                 <div class="dash-text">রিওয়ার্ড বিতরণ</div>
             </div>
+            <div class="dash-item" data-perm="branding" onclick="navTo('branding')">
+                <div class="dash-icon-box" style="background: rgba(224,64,251,0.15); color:#E040FB;"><i class="fas fa-paintbrush"></i></div>
+                <div class="dash-text">অ্যাপ ব্র্যান্ডিং কনফিগ</div>
+            </div>
+            <div class="dash-item" data-perm="finance" onclick="navTo('finance')">
+                <div class="dash-icon-box" style="background: rgba(0,200,81,0.15); color:#00C851;"><i class="fas fa-chart-pie"></i></div>
+                <div class="dash-text">ফাইন্যান্স রিপোর্ট</div>
+            </div>
             <div class="dash-item" data-perm="auditlog" onclick="navTo('auditlog')">
                 <div class="dash-icon-box" style="background: rgba(100,100,100,0.15); color:#555;"><i class="fas fa-clipboard-list"></i></div>
                 <div class="dash-text">অডিট লগ</div>
@@ -2415,6 +2423,22 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         <div class="flat-card">
             <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">FAQ তালিকা</div>
             <div id="ob-admin-list"></div>
+        </div>
+    </section>
+    <section id="sec-branding" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ব্র্যান্ডিং সেটিংস</div>
+            <div class="form-group"><label class="form-label">অ্যাপ নাম</label><input type="text" id="br-name" class="form-input"></div>
+            <div class="form-group"><label class="form-label">স্লোগান</label><input type="text" id="br-slogan" class="form-input"></div>
+            <div class="form-group"><label class="form-label">লোগো URL</label><input type="text" id="br-logo" class="form-input"></div>
+            <div class="form-group"><label class="form-label">প্রাইমারি রঙ (hex)</label><input type="text" id="br-color" class="form-input" value="#1F5BFF"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.brandingAdminSave()">সেভ</button>
+        </div>
+    </section>
+    <section id="sec-finance" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ফাইন্যান্স রিপোর্ট</div>
+            <div id="fin-admin-summary"></div>
         </div>
     </section>
     <!-- FIREBASE SETUP (owner) -->
@@ -4725,6 +4749,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'tournbracket') { window.loadTournBracketAdmin(); }
             if (id === 'auditlog') { window.loadAuditLogAdmin(); }
             if (id === 'onboarding') { window.loadOnboardingAdmin(); }
+            if (id === 'branding') { window.loadBrandingAdmin(); }
+            if (id === 'finance') { window.loadFinanceAdmin(); }
             if (id === 'scoreboard') { window.loadScoreboardAdmin(); }
             if (id === 'rewarddist') { window.loadRewardDistAdmin(); }
             if (id === 'exportreport') { window.loadExportReportAdmin(); }
@@ -7374,6 +7400,41 @@ APP KNOWLEDGE:
             window.loadOnboardingAdmin();
         };
         // ===== END ONBOARDING (admin) =====
+
+        // ===== BRANDING (admin) =====
+        window.loadBrandingAdmin = function () {
+            onValue(ref(db, 'app_settings/branding'), function (s) {
+                const b = s.val() || {};
+                if ($a('br-name')) $a('br-name').value = b.appName || '';
+                if ($a('br-slogan')) $a('br-slogan').value = b.slogan || '';
+                if ($a('br-logo')) $a('br-logo').value = b.logoUrl || '';
+                if ($a('br-color')) $a('br-color').value = b.primaryColor || '#1F5BFF';
+            });
+        };
+        window.brandingAdminSave = function () {
+            const appName = ($a('br-name') && $a('br-name').value || '').trim();
+            const slogan = ($a('br-slogan') && $a('br-slogan').value || '').trim();
+            const logoUrl = ($a('br-logo') && $a('br-logo').value || '').trim();
+            const primaryColor = ($a('br-color') && $a('br-color').value || '').trim();
+            set(ref(db, 'app_settings/branding'), { appName, slogan, logoUrl, primaryColor, updatedAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        // ===== END BRANDING (admin) =====
+
+        // ===== FINANCE (admin) =====
+        window.loadFinanceAdmin = function () {
+            const el = $a('fin-admin-summary'); if (!el) return;
+            let dep = 0, wd = 0, pay = 0;
+            get(ref(db, 'deposits')).then(function (s) { const d = s.val() || {}; Object.keys(d).forEach(function (k) { dep += Number(d[k].amount || 0); });
+                get(ref(db, 'withdrawals')).then(function (s2) { const d2 = s2.val() || {}; Object.keys(d2).forEach(function (k) { wd += Number(d2[k].amount || 0); });
+                    get(ref(db, 'payments')).then(function (s3) { const d3 = s3.val() || {}; Object.keys(d3).forEach(function (k) { pay += Number(d3[k].amount || 0); });
+                        el.innerHTML = '<div style="font-size:13px;color:#0B2E7A;font-weight:700">আর্থিক সারাংশ</div>' +
+                            '<div style="font-size:12px;color:#555">মোট ডিপোজিট: ' + dep + '<br>মোট উইথড্র: ' + wd + '<br>মোট পেমেন্ট: ' + pay + '<br>নেট: ' + (dep - wd) + '<br>লাভ/ক্ষতি: ' + (pay + dep - wd) + '</div>';
+                    });
+                });
+            });
+        };
+        // ===== END FINANCE (admin) =====
 
         // ===== EXPORT REPORT (admin) =====
         window.loadExportReportAdmin = function () { window.erAdminLoad(); };

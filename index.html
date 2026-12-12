@@ -5567,6 +5567,16 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>অনবোর্ডিং ও টিউটোরিয়াল</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openBranding()">
+                    <i class="fas fa-paintbrush account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>অ্যাপ ব্র্যান্ডিং কনফিগ</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openFinance()">
+                    <i class="fas fa-chart-pie account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>ফাইন্যান্স রিপোর্ট</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -6036,6 +6046,21 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             </div>
             <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">FAQ</div>
             <div id="ob-faq"></div>
+        </div>
+    </section>
+    <section id="branding-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> অ্যাপ ব্র্যান্ডিং কনফিগ</div>
+        <div style="padding:14px">
+            <div id="br-appname" style="font-size:18px;font-weight:800;color:#0B2E7A;margin-bottom:6px"></div>
+            <div id="br-slogan" style="font-size:12px;color:#555;margin-bottom:10px"></div>
+            <img id="br-logo" src="" style="max-width:120px;max-height:60px;display:none;margin-bottom:10px">
+            <div style="font-size:12px;color:#888">রঙ ও থিম অ্যাডমিন থেকে আপডেট হয়।</div>
+        </div>
+    </section>
+    <section id="finance-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> ফাইন্যান্স রিপোর্ট</div>
+        <div style="padding:14px">
+            <div id="fin-summary"></div>
         </div>
     </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
@@ -7347,6 +7372,8 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'rewarddist' ? 'rewarddist-screen' :
                            t === 'auditlog' ? 'auditlog-screen' :
                            t === 'onboarding' ? 'onboarding-screen' :
+                           t === 'branding' ? 'branding-screen' :
+                           t === 'finance' ? 'finance-screen' :
                            t === 'profileadv' ? 'profileadv-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
@@ -13068,6 +13095,35 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
     window.obNext = function() { if(_obStep < _obSteps.length-1) _obStep++; window.obRender(); };
     window.obPrev = function() { if(_obStep > 0) _obStep--; window.obRender(); };
     // ===== END ONBOARDING (player) =====
+
+    // ===== BRANDING (player) =====
+    window.openBranding = function() { window.openSubScreen('branding'); window.brandingRefresh(); };
+    window.brandingRefresh = function() {
+        onValue(ref(db,'app_settings/branding'), snap => {
+            const b = snap.val()||{};
+            const n = document.getElementById('br-appname'); if(n) n.innerText = b.appName || 'EBD App';
+            const s = document.getElementById('br-slogan'); if(s) s.innerText = b.slogan || '';
+            const l = document.getElementById('br-logo'); if(l && b.logoUrl){ l.src = b.logoUrl; l.style.display='block'; }
+            if(b.primaryColor) document.documentElement.style.setProperty('--primary', b.primaryColor);
+        }, {onlyOnce:true});
+    };
+    // ===== END BRANDING (player) =====
+
+    // ===== FINANCE (player) =====
+    window.openFinance = function() { window.openSubScreen('finance'); window.financeRefresh(); };
+    window.financeRefresh = function() {
+        const el = document.getElementById('fin-summary'); if(!el) return;
+        let dep=0, wd=0, fee=0;
+        get(ref(db,'deposits')).then(s=>{ const d=s.val()||{}; Object.keys(d).forEach(k=> dep += Number(d[k].amount||0));
+            get(ref(db,'withdrawals')).then(s2=>{ const d2=s2.val()||{}; Object.keys(d2).forEach(k=> wd += Number(d2[k].amount||0));
+                get(ref(db,'payments')).then(s3=>{ const d3=s3.val()||{}; Object.keys(d3).forEach(k=> fee += Number(d3[k].amount||0));
+                    el.innerHTML = `<div style="font-size:13px;color:#0B2E7A;font-weight:700">আর্থিক সারাংশ</div>
+                        <div style="font-size:12px;color:#555">মোট ডিপোজিট: ${dep}<br>মোট উইথড্র: ${wd}<br>মোট পেমেন্ট/ফি: ${fee}<br>নেট: ${dep - wd}</div>`;
+                });
+            });
+        });
+    };
+    // ===== END FINANCE (player) =====
 
     // ===== END SKINS (player) =====
 
