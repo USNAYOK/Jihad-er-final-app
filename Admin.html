@@ -991,6 +991,12 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 </div>
                 <div class="dash-text">ড্যাশবোর্ড সামারি</div>
             </div>
+            <div class="dash-item" data-perm="dataexport" onclick="navTo('dataexport')">
+                <div class="dash-icon-box" style="background: rgba(96, 125, 139, 0.15); color: #607D8B;">
+                    <i class="fas fa-file-export"></i>
+                </div>
+                <div class="dash-text">ডেটা এক্সপোর্ট</div>
+            </div>
             <!-- SMS Payments Icon -->
             <div class="dash-item" data-perm="sms" onclick="navTo('sms')">
                 <div class="dash-icon-box" style="background: rgba(76, 175, 80, 0.15); color: #4CAF50;">
@@ -1897,6 +1903,24 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         <div class="flat-card">
             <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">আজকের সারসংক্ষেপ</div>
             <div id="ds-admin"></div>
+        </div>
+    </section>
+    <section id="sec-dataexport" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">CSV এক্সপোর্ট</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="sec-btn" style="width:auto" onclick="window.exportCSV('players')">প্লেয়ার</button>
+                <button class="sec-btn" style="width:auto" onclick="window.exportCSV('bookings')">বুকিং</button>
+                <button class="sec-btn" style="width:auto" onclick="window.exportCSV('payments')">পেমেন্ট</button>
+            </div>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">রেস্টোর গাইড</div>
+            <div style="font-size:12px;color:#555;line-height:1.6">
+                ১. Firebase Console → Realtime Database → ⋮ → Export JSON দিয়ে ব্যাকআপ নিন।<br>
+                ২. রেস্টোর করতে Import JSON ব্যবহার করুন।<br>
+                ৩. বড় ডেটা রেস্টোরের আগে rules চেক করুন।
+            </div>
         </div>
     </section>
     <section id="sec-team" class="section">
@@ -4355,6 +4379,7 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'payments') { window.loadPaymentsAdmin(); }
             if (id === 'tickets') { window.loadTicketsAdmin(); }
             if (id === 'dashsummary') { window.loadDashSummaryAdmin(); }
+            if (id === 'dataexport') { window.loadDataExportAdmin(); }
             if (id === 'support') { paintSupport(); }
             if (id === 'reports') { renderReports(); }
             if (id === 'shop') { paintShopAdmin(); }
@@ -6423,6 +6448,33 @@ APP KNOWLEDGE:
             });
         };
         // ===== END DASH SUMMARY (admin) =====
+
+        // ===== DATA EXPORT (admin) =====
+        window.loadDataExportAdmin = function () { /* on demand */ };
+        window.exportCSV = function (path) {
+            get(ref(db, path)).then(function (s) {
+                const d = s.val() || {};
+                const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                if (!list.length) { Swal.fire('ডেটা নেই'); return; }
+                const keys = Object.keys(list[0]);
+                const rows = [keys.join(',')].concat(list.map(function (r) {
+                    return keys.map(function (k) {
+                        let v = r[k];
+                        if (v && typeof v === 'object') v = JSON.stringify(v);
+                        v = String(v == null ? '' : v).replace(/"/g, '""');
+                        return '"' + v + '"';
+                    }).join(',');
+                }));
+                const csv = rows.join('\n');
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = path + '.csv';
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }).catch(function (e) { Swal.fire('ত্রুটি: ' + e.message); });
+        };
+        // ===== END DATA EXPORT (admin) =====
 
         // ---- hook navigation (keeps original navTo intact) ----
 

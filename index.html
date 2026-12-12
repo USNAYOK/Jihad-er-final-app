@@ -5472,6 +5472,11 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>ড্যাশবোর্ড সামারি</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openProfileAdv()">
+                    <i class="fas fa-user-pen account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>প্রোফাইল অ্যাডভান্সড</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5739,6 +5744,21 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> ড্যাশবোর্ড সামারি</div>
         <div style="padding:14px">
             <div id="ds-cards"></div>
+        </div>
+    </section>
+    <section id="profileadv-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> প্রোফাইল অ্যাডভান্সড</div>
+        <div style="padding:14px">
+            <div style="text-align:center;margin-bottom:10px">
+                <div id="pa-cover" style="height:100px;border-radius:12px;background:#E6EEFA;display:flex;align-items:center;justify-content:center;color:#888;font-size:12px">কভার ছবি নেই</div>
+            </div>
+            <div class="form-group"><label class="form-label">কভার ছবি URL</label><input type="text" id="pa-coverurl" class="form-input"></div>
+            <div class="form-group"><label class="form-label">বায়ো</label><textarea id="pa-bio" class="form-input" rows="3"></textarea></div>
+            <div class="form-group"><label class="form-label">Facebook</label><input type="text" id="pa-fb" class="form-input"></div>
+            <div class="form-group"><label class="form-label">YouTube</label><input type="text" id="pa-yt" class="form-input"></div>
+            <div class="form-group"><label class="form-label">Discord</label><input type="text" id="pa-discord" class="form-input"></div>
+            <button type="button" class="sec-btn" onclick="window.paSave()">সেভ</button>
+            <button type="button" class="sec-btn" onclick="window.paShare()" style="margin-top:6px">প্রোফাইল শেয়ার</button>
         </div>
     </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
@@ -7031,7 +7051,8 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'tournroom' ? 'tournroom-screen' :
                            t === 'payments' ? 'payments-screen' :
                            t === 'tickets' ? 'tickets-screen' :
-                           t === 'dashsummary' ? 'dashsummary-screen' : '';
+                           t === 'dashsummary' ? 'dashsummary-screen' :
+                           t === 'profileadv' ? 'profileadv-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
                 document.getElementById('payout-open-box').innerText = prizeTotal;
@@ -12128,6 +12149,47 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             });
         });
     };
+    // ===== PROFILE ADV (player) =====
+    window.openProfileAdv = function() { window.openSubScreen('profileadv'); window.paLoad(); };
+    window.paLoad = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        get(ref(db,'profiles/'+uid)).then(s => {
+            const d = s.val()||{};
+            if(document.getElementById('pa-coverurl')) document.getElementById('pa-coverurl').value = d.coverUrl||'';
+            if(document.getElementById('pa-bio')) document.getElementById('pa-bio').value = d.bio||'';
+            if(document.getElementById('pa-fb')) document.getElementById('pa-fb').value = d.facebook||'';
+            if(document.getElementById('pa-yt')) document.getElementById('pa-yt').value = d.youtube||'';
+            if(document.getElementById('pa-discord')) document.getElementById('pa-discord').value = d.discord||'';
+            const cover = document.getElementById('pa-cover');
+            if(cover) {
+                if(d.coverUrl) cover.innerHTML = `<img src="${d.coverUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:12px" onerror="this.style.display='none'">`;
+                else cover.textContent = 'কভার ছবি নেই';
+            }
+        });
+    };
+    window.paSave = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const data = {
+            coverUrl: (document.getElementById('pa-coverurl')||{}).value||'',
+            bio: (document.getElementById('pa-bio')||{}).value||'',
+            facebook: (document.getElementById('pa-fb')||{}).value||'',
+            youtube: (document.getElementById('pa-yt')||{}).value||'',
+            discord: (document.getElementById('pa-discord')||{}).value||'',
+            updatedAt: Date.now()
+        };
+        set(ref(db,'profiles/'+uid), data);
+        Swal.fire({icon:'success',title:'সেভ হয়েছে',timer:900,showConfirmButton:false});
+        window.paLoad();
+    };
+    window.paShare = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const code = 'PROFILE-'+String(uid).slice(-6).toUpperCase();
+        if(navigator.share) navigator.share({title:'My Profile',text:code}).catch(()=>{});
+        else if(navigator.clipboard) navigator.clipboard.writeText(code).then(()=>Swal.fire({icon:'success',title:'কপি হয়েছে',timer:900,showConfirmButton:false}));
+        else Swal.fire('কোড: '+code);
+    };
+    // ===== END PROFILE ADV (player) =====
+
     // ===== END DASH SUMMARY (player) =====
 
     // ===== END PAYMENTS (player) =====
