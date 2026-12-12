@@ -5507,6 +5507,16 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>সেটিংস অ্যাডভান্সড</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openAnalytics()">
+                    <i class="fas fa-chart-line account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>অ্যানালিটিক্স প্রো</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openMatchVerify()">
+                    <i class="fas fa-clipboard-check account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>ম্যাচ রেজাল্ট ভেরিফিকেশন</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5859,6 +5869,26 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             <button type="button" class="sec-btn" onclick="window.saSave()" style="width:100%;margin-bottom:10px">সেভ</button>
             <button type="button" class="sec-btn danger" onclick="window.saLogoutAll()" style="width:100%;margin-bottom:10px">সব ডিভাইস থেকে লগআউট</button>
             <button type="button" class="sec-btn danger" onclick="window.saDeleteReq()" style="width:100%">অ্যাকাউন্ট ডিলিট রিকোয়েস্ট</button>
+        </div>
+    </section>
+    <section id="analytics-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> অ্যানালিটিক্স প্রো</div>
+        <div style="padding:14px">
+            <div id="an-summary"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">টপ প্লেয়ার</div>
+            <div id="an-top"></div>
+        </div>
+    </section>
+    <section id="matchverify-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> ম্যাচ রেজাল্ট ভেরিফিকেশন</div>
+        <div style="padding:14px">
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">রেজাল্ট জমা দিন</div>
+            <input id="mv-matchid" class="sp-field" placeholder="ম্যাচ আইডি">
+            <input id="mv-screenshot" class="sp-field" placeholder="স্ক্রিনশট URL">
+            <textarea id="mv-result" class="sp-field" rows="2" placeholder="ফলাফল (উদা: Win 10-2)"></textarea>
+            <button type="button" class="sec-btn" onclick="window.mvSubmit()">জমা দিন</button>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">আমার জমা</div>
+            <div id="mv-list"></div>
         </div>
     </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
@@ -7158,6 +7188,8 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'season' ? 'season-screen' :
                            t === 'leaderboard' ? 'leaderboard-screen' :
                            t === 'settingsadv' ? 'settingsadv-screen' :
+                           t === 'analytics' ? 'analytics-screen' :
+                           t === 'matchverify' ? 'matchverify-screen' :
                            t === 'profileadv' ? 'profileadv-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
@@ -12551,6 +12583,53 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         Swal.fire({icon:'success',title:'রিকোয়েস্ট পাঠানো হয়েছে',timer:1200,showConfirmButton:false});
     };
     // ===== END SETTINGS ADV (player) =====
+
+    // ===== ANALYTICS (player) =====
+    window.openAnalytics = function() { window.openSubScreen('analytics'); window.analyticsRefresh(); };
+    window.analyticsRefresh = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id);
+        const el = document.getElementById('an-summary');
+        if(uid) {
+            get(ref(db,'users/'+uid)).then(s=>{
+                const u = s.val()||{};
+                if(el) el.innerHTML = `<div style="font-size:13px;color:#0B2E7A;font-weight:700">আপনার পরিসংখ্যান</div><div style="font-size:12px;color:#555">কয়েন: ${u.coins||0} · ম্যাচ: ${u.matches||0} · জয়: ${u.wins||0}</div>`;
+            });
+        }
+        const top = document.getElementById('an-top');
+        if(top) {
+            get(ref(db,'users')).then(s=>{
+                const d = s.val()||{};
+                const list = Object.keys(d).map(k=>Object.assign({uid:k},d[k])).sort((a,b)=>(b.wins||0)-(a.wins||0)).slice(0,10);
+                top.innerHTML = list.map((u,i)=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>${i+1}. ${(u.name||u.displayName||u.uid).replace(/</g,'&lt;')}</span><b>${u.wins||0} জয়</b></div>`).join('') || '<div style="color:#888;font-size:12px">কোনো ডেটা নেই</div>';
+            });
+        }
+    };
+    // ===== END ANALYTICS (player) =====
+
+    // ===== MATCH VERIFY (player) =====
+    window.openMatchVerify = function() { window.openSubScreen('matchverify'); window.mvRefresh(); };
+    window.mvSubmit = function() {
+        const matchId = (document.getElementById('mv-matchid') && document.getElementById('mv-matchid').value || '').trim();
+        const screenshot = (document.getElementById('mv-screenshot') && document.getElementById('mv-screenshot').value || '').trim();
+        const result = (document.getElementById('mv-result') && document.getElementById('mv-result').value || '').trim();
+        if(!matchId || !result){ Swal.fire('ম্যাচ আইডি ও ফলাফল দিন'); return; }
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid){ Swal.fire('লগইন করুন'); return; }
+        const name = activePlayer.name||activePlayer.displayName||'Player';
+        const key = push(ref(db,'match_results')).key;
+        set(ref(db,'match_results/'+key), { matchId, uid, name, screenshot, result, status:'pending', createdAt: Date.now() });
+        Swal.fire({icon:'success',title:'জমা হয়েছে',timer:900,showConfirmButton:false});
+        window.mvRefresh();
+    };
+    window.mvRefresh = function() {
+        const el = document.getElementById('mv-list'); if(!el) return;
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id);
+        onValue(ref(db,'match_results'), snap => {
+            const d = snap.val()||{};
+            const list = Object.keys(d).map(k=>Object.assign({id:k},d[k])).filter(r=> r.uid===uid);
+            el.innerHTML = list.map(r=>`<div style="padding:6px 0;border-bottom:1px solid #eee;font-size:12px">${(r.matchId||'').replace(/</g,'&lt;')} · ${(r.result||'').replace(/</g,'&lt;')} · ${r.status||'pending'}</div>`).join('') || '<div style="color:#888;font-size:12px">কোনো জমা নেই</div>';
+        }, {onlyOnce:true});
+    };
+    // ===== END MATCH VERIFY (player) =====
 
     // ===== END SKINS (player) =====
 
