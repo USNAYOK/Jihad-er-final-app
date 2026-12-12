@@ -907,6 +907,18 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 </div>
                 <div class="dash-text">বন্ধু ও সোশ্যাল</div>
             </div>
+            <div class="dash-item" data-perm="achievements" onclick="navTo('achievements')">
+                <div class="dash-icon-box" style="background: rgba(255, 193, 7, 0.18); color: #F2A900;">
+                    <i class="fas fa-medal"></i>
+                </div>
+                <div class="dash-text">অ্যাচিভমেন্ট</div>
+            </div>
+            <div class="dash-item" data-perm="stats" onclick="navTo('stats')">
+                <div class="dash-icon-box" style="background: rgba(0, 150, 136, 0.15); color: #00695C;">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="dash-text">পরিসংখ্যান</div>
+            </div>
             <!-- SMS Payments Icon -->
             <div class="dash-item" data-perm="sms" onclick="navTo('sms')">
                 <div class="dash-icon-box" style="background: rgba(76, 175, 80, 0.15); color: #4CAF50;">
@@ -1638,6 +1650,29 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             <div class="form-group"><label class="form-label">URL</label><input type="text" id="hs-ql-url" class="form-input"></div>
             <button class="btn btn-primary" style="width:100%" onclick="window.hsAddQl()">যোগ</button>
             <div id="hs-ql-list" style="margin-top:8px"></div>
+        </div>
+    </section>
+    <section id="sec-achievements" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ব্যাজ তালিকা</div>
+            <div id="ach-admin-list"></div>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">XP/লেভেল যোগ (UID)</div>
+            <div class="form-group"><label class="form-label">UID</label><input type="text" id="ach-uid" class="form-input"></div>
+            <div class="form-group"><label class="form-label">XP</label><input type="number" id="ach-xp" class="form-input" value="0"></div>
+            <div class="form-group"><label class="form-label">ব্যাজ আইডি</label><input type="text" id="ach-badge" class="form-input" placeholder="first_win"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.achAdminGrant()">গ্রান্ট</button>
+        </div>
+    </section>
+    <section id="sec-stats" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ওভারভিউ</div>
+            <div id="stats-admin-overview"></div>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ম্যাচ স্ট্যাটাস চার্ট</div>
+            <div id="stats-admin-chart"></div>
         </div>
     </section>
     <section id="sec-team" class="section">
@@ -4082,6 +4117,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'homescreen') { window.loadHomeAdmin(); }
             if (id === 'team') { window.loadTeamAdmin(); }
             if (id === 'friends') { window.loadFriendsAdmin(); }
+            if (id === 'achievements') { window.loadAchAdmin(); }
+            if (id === 'stats') { window.loadStatsAdmin(); }
             if (id === 'support') { paintSupport(); }
             if (id === 'reports') { renderReports(); }
             if (id === 'shop') { paintShopAdmin(); }
@@ -5739,6 +5776,67 @@ APP KNOWLEDGE:
             }
         };
         // ===== END FRIENDS (admin) =====
+
+        // ===== ACHIEVEMENTS (admin) =====
+        window.loadAchAdmin = function () {
+            const el = $a('ach-admin-list'); if (!el) return;
+            onValue(ref(db, 'achievements'), function (s) {
+                const d = s.val() || {};
+                const list = Object.keys(d).map(function (k) { return Object.assign({ uid: k }, d[k]); });
+                el.innerHTML = list.map(function (u) {
+                    return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                        '<div style="font-weight:700">' + esc2(u.uid) + '</div>' +
+                        '<div style="font-size:12px;color:#555">XP: ' + (u.xp || 0) + ' · Level: ' + (u.level || 1) + ' · Streak: ' + (u.streak || 0) + '</div>' +
+                        '<div style="font-size:11px;color:#888">Badges: ' + Object.keys(u.badges || {}).filter(function (k) { return u.badges[k]; }).join(', ') + '</div>' +
+                    '</div>';
+                }).join('') || '<div style="color:#888;font-size:12px">কোনো ডেটা নেই</div>';
+            });
+        };
+        window.achAdminGrant = function () {
+            const uid = ($a('ach-uid') && $a('ach-uid').value || '').trim(); if (!uid) return;
+            const xp = Number(($a('ach-xp') && $a('ach-xp').value) || 0);
+            const badge = ($a('ach-badge') && $a('ach-badge').value || '').trim();
+            const refp = ref(db, 'achievements/' + uid);
+            get(refp).then(function (s) {
+                const d = s.val() || { xp: 0, level: 1, streak: 0, lastCheckin: 0, badges: {} };
+                const newXp = (d.xp || 0) + xp;
+                const newLevel = Math.floor(newXp / 100) + 1;
+                const badges = d.badges || {};
+                if (badge) badges[badge] = true;
+                set(refp, { xp: newXp, level: newLevel, streak: d.streak || 0, lastCheckin: d.lastCheckin || 0, badges: badges });
+                Swal.fire({ icon: 'success', title: 'গ্রান্ট হয়েছে', timer: 900, showConfirmButton: false });
+                window.loadAchAdmin();
+            });
+        };
+        // ===== END ACHIEVEMENTS (admin) =====
+
+        // ===== STATS (admin) =====
+        window.loadStatsAdmin = function () {
+            const ov = $a('stats-admin-overview'); const chart = $a('stats-admin-chart');
+            // overview from users + bookings
+            get(ref(db, 'users')).then(function (s) {
+                const users = s.val() ? Object.keys(s.val()).length : 0;
+                get(ref(db, 'bookings')).then(function (s2) {
+                    const d = s2.val() || {};
+                    const list = Object.keys(d).map(function (k) { return d[k]; });
+                    const total = list.length;
+                    const won = list.filter(function (b) { return b.result === 'won' || b.status === 'won'; }).length;
+                    if (ov) ov.innerHTML =
+                        '<div class="sec-line"><span>মোট ইউজার</span><b>' + users + '</b></div>' +
+                        '<div class="sec-line"><span>মোট বুকিং</span><b>' + total + '</b></div>' +
+                        '<div class="sec-line"><span>জয়</span><b>' + won + '</b></div>' +
+                        '<div class="sec-line"><span>হার</span><b>' + (total - won) + '</b></div>';
+                    if (chart) {
+                        const pct = total ? Math.round((won / total) * 100) : 0;
+                        chart.innerHTML = '<div style="background:#F2F6FD;border-radius:8px;overflow:hidden;height:24px;margin:6px 0">' +
+                            '<div style="background:#4CAF50;height:100%;width:' + pct + '%;color:#fff;font-size:12px;line-height:24px;padding-left:8px">জয় ' + pct + '%</div></div>' +
+                            '<div style="background:#F2F6FD;border-radius:8px;overflow:hidden;height:24px">' +
+                            '<div style="background:#B3261E;height:100%;width:' + (100 - pct) + '%;color:#fff;font-size:12px;line-height:24px;padding-left:8px">হার ' + (100 - pct) + '%</div></div>';
+                    }
+                });
+            });
+        };
+        // ===== END STATS (admin) =====
 
         // ---- hook navigation (keeps original navTo intact) ----
 

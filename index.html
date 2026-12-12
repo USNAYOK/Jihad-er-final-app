@@ -5407,6 +5407,16 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>বন্ধু ও সোশ্যাল</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openAchievements()">
+                    <i class="fas fa-medal account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>অ্যাচিভমেন্ট ও ব্যাজ</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openStats()">
+                    <i class="fas fa-chart-bar account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>পরিসংখ্যান</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5488,6 +5498,33 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             <div id="fr-pending"></div>
             <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">ব্লক লিস্ট</div>
             <div id="fr-blocks"></div>
+        </div>
+    </section>
+    <section id="achievements-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> অ্যাচিভমেন্ট</div>
+        <div style="padding:14px">
+            <div id="ach-summary"></div>
+            <button type="button" class="sec-btn" onclick="window.achCheckin()" style="margin-bottom:10px">ডেইলি চেক-ইন</button>
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">ব্যাজ</div>
+            <div id="ach-badges"></div>
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">আনলক করা</div>
+            <div id="ach-unlocked"></div>
+        </div>
+    </section>
+    <section id="stats-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> পরিসংখ্যান</div>
+        <div style="padding:14px">
+            <div id="stats-summary"></div>
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">ম্যাচ হিস্ট্রি ফিল্টার</div>
+            <div style="display:flex;gap:8px;margin-bottom:8px">
+                <select id="stats-filter" class="sp-field" style="flex:1;margin:0" onchange="window.statsLoad()">
+                    <option value="all">সব</option>
+                    <option value="won">জিতেছি</option>
+                    <option value="lost">হেরেছি</option>
+                </select>
+                <button type="button" class="sec-btn" onclick="window.statsLoad()" style="width:90px;margin:0">লোড</button>
+            </div>
+            <div id="stats-history"></div>
         </div>
     </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
@@ -6767,7 +6804,9 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'chat' ? 'chat-screen' :
                            t === 'esports' ? 'esports-screen' :
                            t === 'team' ? 'team-screen' :
-                           t === 'friends' ? 'friends-screen' : '';
+                           t === 'friends' ? 'friends-screen' :
+                           t === 'achievements' ? 'achievements-screen' :
+                           t === 'stats' ? 'stats-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
                 document.getElementById('payout-open-box').innerText = prizeTotal;
@@ -11439,6 +11478,81 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         if(uid) set(ref(db,'presence/'+uid), { online:true, lastSeen: Date.now() });
     };
     // ===== END FRIENDS (player) =====
+    // ===== ACHIEVEMENTS (player) =====
+    window.openAchievements = function() { window.openSubScreen('achievements'); window.achRefresh(); };
+    window.achRefresh = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const summary = document.getElementById('ach-summary');
+        get(ref(db,'achievements/'+uid)).then(s => {
+            const d = s.val() || { xp:0, level:1, streak:0, lastCheckin:0, badges:{} };
+            const xp = d.xp||0; const level = d.level||1; const streak = d.streak||0;
+            if(summary) summary.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">
+                <div class="sec-card" style="margin:0;text-align:center"><div style="font-size:22px;font-weight:800;color:#1F5BFF">${level}</div><div style="font-size:11px;color:#888">লেভেল</div></div>
+                <div class="sec-card" style="margin:0;text-align:center"><div style="font-size:22px;font-weight:800;color:#FF9800">${xp}</div><div style="font-size:11px;color:#888">XP</div></div>
+                <div class="sec-card" style="margin:0;text-align:center"><div style="font-size:22px;font-weight:800;color:#4CAF50">${streak}</div><div style="font-size:11px;color:#888">স্ট্রিক</div></div>
+            </div>`;
+            const badges = d.badges || {};
+            const defs = [
+                {id:'first_match', name:'প্রথম ম্যাচ', icon:'🎮'},
+                {id:'first_win', name:'প্রথম জয়', icon:'🏆'},
+                {id:'streak_7', name:'৭ দিন স্ট্রিক', icon:'🔥'},
+                {id:'level_5', name:'লেভেল ৫', icon:'⭐'},
+                {id:'team_join', name:'টিম জয়েন', icon:'👥'},
+                {id:'friend_5', name:'৫ বন্ধু', icon:'🤝'}
+            ];
+            const badgesEl = document.getElementById('ach-badges');
+            if(badgesEl) badgesEl.innerHTML = defs.map(b => `<span style="display:inline-block;padding:6px 10px;margin:2px;border-radius:8px;background:${badges[b.id]?'#E8F5E9':'#F2F6FD'};color:${badges[b.id]?'#2E7D32':'#888'};font-size:12px">${b.icon} ${b.name}</span>`).join('');
+            const unlockedEl = document.getElementById('ach-unlocked');
+            if(unlockedEl) unlockedEl.innerHTML = Object.keys(badges).filter(k=>badges[k]).map(k=>`<div style="padding:4px 0;border-bottom:1px solid #eee;font-size:12px">${k}</div>`).join('') || '<div style="color:#888;font-size:12px">কিছু আনলক হয়নি</div>';
+        });
+    };
+    window.achCheckin = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const refp = ref(db,'achievements/'+uid);
+        get(refp).then(s => {
+            const d = s.val() || { xp:0, level:1, streak:0, lastCheckin:0, badges:{} };
+            const now = Date.now(); const day = 86400000;
+            let streak = d.streak||0;
+            if (now - (d.lastCheckin||0) < day) { Swal.fire('আজকে চেক-ইন হয়েছে'); return; }
+            if (now - (d.lastCheckin||0) < 2*day) streak += 1; else streak = 1;
+            const xp = (d.xp||0) + 10;
+            const level = Math.floor(xp/100)+1;
+            const badges = d.badges || {};
+            if (streak >= 7) badges.streak_7 = true;
+            if (level >= 5) badges.level_5 = true;
+            set(refp, { xp, level, streak, lastCheckin: now, badges });
+            Swal.fire({icon:'success',title:'চেক-ইন হয়েছে +10 XP',timer:1200,showConfirmButton:false});
+            window.achRefresh();
+        });
+    };
+    // ===== END ACHIEVEMENTS (player) =====
+
+    // ===== STATS (player) =====
+    window.openStats = function() { window.openSubScreen('stats'); window.statsLoad(); };
+    window.statsLoad = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const filter = (document.getElementById('stats-filter')||{}).value || 'all';
+        const summary = document.getElementById('stats-summary');
+        const history = document.getElementById('stats-history');
+        // summary from bookings
+        get(ref(db,'bookings')).then(s => {
+            const d = s.val()||{};
+            const mine = Object.keys(d).map(k=>Object.assign({id:k},d[k])).filter(b=> (b.uid||b.playerUid)===uid);
+            let total=mine.length, won=0;
+            mine.forEach(b=>{ if(b.result==='won'||b.status==='won') won++; });
+            if(summary) summary.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">
+                <div class="sec-card" style="margin:0;text-align:center"><div style="font-size:22px;font-weight:800;color:#1F5BFF">${total}</div><div style="font-size:11px;color:#888">মোট ম্যাচ</div></div>
+                <div class="sec-card" style="margin:0;text-align:center"><div style="font-size:22px;font-weight:800;color:#4CAF50">${won}</div><div style="font-size:11px;color:#888">জয়</div></div>
+                <div class="sec-card" style="margin:0;text-align:center"><div style="font-size:22px;font-weight:800;color:#B3261E">${total-won}</div><div style="font-size:11px;color:#888">হার</div></div>
+            </div>`;
+            let list = mine;
+            if(filter==='won') list = mine.filter(b=> b.result==='won'||b.status==='won');
+            if(filter==='lost') list = mine.filter(b=> !(b.result==='won'||b.status==='won'));
+            if(history) history.innerHTML = list.map(b=>`<div style="padding:6px 0;border-bottom:1px solid #eee;font-size:12px">${b.fixtureName||b.matchName||b.id} · ${b.status||''}</div>`).join('') || '<div style="color:#888;font-size:12px">কোনো হিস্ট্রি নেই</div>';
+        }).catch(()=>{});
+    };
+    // ===== END STATS (player) =====
+
 
 </script>;
 <script>document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.auth-password-eye');if(!t)return;var g=t.parentElement,i=g&&g.querySelector('input');if(!i)return;var s=i.type==='password';i.type=s?'text':'password';t.classList.toggle('fa-eye',s);t.classList.toggle('fa-eye-slash',!s);});</script>
