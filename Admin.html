@@ -1014,6 +1014,14 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 <div class="dash-icon-box" style="background: rgba(255,187,51,0.15); color:#F2A900;"><i class="fas fa-gift"></i></div>
                 <div class="dash-text">রিওয়ার্ড বিতরণ</div>
             </div>
+            <div class="dash-item" data-perm="verified" onclick="navTo('verified')">
+                <div class="dash-icon-box" style="background: rgba(0,200,81,0.15); color:#00C851;"><i class="fas fa-badge-check"></i></div>
+                <div class="dash-text">ভেরিফাইড প্লেয়ার</div>
+            </div>
+            <div class="dash-item" data-perm="guide" onclick="navTo('guide')">
+                <div class="dash-icon-box" style="background: rgba(31,91,255,0.15); color:#1F5BFF;"><i class="fas fa-book"></i></div>
+                <div class="dash-text">গাইড কনটেন্ট</div>
+            </div>
             <div class="dash-item" data-perm="branding" onclick="navTo('branding')">
                 <div class="dash-icon-box" style="background: rgba(224,64,251,0.15); color:#E040FB;"><i class="fas fa-paintbrush"></i></div>
                 <div class="dash-text">অ্যাপ ব্র্যান্ডিং কনফিগ</div>
@@ -2439,6 +2447,32 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         <div class="flat-card" style="margin-bottom:14px">
             <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ফাইন্যান্স রিপোর্ট</div>
             <div id="fin-admin-summary"></div>
+        </div>
+    </section>
+    <section id="sec-verified" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ভেরিফিকেশন রিকোয়েস্ট</div>
+            <div id="vf-admin-list"></div>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ভেরিফাইড/প্রো টগল</div>
+            <div class="form-group"><label class="form-label">UID</label><input type="text" id="vf-uid" class="form-input"></div>
+            <label style="display:flex;gap:10px;align-items:center;margin:8px 0;font-weight:700;color:var(--navy)"><input type="checkbox" id="vf-verified" style="width:20px;height:20px"> ভেরিফাইড</label>
+            <label style="display:flex;gap:10px;align-items:center;margin:8px 0;font-weight:700;color:var(--navy)"><input type="checkbox" id="vf-pro" style="width:20px;height:20px"> প্রো</label>
+            <button class="btn btn-primary" style="width:100%" onclick="window.vfAdminToggle()">সেভ</button>
+        </div>
+    </section>
+    <section id="sec-guide" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">গাইড কনটেন্ট যোগ</div>
+            <div class="form-group"><label class="form-label">টাইপ (maps/weapons/tips)</label><input type="text" id="gd-type" class="form-input" value="maps"></div>
+            <div class="form-group"><label class="form-label">শিরোনাম</label><input type="text" id="gd-title" class="form-input"></div>
+            <div class="form-group"><label class="form-label">বিবরণ</label><textarea id="gd-body" class="form-input" rows="2"></textarea></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.gdAdminAdd()">যোগ</button>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">গাইড তালিকা</div>
+            <div id="gd-admin-list"></div>
         </div>
     </section>
     <!-- FIREBASE SETUP (owner) -->
@@ -4751,6 +4785,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'onboarding') { window.loadOnboardingAdmin(); }
             if (id === 'branding') { window.loadBrandingAdmin(); }
             if (id === 'finance') { window.loadFinanceAdmin(); }
+            if (id === 'verified') { window.loadVerifiedAdmin(); }
+            if (id === 'guide') { window.loadGuideAdmin(); }
             if (id === 'scoreboard') { window.loadScoreboardAdmin(); }
             if (id === 'rewarddist') { window.loadRewardDistAdmin(); }
             if (id === 'exportreport') { window.loadExportReportAdmin(); }
@@ -7435,6 +7471,69 @@ APP KNOWLEDGE:
             });
         };
         // ===== END FINANCE (admin) =====
+
+        // ===== VERIFIED (admin) =====
+        window.loadVerifiedAdmin = function () {
+            const el = $a('vf-admin-list'); if (el) {
+                el.innerHTML = 'লোড হচ্ছে...';
+                onValue(ref(db, 'verification_requests'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    if (!list.length) { el.innerHTML = '<div style="color:#888;font-size:13px">কোনো রিকোয়েস্ট নেই</div>'; return; }
+                    el.innerHTML = list.map(function (r) {
+                        return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                            '<div style="font-weight:700">' + esc2(r.name || r.uid || '') + '</div>' +
+                            '<div style="font-size:11px;color:#888">' + esc2(r.status || 'pending') + '</div>' +
+                            '<div style="display:flex;gap:6px;margin-top:6px">' +
+                            '<button class="sec-btn" style="flex:1;margin:0" onclick="window.update(ref(db,\'verification_requests/' + r.id + '\'),{status:\'approved\'});window.update(ref(db,\'users/' + r.uid + '\'),{verified:true})">অনুমোদন</button>' +
+                            '<button class="sec-btn danger" style="flex:1;margin:0" onclick="window.update(ref(db,\'verification_requests/' + r.id + '\'),{status:\'rejected\'})">বাতিল</button>' +
+                            '</div></div>';
+                    }).join('');
+                });
+            }
+        };
+        window.vfAdminToggle = function () {
+            const uid = ($a('vf-uid') && $a('vf-uid').value || '').trim(); if (!uid) return;
+            const verified = !!($a('vf-verified') && $a('vf-verified').checked);
+            const pro = !!($a('vf-pro') && $a('vf-pro').checked);
+            update(ref(db, 'users/' + uid), { verified, pro });
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        // ===== END VERIFIED (admin) =====
+
+        // ===== GUIDE (admin) =====
+        window.loadGuideAdmin = function () {
+            const el = $a('gd-admin-list'); if (el) {
+                el.innerHTML = 'লোড হচ্ছে...';
+                onValue(ref(db, 'guide_content'), function (s) {
+                    const d = s.val() || {};
+                    const types = Object.keys(d);
+                    let html = '';
+                    types.forEach(function (t) {
+                        const items = d[t] || {};
+                        Object.keys(items).forEach(function (k) {
+                            const g = items[k];
+                            html += '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                                '<div style="font-weight:700">[' + esc2(t) + '] ' + esc2(g.title || '') + '</div>' +
+                                '<div style="font-size:11px;color:#888">' + esc2(g.body || '') + '</div>' +
+                                '<button class="btn btn-danger" style="margin-top:6px" onclick="window.remove(ref(db,\'guide_content/' + t + '/' + k + '\'))">ডিলিট</button>' +
+                            '</div>';
+                        });
+                    });
+                    el.innerHTML = html || '<div style="color:#888;font-size:13px">কোনো কনটেন্ট নেই</div>';
+                });
+            }
+        };
+        window.gdAdminAdd = function () {
+            const type = ($a('gd-type') && $a('gd-type').value || 'maps').trim();
+            const title = ($a('gd-title') && $a('gd-title').value || '').trim(); if (!title) return;
+            const body = ($a('gd-body') && $a('gd-body').value || '').trim();
+            const key = push(ref(db, 'guide_content/' + type)).key;
+            set(ref(db, 'guide_content/' + type + '/' + key), { title, body, createdAt: Date.now() });
+            Swal.fire({ icon: 'success', title: 'যোগ হয়েছে', timer: 900, showConfirmButton: false });
+            window.loadGuideAdmin();
+        };
+        // ===== END GUIDE (admin) =====
 
         // ===== EXPORT REPORT (admin) =====
         window.loadExportReportAdmin = function () { window.erAdminLoad(); };

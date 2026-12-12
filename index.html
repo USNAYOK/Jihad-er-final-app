@@ -5577,6 +5577,16 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>ফাইন্যান্স রিপোর্ট</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openVerified()">
+                    <i class="fas fa-badge-check account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>ভেরিফাইড প্লেয়ার</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
+                <div class="account-menu-row" onclick="window.openGuide()">
+                    <i class="fas fa-book account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>গাইড কনটেন্ট</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -6061,6 +6071,24 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> ফাইন্যান্স রিপোর্ট</div>
         <div style="padding:14px">
             <div id="fin-summary"></div>
+        </div>
+    </section>
+    <section id="verified-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> ভেরিফাইড প্লেয়ার</div>
+        <div style="padding:14px">
+            <div id="vf-status" style="margin-bottom:10px"></div>
+            <button type="button" class="sec-btn" onclick="window.vfRequest()" style="width:100%">ভেরিফিকেশন রিকোয়েস্ট</button>
+        </div>
+    </section>
+    <section id="guide-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> গাইড কনটেন্ট</div>
+        <div style="padding:14px">
+            <div style="font-weight:800;margin:8px 0 6px;color:#0B2E7A">ম্যাপ গাইড</div>
+            <div id="gd-maps"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">উইপন টিপস</div>
+            <div id="gd-weapons"></div>
+            <div style="font-weight:800;margin:12px 0 6px;color:#0B2E7A">টিপস/ট্রিকস</div>
+            <div id="gd-tips"></div>
         </div>
     </section>
     <section id="screen-help" class="page-screen" style="padding:0;">
@@ -7374,6 +7402,8 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'onboarding' ? 'onboarding-screen' :
                            t === 'branding' ? 'branding-screen' :
                            t === 'finance' ? 'finance-screen' :
+                           t === 'verified' ? 'verified-screen' :
+                           t === 'guide' ? 'guide-screen' :
                            t === 'profileadv' ? 'profileadv-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
@@ -13124,6 +13154,42 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         });
     };
     // ===== END FINANCE (player) =====
+
+    // ===== VERIFIED (player) =====
+    window.openVerified = function() { window.openSubScreen('verified'); window.vfRefresh(); };
+    window.vfRefresh = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id);
+        const el = document.getElementById('vf-status'); if(!uid || !el) return;
+        get(ref(db,'users/'+uid)).then(s=>{
+            const u = s.val()||{};
+            const v = u.verified ? '✅ ভেরিফাইড' : '❌ ভেরিফাইড নয়';
+            const p = u.pro ? '⭐ প্রো' : '';
+            el.innerHTML = `<div style="font-size:13px;color:#0B2E7A;font-weight:700">${v} ${p}</div>`;
+        });
+    };
+    window.vfRequest = function() {
+        const uid = activePlayer && (activePlayer.uid||activePlayer.id); if(!uid) return;
+        const name = activePlayer.name||activePlayer.displayName||'Player';
+        const key = push(ref(db,'verification_requests')).key;
+        set(ref(db,'verification_requests/'+key), { uid, name, status:'pending', createdAt: Date.now() });
+        Swal.fire({icon:'success',title:'রিকোয়েস্ট পাঠানো হয়েছে',timer:900,showConfirmButton:false});
+    };
+    // ===== END VERIFIED (player) =====
+
+    // ===== GUIDE (player) =====
+    window.openGuide = function() { window.openSubScreen('guide'); window.gdRefresh(); };
+    window.gdRefresh = function() {
+        ['maps','weapons','tips'].forEach(function(type, idx) {
+            const ids = ['gd-maps','gd-weapons','gd-tips'];
+            const el = document.getElementById(ids[idx]); if(!el) return;
+            onValue(ref(db,'guide_content/'+type), snap => {
+                const d = snap.val()||{};
+                const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+                el.innerHTML = list.map(g=>`<div style="padding:6px 0;border-bottom:1px solid #eee;font-size:12px"><b>${(g.title||'').replace(/</g,'&lt;')}</b><div style="color:#555">${(g.body||'').replace(/</g,'&lt;')}</div></div>`).join('') || '<div style="color:#888;font-size:12px">কোনো কনটেন্ট নেই</div>';
+            }, {onlyOnce:true});
+        });
+    };
+    // ===== END GUIDE (player) =====
 
     // ===== END SKINS (player) =====
 
