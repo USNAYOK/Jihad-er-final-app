@@ -5191,6 +5191,7 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
             <div class="subject-lead">FREE FIRE</div>
 
             <div id="live-subject-list" class="subject-grid"></div>
+            <div id="home-extra" style="padding:10px 0"></div>
         </div>
     </section>
 
@@ -5391,6 +5392,11 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <span>চ্যাট</span>
                     <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
                 </div>
+                <div class="account-menu-row" onclick="window.openEsports()">
+                    <i class="fas fa-trophy account-menu-glyph" style="color:#1F5BFF"></i>
+                    <span>ই-স্পোর্টস</span>
+                    <i class="fas fa-chevron-right" style="margin-left:auto; color:#ccc;"></i>
+                </div>
                 <div class="account-menu-row" onclick="window.endSession()" id="account-exit">
                     <i class="fas fa-sign-out-alt" style="color:var(--danger); width:20px;"></i>
                     <span style="color:var(--danger);">Logout</span>
@@ -5414,6 +5420,23 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                     <input id="chat-input" class="sp-field" style="flex:1;margin:0" placeholder="মেসেজ লিখুন..." maxlength="500">
                     <button type="button" class="sec-btn" onclick="window.chatSend()" style="width:90px;margin:0">পাঠান</button>
                 </div>
+            </div>
+        </div>
+    </section>
+    <section id="esports-screen" class="page-screen" style="padding:0;">
+        <div class="screen-back" onclick="window.openScreen('profile')"><i class="fas fa-arrow-left"></i> ই-স্পোর্টস</div>
+        <div style="padding:14px">
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+                <button type="button" class="sec-btn" onclick="window.esRefresh()" style="flex:1">রিফ্রেশ</button>
+            </div>
+            <div id="es-list"></div>
+            <div id="es-view" style="display:none;margin-top:12px">
+                <div id="es-detail"></div>
+                <button type="button" class="sec-btn" onclick="window.esJoin()" style="margin-top:8px">জয়েন করুন</button>
+            </div>
+            <div style="margin-top:14px">
+                <div style="font-weight:800;margin-bottom:6px;color:#0B2E7A">লিডারবোর্ড</div>
+                <div id="es-lb"></div>
             </div>
         </div>
     </section>
@@ -6668,6 +6691,7 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                 document.querySelector('.nav-dock').classList.remove('hidden');
             }
             if(t === 'mymatches') loadBooked();
+            if(t === 'home') { try { window.loadHomeExtra(); } catch(_) {} }
             if(t === 'result') loadScores();
             if(t === 'board') { document.body.classList.add('lb-open'); loadPlayerBoard(lbRange); loadRanking(rankingRange); }
             else document.body.classList.remove('lb-open');
@@ -6690,7 +6714,8 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
                            t === 'edit-profile' ? 'account-edit-screen' : 
                            t === 'mhistory' ? 'archive-screen' :
                            t === 'rewards' ? 'screen-reward' :
-                           t === 'chat' ? 'chat-screen' : '';
+                           t === 'chat' ? 'chat-screen' :
+                           t === 'esports' ? 'esports-screen' : '';
             if(targetId) document.getElementById(targetId).classList.add('active');
             if(t==='wallet' && activePlayer) {
                 document.getElementById('payout-open-box').innerText = prizeTotal;
@@ -11088,6 +11113,109 @@ html[data-ebd-theme="dark"] .sh-tab.on { background:#1F5BFF; color:#fff; }
         update(ref(db, 'chats/'+_chatConvId), { lastMessage: text, updatedAt: Date.now(), unreadAdmin: 1 });
     };
     // ===== END CHAT (player) =====
+
+    // ===== E-SPORTS (player) =====
+    let _esSelected = null;
+    window.openEsports = function() { window.openSubScreen('esports'); window.esRefresh(); window.esLoadLb(); };
+    window.esRefresh = function() {
+        const el = document.getElementById('es-list'); if(!el) return;
+        el.innerHTML = 'লোড হচ্ছে...';
+        onValue(ref(db, 'esports/tournaments'), snap => {
+            const d = snap.val() || {};
+            const list = Object.keys(d).map(k => Object.assign({id:k}, d[k]));
+            if(!list.length) { el.innerHTML = '<div style="color:#888">কোনো টুর্নামেন্ট নেই</div>'; return; }
+            el.innerHTML = list.map(t => `
+                <div style="border:1px solid #E6EEFA;border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;background:#fff" onclick="window.esOpen('${t.id}')">
+                    <div style="font-weight:800;color:#0B2E7A">${(t.name||'').replace(/</g,'&lt;')}</div>
+                    <div style="font-size:12px;color:#555;margin:2px 0">${t.game||''} · ${t.format||''}</div>
+                    <div style="font-size:11px;color:#888">স্ট্যাটাস: ${t.status||'upcoming'} · প্রাইজ: ${t.prize||0}</div>
+                </div>`).join('');
+        }, {onlyOnce:true});
+    };
+    window.esOpen = function(id) {
+        _esSelected = id;
+        const view = document.getElementById('es-view'); if(view) view.style.display='block';
+        const detail = document.getElementById('es-detail');
+        get(ref(db, 'esports/tournaments/'+id)).then(s => {
+            const t = s.val() || {};
+            if(detail) detail.innerHTML = `<h4 style="margin:0 0 6px">${(t.name||'').replace(/</g,'&lt;')}</h4><div style="font-size:12px;color:#555">${t.description||''}</div><div style="font-size:11px;color:#888;margin-top:6px">শুরু: ${t.startAt?new Date(t.startAt).toLocaleString():'—'} · ফি: ${t.entryFee||0}</div>`;
+        });
+    };
+    window.esJoin = function() {
+        if(!_esSelected || !activePlayer) { Swal.fire('লগইন করুন'); return; }
+        const uid = activePlayer.uid || activePlayer.id;
+        const name = activePlayer.name || activePlayer.displayName || 'Player';
+        const teamKey = push(ref(db, 'esports/teams')).key;
+        set(ref(db, 'esports/teams/'+teamKey), { tournamentId: _esSelected, uid, name, joinedAt: Date.now(), status:'registered' });
+        update(ref(db, 'esports/tournaments/'+_esSelected), { participants: (window._esCount||0)+1 });
+        Swal.fire({icon:'success', title:'জয়েন হয়েছে', timer:1200, showConfirmButton:false});
+    };
+    window.esLoadLb = function() {
+        const el = document.getElementById('es-lb'); if(!el) return;
+        onValue(ref(db, 'esports/leaderboard'), snap => {
+            const d = snap.val() || {};
+            const list = Object.keys(d).map(k => Object.assign({id:k}, d[k])).sort((a,b)=>(b.points||0)-(a.points||0));
+            if(!list.length) { el.innerHTML = '<div style="color:#888;font-size:12px">কোনো ডেটা নেই</div>'; return; }
+            el.innerHTML = list.map((x,i) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee"><span>${i+1}. ${esc2?esc2(x.name||''): (x.name||'')}</span><b>${x.points||0}</b></div>`).join('');
+        }, {onlyOnce:true});
+    };
+    // ===== END E-SPORTS (player) =====
+
+    // ===== HOME SCREEN (player) =====
+    window.loadHomeExtra = function() {
+        const el = document.getElementById('home-extra'); if(!el) return;
+        el.innerHTML = '';
+        get(ref(db, 'home_screen/settings')).then(s => {
+            const cfg = s.val() || { enabled:true, showBanners:true, showAnnouncements:true, showFeatured:true, showLive:true, showTopPlayers:true, showQuickLinks:true, welcomeText:'' };
+            if(cfg.enabled === false) return;
+            if(cfg.welcomeText) el.insertAdjacentHTML('beforeend', `<div style="padding:10px 12px;margin-bottom:8px;border-radius:12px;background:#F2F6FD;color:#0B2E7A;font-weight:700">${cfg.welcomeText.replace(/</g,'&lt;')}</div>`);
+            // announcements
+            if(cfg.showAnnouncements !== false) {
+                get(ref(db, 'home_screen/announcements')).then(s2 => {
+                    const d = s2.val() || {};
+                    Object.keys(d).forEach(k => {
+                        const a = d[k];
+                        el.insertAdjacentHTML('beforeend', `<div style="padding:10px 12px;margin-bottom:8px;border-left:4px solid #FF9800;background:#FFF7E6;border-radius:8px;font-size:13px">${(a.text||'').replace(/</g,'&lt;')}</div>`);
+                    });
+                });
+            }
+            // banners
+            if(cfg.showBanners !== false) {
+                get(ref(db, 'home_screen/banners')).then(s2 => {
+                    const d = s2.val() || {};
+                    const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+                    if(!list.length) return;
+                    const wrap = document.createElement('div'); wrap.style.cssText='display:flex;gap:8px;overflow:auto;margin-bottom:8px';
+                    list.forEach(b => { const img = document.createElement('img'); img.src = b.image||''; img.style.cssText='height:90px;border-radius:10px;flex:0 0 auto'; img.onclick = () => { if(b.link) window.open(b.link,'_blank'); }; wrap.appendChild(img); });
+                    el.appendChild(wrap);
+                });
+            }
+            // featured
+            if(cfg.showFeatured !== false) {
+                get(ref(db, 'home_screen/featured')).then(s2 => {
+                    const d = s2.val() || {};
+                    const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+                    if(!list.length) return;
+                    el.insertAdjacentHTML('beforeend', `<div style="font-weight:800;margin:8px 0 4px;color:#0B2E7A">ফিচার্ড</div>`);
+                    list.forEach(f => {
+                        el.insertAdjacentHTML('beforeend', `<div style="padding:8px 12px;margin-bottom:6px;border-radius:10px;background:#fff;border:1px solid #E6EEFA"><b>${(f.title||'').replace(/</g,'&lt;')}</b><div style="font-size:12px;color:#555">${(f.desc||'').replace(/</g,'&lt;')}</div></div>`);
+                    });
+                });
+            }
+            // quick links
+            if(cfg.showQuickLinks !== false) {
+                get(ref(db, 'home_screen/quicklinks')).then(s2 => {
+                    const d = s2.val() || {};
+                    const list = Object.keys(d).map(k=>Object.assign({id:k},d[k]));
+                    if(!list.length) return;
+                    const wrap = document.createElement('div'); wrap.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px';
+                    list.forEach(q => { const b = document.createElement('button'); b.className='sec-btn'; b.style.cssText='width:auto;padding:6px 12px;margin:0'; b.textContent = q.label||'Link'; b.onclick = () => { if(q.url) window.open(q.url,'_blank'); }; wrap.appendChild(b); });
+                    el.appendChild(wrap);
+                });
+            }
+        }).catch(()=>{});
+    };
+    // ===== END HOME SCREEN (player) =====
 </script>;
 <script>document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.auth-password-eye');if(!t)return;var g=t.parentElement,i=g&&g.querySelector('input');if(!i)return;var s=i.type==='password';i.type=s?'text':'password';t.classList.toggle('fa-eye',s);t.classList.toggle('fa-eye-slash',!s);});</script>
 <style id="skin-custom">

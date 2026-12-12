@@ -883,6 +883,18 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
                 </div>
                 <div class="dash-text">চ্যাট</div>
             </div>
+            <div class="dash-item" data-perm="esports" onclick="navTo('esports')">
+                <div class="dash-icon-box" style="background: rgba(255, 152, 0, 0.15); color: #E65100;">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="dash-text">ই-স্পোর্টস</div>
+            </div>
+            <div class="dash-item" data-perm="homescreen" onclick="navTo('homescreen')">
+                <div class="dash-icon-box" style="background: rgba(76, 175, 80, 0.15); color: #2E7D32;">
+                    <i class="fas fa-home"></i>
+                </div>
+                <div class="dash-text">হোম স্ক্রিন</div>
+            </div>
             <!-- SMS Payments Icon -->
             <div class="dash-item" data-perm="sms" onclick="navTo('sms')">
                 <div class="dash-icon-box" style="background: rgba(76, 175, 80, 0.15); color: #4CAF50;">
@@ -1580,6 +1592,72 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
         </div>
     </section>
 
+    <section id="sec-homescreen" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">সেটিংস</div>
+            <div class="form-group"><label class="form-label">ওয়েলকাম টেক্সট</label><input type="text" id="hs-welcome" class="form-input"></div>
+            <div class="form-group"><label class="form-label"><input type="checkbox" id="hs-enabled" checked> হোম এক্সট্রা চালু</label></div>
+            <div class="form-group"><label class="form-label"><input type="checkbox" id="hs-banners" checked> ব্যানার</label> <label class="form-label"><input type="checkbox" id="hs-ann" checked> ঘোষণা</label> <label class="form-label"><input type="checkbox" id="hs-feat" checked> ফিচার্ড</label> <label class="form-label"><input type="checkbox" id="hs-ql" checked> কুইক লিংক</label></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.hsSaveSettings()">সেভ</button>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ঘোষণা যোগ</div>
+            <div class="form-group"><label class="form-label">টেক্সট</label><input type="text" id="hs-ann-text" class="form-input"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.hsAddAnn()">যোগ</button>
+            <div id="hs-ann-list" style="margin-top:8px"></div>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ব্যানার যোগ</div>
+            <div class="form-group"><label class="form-label">ছবি URL</label><input type="text" id="hs-ban-img" class="form-input"></div>
+            <div class="form-group"><label class="form-label">লিংক (ঐচ্ছিক)</label><input type="text" id="hs-ban-link" class="form-input"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.hsAddBan()">যোগ</button>
+            <div id="hs-ban-list" style="margin-top:8px"></div>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">ফিচার্ড যোগ</div>
+            <div class="form-group"><label class="form-label">শিরোনাম</label><input type="text" id="hs-feat-title" class="form-input"></div>
+            <div class="form-group"><label class="form-label">বিবরণ</label><input type="text" id="hs-feat-desc" class="form-input"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.hsAddFeat()">যোগ</button>
+            <div id="hs-feat-list" style="margin-top:8px"></div>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">কুইক লিংক যোগ</div>
+            <div class="form-group"><label class="form-label">লেবেল</label><input type="text" id="hs-ql-label" class="form-input"></div>
+            <div class="form-group"><label class="form-label">URL</label><input type="text" id="hs-ql-url" class="form-input"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.hsAddQl()">যোগ</button>
+            <div id="hs-ql-list" style="margin-top:8px"></div>
+        </div>
+    </section>
+    <section id="sec-esports" class="section">
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">নতুন টুর্নামেন্ট</div>
+            <div class="form-group"><label class="form-label">নাম</label><input type="text" id="es-name" class="form-input"></div>
+            <div class="form-group"><label class="form-label">গেম</label><input type="text" id="es-game" class="form-input" placeholder="PUBG / Free Fire"></div>
+            <div class="form-group"><label class="form-label">ফরম্যাট</label><input type="text" id="es-format" class="form-input" placeholder="Solo / Squad"></div>
+            <div class="form-group"><label class="form-label">বিবরণ</label><textarea id="es-desc" class="form-input" rows="2"></textarea></div>
+            <div class="form-group"><label class="form-label">এন্ট্রি ফি</label><input type="number" id="es-fee" class="form-input" value="0"></div>
+            <div class="form-group"><label class="form-label">প্রাইজ</label><input type="number" id="es-prize" class="form-input" value="0"></div>
+            <div class="form-group"><label class="form-label">শুরু (timestamp ms)</label><input type="number" id="es-start" class="form-input" value="0"></div>
+            <div class="form-group"><label class="form-label">স্ট্যাটাস</label><select id="es-status" class="form-input"><option value="upcoming">upcoming</option><option value="live">live</option><option value="finished">finished</option></select></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.esSaveTourn()">সেভ</button>
+        </div>
+        <div class="flat-card" style="margin-bottom:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">টুর্নামেন্ট তালিকা</div>
+            <div id="es-admin-list"></div>
+        </div>
+        <div class="flat-card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">লিডারবোর্ড এন্ট্রি যোগ</div>
+            <div class="form-group"><label class="form-label">নাম</label><input type="text" id="es-lb-name" class="form-input"></div>
+            <div class="form-group"><label class="form-label">পয়েন্ট</label><input type="number" id="es-lb-pts" class="form-input" value="0"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.esAddLb()">যোগ</button>
+            <div id="es-admin-lb" style="margin-top:8px"></div>
+        </div>
+        <div class="flat-card" style="margin-top:14px">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">সেটিংস</div>
+            <div class="form-group"><label class="form-label">ই-স্পোর্টস চালু</label><input type="checkbox" id="es-enabled"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="window.esSaveSettings()">সেভ</button>
+        </div>
+    </section>
     <section id="sec-chat" class="section">
         <div class="flat-card" style="margin-bottom:14px">
             <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">চ্যাট ইনবক্স</div>
@@ -3962,6 +4040,8 @@ h1,h2,h3,.admin-logo,.stat-val,.fc-title,.pin-title{font-family:'Rajdhani','Hind
             if (id === 'security') { renderSecurity(); }
             if (id === 'screenshot') { window.loadShotPerm(); window.loadShots(); }
             if (id === 'chat') { window.loadChatAdmin(); }
+            if (id === 'esports') { window.loadEsportsAdmin(); }
+            if (id === 'homescreen') { window.loadHomeAdmin(); }
             if (id === 'support') { paintSupport(); }
             if (id === 'reports') { renderReports(); }
             if (id === 'shop') { paintShopAdmin(); }
@@ -5396,6 +5476,171 @@ APP KNOWLEDGE:
             Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 1200, showConfirmButton: false });
         };
         // ===== END CHAT (admin) =====
+
+        // ===== E-SPORTS (admin) =====
+        let _esEditId = null;
+        window.loadEsportsAdmin = function () {
+            const el = $a('es-admin-list'); if (el) {
+                el.innerHTML = 'লোড হচ্ছে...';
+                onValue(ref(db, 'esports/tournaments'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    if (!list.length) { el.innerHTML = '<div style="color:#888;font-size:13px">কোনো টুর্নামেন্ট নেই</div>'; return; }
+                    el.innerHTML = list.map(function (t) {
+                        return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px">' +
+                            '<div style="font-weight:700">' + esc2(t.name || '') + ' <small style="color:#888">(' + (t.status || '') + ')</small></div>' +
+                            '<div style="font-size:12px;color:#555;margin:2px 0">' + esc2(t.game || '') + ' · ' + esc2(t.format || '') + '</div>' +
+                            '<div style="font-size:11px;color:#888">ফি: ' + (t.entryFee || 0) + ' · প্রাইজ: ' + (t.prize || 0) + '</div>' +
+                            '<div style="display:flex;gap:6px;margin-top:6px">' +
+                                '<button class="btn btn-secondary" style="flex:1" onclick="window.esEditTourn(\'' + t.id + '\')">এডিট</button>' +
+                                '<button class="btn btn-danger" style="flex:1" onclick="window.esDeleteTourn(\'' + t.id + '\')">ডিলিট</button>' +
+                            '</div>' +
+                        '</div>';
+                    }).join('');
+                });
+            }
+            const lb = $a('es-admin-lb'); if (lb) {
+                onValue(ref(db, 'esports/leaderboard'), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); }).sort(function (a, b) { return (b.points || 0) - (a.points || 0); });
+                    lb.innerHTML = list.map(function (x, i) { return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>' + (i + 1) + '. ' + esc2(x.name || '') + '</span><b>' + (x.points || 0) + '</b></div>'; }).join('') || '<div style="color:#888;font-size:12px">কোনো ডেটা নেই</div>';
+                });
+            }
+            get(ref(db, 'esports/settings')).then(function (s) { const d = s.val() || {}; const cb = $a('es-enabled'); if (cb) cb.checked = !!d.enabled; }).catch(function () {});
+        };
+        window.esSaveTourn = function () {
+            const data = {
+                name: ($a('es-name') && $a('es-name').value) || '',
+                game: ($a('es-game') && $a('es-game').value) || '',
+                format: ($a('es-format') && $a('es-format').value) || '',
+                description: ($a('es-desc') && $a('es-desc').value) || '',
+                entryFee: Number(($a('es-fee') && $a('es-fee').value) || 0),
+                prize: Number(($a('es-prize') && $a('es-prize').value) || 0),
+                startAt: Number(($a('es-start') && $a('es-start').value) || 0),
+                status: ($a('es-status') && $a('es-status').value) || 'upcoming',
+                updatedAt: Date.now()
+            };
+            const id = _esEditId || push(ref(db, 'esports/tournaments')).key;
+            if (!_esEditId) data.createdAt = Date.now();
+            set(ref(db, 'esports/tournaments/' + id), data).then(function () {
+                _esEditId = null;
+                Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 1200, showConfirmButton: false });
+                window.loadEsportsAdmin();
+            }).catch(function () { Swal.fire('Error', 'সেভ করা যায়নি', 'error'); });
+        };
+        window.esEditTourn = function (id) {
+            get(ref(db, 'esports/tournaments/' + id)).then(function (s) {
+                const t = s.val() || {};
+                _esEditId = id;
+                if ($a('es-name')) $a('es-name').value = t.name || '';
+                if ($a('es-game')) $a('es-game').value = t.game || '';
+                if ($a('es-format')) $a('es-format').value = t.format || '';
+                if ($a('es-desc')) $a('es-desc').value = t.description || '';
+                if ($a('es-fee')) $a('es-fee').value = t.entryFee || 0;
+                if ($a('es-prize')) $a('es-prize').value = t.prize || 0;
+                if ($a('es-start')) $a('es-start').value = t.startAt || 0;
+                if ($a('es-status')) $a('es-status').value = t.status || 'upcoming';
+                window.scrollTo(0, 0);
+            });
+        };
+        window.esDeleteTourn = function (id) {
+            Swal.fire({ title: 'ডিলিট?', icon: 'warning', showCancelButton: true }).then(function (r) {
+                if (!r.isConfirmed) return;
+                remove(ref(db, 'esports/tournaments/' + id)).then(function () { window.loadEsportsAdmin(); });
+            });
+        };
+        window.esAddLb = function () {
+            const name = ($a('es-lb-name') && $a('es-lb-name').value) || '';
+            const pts = Number(($a('es-lb-pts') && $a('es-lb-pts').value) || 0);
+            if (!name) return;
+            const key = push(ref(db, 'esports/leaderboard')).key;
+            set(ref(db, 'esports/leaderboard/' + key), { name: name, points: pts, updatedAt: Date.now() });
+            if ($a('es-lb-name')) $a('es-lb-name').value = '';
+            Swal.fire({ icon: 'success', title: 'যোগ হয়েছে', timer: 900, showConfirmButton: false });
+        };
+        window.esSaveSettings = function () {
+            set(ref(db, 'esports/settings'), { enabled: !!($a('es-enabled') && $a('es-enabled').checked) });
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 1200, showConfirmButton: false });
+        };
+        // ===== END E-SPORTS (admin) =====
+
+        // ===== HOME SCREEN (admin) =====
+        window.loadHomeAdmin = function () {
+            get(ref(db, 'home_screen/settings')).then(function (s) {
+                const d = s.val() || {};
+                if ($a('hs-welcome')) $a('hs-welcome').value = d.welcomeText || '';
+                if ($a('hs-enabled')) $a('hs-enabled').checked = d.enabled !== false;
+                if ($a('hs-banners')) $a('hs-banners').checked = d.showBanners !== false;
+                if ($a('hs-ann')) $a('hs-ann').checked = d.showAnnouncements !== false;
+                if ($a('hs-feat')) $a('hs-feat').checked = d.showFeatured !== false;
+                if ($a('hs-ql')) $a('hs-ql').checked = d.showQuickLinks !== false;
+            }).catch(function () {});
+            const renderList = function (path, elId, mapFn) {
+                const el = $a(elId); if (!el) return;
+                onValue(ref(db, path), function (s) {
+                    const d = s.val() || {};
+                    const list = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); });
+                    el.innerHTML = list.map(mapFn).join('') || '<div style="color:#888;font-size:12px">কোনো আইটেম নেই</div>';
+                });
+            };
+            renderList('home_screen/announcements', 'hs-ann-list', function (x) {
+                return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>' + esc2((x.text || '').slice(0, 60)) + '</span><button onclick="window.hsDel(\'home_screen/announcements\',\'' + x.id + '\')" style="border:none;background:none;color:#d32f2f;cursor:pointer"><i class="fas fa-times"></i></button></div>';
+            });
+            renderList('home_screen/banners', 'hs-ban-list', function (x) {
+                return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>' + esc2((x.image || '').slice(0, 40)) + '</span><button onclick="window.hsDel(\'home_screen/banners\',\'' + x.id + '\')" style="border:none;background:none;color:#d32f2f;cursor:pointer"><i class="fas fa-times"></i></button></div>';
+            });
+            renderList('home_screen/featured', 'hs-feat-list', function (x) {
+                return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>' + esc2(x.title || '') + '</span><button onclick="window.hsDel(\'home_screen/featured\',\'' + x.id + '\')" style="border:none;background:none;color:#d32f2f;cursor:pointer"><i class="fas fa-times"></i></button></div>';
+            });
+            renderList('home_screen/quicklinks', 'hs-ql-list', function (x) {
+                return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>' + esc2(x.label || '') + '</span><button onclick="window.hsDel(\'home_screen/quicklinks\',\'' + x.id + '\')" style="border:none;background:none;color:#d32f2f;cursor:pointer"><i class="fas fa-times"></i></button></div>';
+            });
+        };
+        window.hsSaveSettings = function () {
+            set(ref(db, 'home_screen/settings'), {
+                enabled: !!($a('hs-enabled') && $a('hs-enabled').checked),
+                welcomeText: ($a('hs-welcome') && $a('hs-welcome').value) || '',
+                showBanners: !!($a('hs-banners') && $a('hs-banners').checked),
+                showAnnouncements: !!($a('hs-ann') && $a('hs-ann').checked),
+                showFeatured: !!($a('hs-feat') && $a('hs-feat').checked),
+                showQuickLinks: !!($a('hs-ql') && $a('hs-ql').checked)
+            });
+            Swal.fire({ icon: 'success', title: 'সেভ হয়েছে', timer: 1200, showConfirmButton: false });
+        };
+        window.hsAddAnn = function () {
+            const text = ($a('hs-ann-text') && $a('hs-ann-text').value || '').trim(); if (!text) return;
+            const key = push(ref(db, 'home_screen/announcements')).key;
+            set(ref(db, 'home_screen/announcements/' + key), { text: text, createdAt: Date.now() });
+            if ($a('hs-ann-text')) $a('hs-ann-text').value = '';
+        };
+        window.hsAddBan = function () {
+            const image = ($a('hs-ban-img') && $a('hs-ban-img').value || '').trim(); if (!image) return;
+            const link = ($a('hs-ban-link') && $a('hs-ban-link').value || '').trim();
+            const key = push(ref(db, 'home_screen/banners')).key;
+            set(ref(db, 'home_screen/banners/' + key), { image: image, link: link, createdAt: Date.now() });
+            if ($a('hs-ban-img')) $a('hs-ban-img').value = '';
+            if ($a('hs-ban-link')) $a('hs-ban-link').value = '';
+        };
+        window.hsAddFeat = function () {
+            const title = ($a('hs-feat-title') && $a('hs-feat-title').value || '').trim(); if (!title) return;
+            const desc = ($a('hs-feat-desc') && $a('hs-feat-desc').value || '').trim();
+            const key = push(ref(db, 'home_screen/featured')).key;
+            set(ref(db, 'home_screen/featured/' + key), { title: title, desc: desc, createdAt: Date.now() });
+            if ($a('hs-feat-title')) $a('hs-feat-title').value = '';
+            if ($a('hs-feat-desc')) $a('hs-feat-desc').value = '';
+        };
+        window.hsAddQl = function () {
+            const label = ($a('hs-ql-label') && $a('hs-ql-label').value || '').trim(); if (!label) return;
+            const url = ($a('hs-ql-url') && $a('hs-ql-url').value || '').trim();
+            const key = push(ref(db, 'home_screen/quicklinks')).key;
+            set(ref(db, 'home_screen/quicklinks/' + key), { label: label, url: url, createdAt: Date.now() });
+            if ($a('hs-ql-label')) $a('hs-ql-label').value = '';
+            if ($a('hs-ql-url')) $a('hs-ql-url').value = '';
+        };
+        window.hsDel = function (path, id) { remove(ref(db, path + '/' + id)); };
+        // ===== END HOME SCREEN (admin) =====
+
+        // ---- hook navigation (keeps original navTo intact) ----
 
         // ---- hook navigation (keeps original navTo intact) ----
         const _navOrig = window.navTo;
